@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>NumerusNexo — Reportes Avanzados</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Sora:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --blue-primary: #1E3FD4; --blue-dark: #0A1650; --blue-mid: #3D5FE0; --orange: #F5A623;
+    --off-white: #F2F0EC; --white: #FFFFFF;
+    --ember-red: #C94E2E; --amber: #E8A63D; --wicker-beige: #D9B896; --tostado: #C9A876;
+    --blue-black: #0A0F1F; --blue-grey: #7A88B8; --celeste: #7FA3E8; --celeste-deep: #9DBBF5;
+    --durazno: #E8935C; --plum: #6B4E9E; --plum-light: #9678C9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(ellipse 900px 500px at 85% -5%, rgba(30,63,212,0.32), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 5% 100%, rgba(232,147,92,0.09), transparent 55%),
+      var(--blue-black);
+    color: var(--off-white); font-family: 'Sora', sans-serif; min-height: 100vh;
+  }
+  .grid-overlay {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 100% 60% at 50% 0%, black, transparent 70%);
+  }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  .app { display: grid; grid-template-columns: 252px 1fr; min-height: 100vh; position: relative; z-index: 1; }
+  .sidebar { padding: 30px 22px; display: flex; flex-direction: column; border-right: 1px solid rgba(255,255,255,0.06); }
+  .brand { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 11px; margin-bottom: 48px; color: white; }
+  .brand-mark { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, var(--blue-primary), var(--celeste)); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 18px rgba(30,63,212,0.55); flex-shrink: 0; position: relative; }
+  .brand-mark::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--durazno); }
+  .nav-group { margin-bottom: 30px; }
+  .nav-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.28); margin-bottom: 12px; padding: 0 12px; }
+  .nav-item { display: flex; align-items: center; gap: 11px; padding: 11px 12px; border-radius: 9px; font-size: 13.5px; font-weight: 600; color: rgba(255,255,255,0.5); margin-bottom: 2px; cursor: pointer; transition: all 0.15s ease; }
+  .nav-item .icon { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.25); flex-shrink: 0; }
+  .nav-item.active { background: linear-gradient(90deg, rgba(30,63,212,0.35), rgba(30,63,212,0.05)); color: white; box-shadow: inset 1px 0 0 var(--celeste); }
+  .nav-item.active .icon { background: var(--celeste); box-shadow: 0 0 8px var(--celeste); }
+  .nav-item:hover:not(.active) { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.85); }
+  .sidebar-foot { margin-top: auto; padding: 16px 12px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--durazno); display: inline-block; animation: pulse 2s infinite; margin-right: 7px; box-shadow: 0 0 8px var(--durazno); }
+  .sidebar-foot-text { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(255,255,255,0.45); }
+
+  .main { padding: 40px 48px 70px; }
+  .topbar { margin-bottom: 30px; animation: fadeUp 0.5s ease; }
+  .breadcrumb { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.05em; color: var(--blue-grey); margin-bottom: 10px; }
+  .breadcrumb span { color: var(--celeste-deep); }
+  .page-title { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; font-size: 32px; color: white; letter-spacing: -0.01em; }
+  .page-sub { color: var(--blue-grey); font-size: 13.5px; margin-top: 5px; }
+
+  .glass { background: linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015)); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; backdrop-filter: blur(6px); }
+
+  .layout { display: grid; grid-template-columns: 360px 1fr; gap: 18px; align-items: start; }
+
+  .panel { padding: 28px; animation: fadeUp 0.6s ease 0.1s backwards; margin-bottom: 18px; }
+  .panel-head { margin-bottom: 20px; }
+  .panel-title { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; font-size: 17px; color: white; }
+  .panel-sub { font-size: 12px; color: var(--blue-grey); margin-top: 5px; line-height: 1.5; }
+
+  /* builder fields */
+  .field-group { margin-bottom: 22px; }
+  .field-group:last-child { margin-bottom: 0; }
+  .field-label { font-size: 12.5px; font-weight: 700; color: rgba(255,255,255,0.85); margin-bottom: 10px; display: block; }
+  .field-hint { font-size: 11px; color: var(--blue-grey); margin-top: 6px; line-height: 1.5; }
+
+  .report-type-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .report-type-card {
+    padding: 14px 12px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.02); cursor: pointer; position: relative;
+  }
+  .report-type-card.active { background: rgba(232,147,92,0.1); border-color: rgba(232,147,92,0.4); }
+  .rt-star {
+    position: absolute; top: -7px; right: -6px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 8.5px; font-weight: 700;
+    background: var(--durazno); color: white; padding: 2px 6px; border-radius: 20px;
+    box-shadow: 0 0 8px rgba(232,147,92,0.5);
+  }
+  .rt-icon { width: 26px; height: 26px; border-radius: 7px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+  .rt-name { font-size: 12px; font-weight: 700; color: white; }
+  .rt-desc { font-size: 10.5px; color: var(--blue-grey); margin-top: 3px; line-height: 1.4; }
+
+  .field-input {
+    width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px; padding: 10px 13px; color: white; font-family: 'Sora', sans-serif; font-size: 13px;
+  }
+  .field-input:focus { outline: none; border-color: var(--celeste); box-shadow: 0 0 0 3px rgba(127,163,232,0.15); }
+  select.field-input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A88B8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+  .date-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .pill-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; font-weight: 600;
+    padding: 7px 13px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.6); cursor: pointer;
+  }
+  .pill.active-blue { background: rgba(30,63,212,0.18); border-color: rgba(30,63,212,0.4); color: #8FA6F0; }
+  .pill.active-amber { background: rgba(232,166,61,0.16); border-color: rgba(232,166,61,0.4); color: var(--amber); }
+  .pill.active-plum { background: rgba(107,78,158,0.18); border-color: rgba(107,78,158,0.4); color: var(--plum-light); }
+
+  .format-row { display: flex; gap: 8px; }
+  .format-btn {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 12px 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.02); cursor: pointer;
+  }
+  .format-btn.active { background: rgba(232,147,92,0.12); border-color: rgba(232,147,92,0.4); }
+  .format-btn span { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,0.7); }
+  .format-btn.active span { color: var(--durazno); }
+
+  .btn { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 13.5px; padding: 13px 24px; border-radius: 10px; border: none; cursor: pointer; width: 100%; }
+  .btn-primary { background: var(--blue-primary); color: white; box-shadow: 0 0 18px rgba(30,63,212,0.4); }
+  .btn-ghost { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.75); border: 1px solid rgba(255,255,255,0.1); }
+
+  /* preview */
+  .preview-doc {
+    background: rgba(255,255,255,0.03);
+    border: 1px dashed rgba(255,255,255,0.15);
+    border-radius: 14px;
+    padding: 26px;
+    min-height: 280px;
+  }
+  .preview-header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 16px; border-bottom: 2px solid rgba(255,255,255,0.1); margin-bottom: 16px; }
+  .preview-brand { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 15px; color: white; }
+  .preview-meta { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--blue-grey); text-align: right; line-height: 1.6; }
+  .preview-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 12.5px; }
+  .preview-row .l { color: rgba(255,255,255,0.6); }
+  .preview-row .v { color: white; font-family: 'IBM Plex Mono', monospace; font-weight: 600; }
+  .preview-skeleton { height: 8px; border-radius: 4px; background: rgba(255,255,255,0.06); margin-top: 10px; }
+
+  /* generated reports table */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--blue-grey); text-align: left; padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  td { padding: 12px 10px; border-bottom: 1px solid rgba(255,255,255,0.05); color: rgba(255,255,255,0.85); }
+  tr:last-child td { border-bottom: none; }
+
+  .file-type-badge { display: inline-flex; align-items: center; gap: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; }
+  .file-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+  .icon-btn { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); cursor: pointer; }
+  .icon-btn svg { width: 14px; height: 14px; }
+
+  /* scheduled reports */
+  .schedule-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .schedule-item:last-child { border: none; }
+  .schedule-left { display: flex; align-items: center; gap: 12px; }
+  .schedule-icon { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .schedule-name { font-size: 13px; font-weight: 700; color: white; }
+  .schedule-freq { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--blue-grey); margin-top: 2px; }
+  .toggle { width: 38px; height: 22px; border-radius: 20px; position: relative; cursor: pointer; flex-shrink: 0; }
+  .toggle.on { background: var(--blue-primary); box-shadow: 0 0 10px rgba(30,63,212,0.5); }
+  .toggle.off { background: rgba(255,255,255,0.12); }
+  .toggle-knob { width: 16px; height: 16px; border-radius: 50%; background: white; position: absolute; top: 3px; }
+  .toggle.on .toggle-knob { left: 19px; }
+  .toggle.off .toggle-knob { left: 3px; }
+</style>
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark"></span>NumerusNexo</div>
+    <div class="nav-group">
+      <div class="nav-label">Panel</div>
+      <div class="nav-item"><span class="icon"></span>Home</div>
+      <div class="nav-item"><span class="icon"></span>Auditorías</div>
+      <div class="nav-item"><span class="icon"></span>Discrepancias</div>
+      <div class="nav-item"><span class="icon"></span>Proyecciones</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Subvenciones</div>
+      <div class="nav-item"><span class="icon"></span>SEP</div>
+      <div class="nav-item"><span class="icon"></span>PIE</div>
+      <div class="nav-item"><span class="icon"></span>FICOM</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Sistema</div>
+      <div class="nav-item"><span class="icon"></span>Colegios</div>
+      <div class="nav-item active"><span class="icon"></span>Reportes</div>
+      <div class="nav-item"><span class="icon"></span>Configuración</div>
+    </div>
+    <div class="sidebar-foot"><div><span class="live-dot"></span><span class="sidebar-foot-text">SYNC EN VIVO</span></div></div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="breadcrumb">SISTEMA / <span>REPORTES AVANZADOS</span></div>
+      <div class="page-title">Reportes avanzados</div>
+      <div class="page-sub">Construye, programa y exporta reportes personalizados de auditoría y subvenciones</div>
+    </div>
+
+    <div class="layout">
+
+      <!-- BUILDER -->
+      <div>
+        <div class="panel glass" style="border-top:2px solid rgba(127,163,232,0.5);">
+          <div class="panel-head">
+            <div class="panel-title">Constructor de reporte</div>
+            <div class="panel-sub">Configura el contenido antes de generar</div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Tipo de reporte</label>
+            <div class="report-type-grid">
+              <div class="report-type-card active">
+                <span class="rt-star">★ MÁS PEDIDO</span>
+                <div class="rt-icon" style="background:rgba(232,147,92,0.18);"><svg viewBox="0 0 24 24" fill="none" width="14" height="14"><rect x="4" y="3" width="16" height="18" rx="2" stroke="#E8935C" stroke-width="1.8"/><path d="M8 8h3M8 12h8M8 16h5" stroke="#E8935C" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+                <div class="rt-name">Voucher contable</div>
+                <div class="rt-desc">Propuesta de asiento debe/haber</div>
+              </div>
+              <div class="report-type-card">
+                <div class="rt-icon" style="background:rgba(127,163,232,0.15);"><svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M5 12l5 5L19 7" stroke="#7FA3E8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div class="rt-name">Conciliación</div>
+                <div class="rt-desc">Resumen por colegio y periodo</div>
+              </div>
+              <div class="report-type-card">
+                <div class="rt-icon" style="background:rgba(201,78,46,0.15);"><svg viewBox="0 0 24 24" fill="none" width="14" height="14"><circle cx="12" cy="12" r="8" stroke="#D9694A" stroke-width="2"/><path d="M12 8v5" stroke="#D9694A" stroke-width="2" stroke-linecap="round"/></svg></div>
+                <div class="rt-name">Discrepancias</div>
+                <div class="rt-desc">Detalle de casos abiertos</div>
+              </div>
+              <div class="report-type-card">
+                <div class="rt-icon" style="background:rgba(232,166,61,0.15);"><svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M4 19V9M12 19V4M20 19v-7" stroke="#E8A63D" stroke-width="2" stroke-linecap="round"/></svg></div>
+                <div class="rt-name">Por subvención</div>
+                <div class="rt-desc">SEP / PIE / FICOM</div>
+              </div>
+              <div class="report-type-card">
+                <div class="rt-icon" style="background:rgba(107,78,158,0.15);"><svg viewBox="0 0 24 24" fill="none" width="14" height="14"><rect x="4" y="4" width="16" height="16" rx="2" stroke="#9678C9" stroke-width="2"/><path d="M8 9h8M8 13h8M8 17h4" stroke="#9678C9" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+                <div class="rt-name">Auditoría completa</div>
+                <div class="rt-desc">Todos los módulos</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Estado del voucher</label>
+            <div class="pill-group">
+              <div class="pill active-blue">Solo propuestos</div>
+              <div class="pill">Aprobados</div>
+              <div class="pill">Todos</div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Periodo</label>
+            <div class="date-row">
+              <input class="field-input" style="font-family:'IBM Plex Mono',monospace; font-size:12px;" value="01-07-2026">
+              <input class="field-input" style="font-family:'IBM Plex Mono',monospace; font-size:12px;" value="31-07-2026">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Subvenciones a incluir</label>
+            <div class="pill-group">
+              <div class="pill active-blue">SEP</div>
+              <div class="pill active-plum">PIE</div>
+              <div class="pill">FICOM</div>
+              <div class="pill">Regular</div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Colegios</label>
+            <select class="field-input">
+              <option>Todos los colegios (850)</option>
+              <option>Por región</option>
+              <option>Selección manual...</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Formato de exportación</label>
+            <div class="format-row">
+              <div class="format-btn active">
+                <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><rect x="4" y="3" width="16" height="18" rx="2" stroke="#E8935C" stroke-width="1.6"/><path d="M8 9h8M8 13h5" stroke="#E8935C" stroke-width="1.4" stroke-linecap="round"/></svg>
+                <span>PDF</span>
+              </div>
+              <div class="format-btn">
+                <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><rect x="4" y="3" width="16" height="18" rx="2" stroke="#7A88B8" stroke-width="1.6"/><path d="M8 9h8M8 13h8M8 17h4" stroke="#7A88B8" stroke-width="1.4" stroke-linecap="round"/></svg>
+                <span>Excel</span>
+              </div>
+              <div class="format-btn">
+                <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><rect x="4" y="3" width="16" height="18" rx="2" stroke="#7A88B8" stroke-width="1.6"/><circle cx="9" cy="10" r="1.3" fill="#7A88B8"/><circle cx="15" cy="10" r="1.3" fill="#7A88B8"/></svg>
+                <span>CSV</span>
+              </div>
+            </div>
+            <div class="field-hint">PDF incluye membrete Numerus y firma digital opcional</div>
+          </div>
+
+          <div class="field-group" style="margin-top:26px;">
+            <button class="btn btn-primary">Generar reporte</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PREVIEW + LISTS -->
+      <div>
+        <div class="panel glass" style="border-top:2px solid rgba(232,147,92,0.5);">
+          <div class="panel-head">
+            <div class="panel-title">Vista previa</div>
+            <div class="panel-sub">Propuesta de voucher contable · RBD 25393 · Julio 2026</div>
+          </div>
+
+          <div class="preview-doc">
+            <div class="preview-header">
+              <div>
+                <div class="preview-brand">NumerusNexo</div>
+                <div style="font-size:11px; color:var(--blue-grey); margin-top:2px;">Propuesta de voucher contable</div>
+              </div>
+              <div class="preview-meta">
+                N° PROPUESTA: VC-2026-07-0842<br>
+                GENERADO: 28 JUL 2026, 14:20<br>
+                ESTADO: <span style="color:var(--amber);">PENDIENTE DE APROBACIÓN</span>
+              </div>
+            </div>
+            <div class="preview-row"><div class="l">Glosa</div><div class="v" style="font-family:'Sora'; font-weight:600; text-align:right;">Conciliación SEP RBD 25393 — jul 2026</div></div>
+            <div class="preview-row"><div class="l">Fecha del asiento</div><div class="v">31-07-2026</div></div>
+            <div class="preview-row"><div class="l">Origen</div><div class="v" style="color:var(--celeste-deep);">Conciliación automática</div></div>
+
+            <div style="margin-top:16px; border:1px solid rgba(255,255,255,0.08); border-radius:10px; overflow:hidden;">
+              <table style="font-size:12px;">
+                <thead>
+                  <tr>
+                    <th style="border-bottom:1px solid rgba(255,255,255,0.1);">Cuenta</th>
+                    <th style="border-bottom:1px solid rgba(255,255,255,0.1); text-align:right;">Debe (UF)</th>
+                    <th style="border-bottom:1px solid rgba(255,255,255,0.1); text-align:right;">Haber (UF)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="font-family:'IBM Plex Mono',monospace; font-size:11.5px;">1.1.05 · Cuentas por cobrar SEP</td>
+                    <td style="text-align:right; font-family:'IBM Plex Mono',monospace;">1.284,50</td>
+                    <td style="text-align:right; font-family:'IBM Plex Mono',monospace; color:var(--blue-grey);">—</td>
+                  </tr>
+                  <tr>
+                    <td style="font-family:'IBM Plex Mono',monospace; font-size:11.5px;">4.1.02 · Ingresos SEP</td>
+                    <td style="text-align:right; font-family:'IBM Plex Mono',monospace; color:var(--blue-grey);">—</td>
+                    <td style="text-align:right; font-family:'IBM Plex Mono',monospace;">1.284,50</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="preview-row" style="margin-top:6px;"><div class="l" style="font-weight:700; color:rgba(255,255,255,0.85);">Total cuadrado</div><div class="v" style="color:var(--celeste-deep);">1.284,50 = 1.284,50 ✓</div></div>
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:18px; padding-top:18px; border-top:1px solid rgba(255,255,255,0.07);">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:30px; height:30px; border-radius:9px; background:linear-gradient(135deg, var(--blue-primary), var(--celeste)); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                <svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M3 17l6-6 4 4 8-8" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h6v6" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div>
+                <div style="font-size:12.5px; font-weight:700; color:white;">Numerus Finanzas</div>
+                <div style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--celeste-deep); display:flex; align-items:center; gap:5px; margin-top:1px;">
+                  <span style="width:6px;height:6px;border-radius:50%;background:var(--celeste);box-shadow:0 0 6px var(--celeste);"></span>Conectado
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-primary" style="width:auto; display:inline-flex; align-items:center; gap:9px; padding:11px 20px;">
+              <svg viewBox="0 0 24 24" fill="none" width="15" height="15"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Enviar a contabilización
+            </button>
+          </div>
+        </div>
+
+        <div class="panel glass" style="border-top:2px solid rgba(107,78,158,0.5);">
+          <div class="panel-head" style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div>
+              <div class="panel-title">Reportes generados</div>
+              <div class="panel-sub">Últimas exportaciones — disponibles por 90 días</div>
+            </div>
+          </div>
+
+          <table>
+            <thead><tr><th>Reporte</th><th>Tipo</th><th>Generado</th><th>Formato</th><th></th></tr></thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:700; color:white;">Voucher_VC-2026-07-0842.pdf</td>
+                <td style="color:rgba(255,255,255,0.6);">Voucher contable</td>
+                <td style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--blue-grey);">Hoy, 14:20</td>
+                <td><span class="file-type-badge" style="color:var(--durazno);"><span class="file-dot" style="background:var(--durazno);"></span>PDF</span></td>
+                <td><div class="icon-btn"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v11M12 15l-4-4M12 15l4-4" stroke="#7A88B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18h14" stroke="#7A88B8" stroke-width="1.8" stroke-linecap="round"/></svg></div></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; color:white;">Conciliación_Julio2026.pdf</td>
+                <td style="color:rgba(255,255,255,0.6);">Conciliación</td>
+                <td style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--blue-grey);">Hoy, 14:20</td>
+                <td><span class="file-type-badge" style="color:var(--durazno);"><span class="file-dot" style="background:var(--durazno);"></span>PDF</span></td>
+                <td><div class="icon-btn"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v11M12 15l-4-4M12 15l4-4" stroke="#7A88B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18h14" stroke="#7A88B8" stroke-width="1.8" stroke-linecap="round"/></svg></div></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; color:white;">Discrepancias_Q2_2026.xlsx</td>
+                <td style="color:rgba(255,255,255,0.6);">Discrepancias</td>
+                <td style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--blue-grey);">Ayer, 09:12</td>
+                <td><span class="file-type-badge" style="color:#8FA6F0;"><span class="file-dot" style="background:#8FA6F0;"></span>XLSX</span></td>
+                <td><div class="icon-btn"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v11M12 15l-4-4M12 15l4-4" stroke="#7A88B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18h14" stroke="#7A88B8" stroke-width="1.8" stroke-linecap="round"/></svg></div></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; color:white;">Auditoria_Completa_S1.pdf</td>
+                <td style="color:rgba(255,255,255,0.6);">Auditoría completa</td>
+                <td style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--blue-grey);">24 jul 2026</td>
+                <td><span class="file-type-badge" style="color:var(--durazno);"><span class="file-dot" style="background:var(--durazno);"></span>PDF</span></td>
+                <td><div class="icon-btn"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v11M12 15l-4-4M12 15l4-4" stroke="#7A88B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18h14" stroke="#7A88B8" stroke-width="1.8" stroke-linecap="round"/></svg></div></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; color:white;">SEP_Junio2026.csv</td>
+                <td style="color:rgba(255,255,255,0.6);">Por subvención</td>
+                <td style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--blue-grey);">2 jul 2026</td>
+                <td><span class="file-type-badge" style="color:#8FA6F0;"><span class="file-dot" style="background:#8FA6F0;"></span>CSV</span></td>
+                <td><div class="icon-btn"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v11M12 15l-4-4M12 15l4-4" stroke="#7A88B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18h14" stroke="#7A88B8" stroke-width="1.8" stroke-linecap="round"/></svg></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel glass" style="border-top:2px solid rgba(232,166,61,0.5);">
+          <div class="panel-head">
+            <div class="panel-title">Reportes programados</div>
+            <div class="panel-sub">Se generan y envían automáticamente por correo</div>
+          </div>
+
+          <div class="schedule-item">
+            <div class="schedule-left">
+              <div class="schedule-icon" style="background:rgba(127,163,232,0.14);"><svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M5 12l5 5L19 7" stroke="#7FA3E8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div>
+                <div class="schedule-name">Conciliación mensual — Dirección</div>
+                <div class="schedule-freq">CADA 1° DÍA HÁBIL · 08:00</div>
+              </div>
+            </div>
+            <div class="toggle on"><div class="toggle-knob"></div></div>
+          </div>
+          <div class="schedule-item">
+            <div class="schedule-left">
+              <div class="schedule-icon" style="background:rgba(232,166,61,0.14);"><svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M4 19V9M12 19V4M20 19v-7" stroke="#E8A63D" stroke-width="2" stroke-linecap="round"/></svg></div>
+              <div>
+                <div class="schedule-name">Resumen SEP/PIE/FICOM — Equipo auditoría</div>
+                <div class="schedule-freq">CADA LUNES · 07:30</div>
+              </div>
+            </div>
+            <div class="toggle on"><div class="toggle-knob"></div></div>
+          </div>
+          <div class="schedule-item">
+            <div class="schedule-left">
+              <div class="schedule-icon" style="background:rgba(255,255,255,0.05);"><svg viewBox="0 0 24 24" fill="none" width="16" height="16"><rect x="4" y="4" width="16" height="16" rx="2" stroke="#7A88B8" stroke-width="1.7"/></svg></div>
+              <div>
+                <div class="schedule-name">Auditoría completa trimestral</div>
+                <div class="schedule-freq">TRIMESTRAL · DESACTIVADO</div>
+              </div>
+            </div>
+            <div class="toggle off"><div class="toggle-knob"></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

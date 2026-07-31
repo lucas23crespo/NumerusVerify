@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>NumerusNexo — Carga de Asistencia</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Sora:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --blue-primary: #1E3FD4; --blue-dark: #0A1650; --blue-mid: #3D5FE0; --orange: #F5A623;
+    --off-white: #F2F0EC; --white: #FFFFFF;
+    --ember-red: #C94E2E; --amber: #E8A63D; --wicker-beige: #D9B896; --tostado: #C9A876;
+    --blue-black: #0A0F1F; --blue-grey: #7A88B8; --celeste: #7FA3E8; --celeste-deep: #9DBBF5; --durazno: #E8935C;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(ellipse 900px 500px at 85% -5%, rgba(30,63,212,0.35), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 5% 100%, rgba(232,147,92,0.09), transparent 55%),
+      var(--blue-black);
+    color: var(--off-white); font-family: 'Sora', sans-serif; min-height: 100vh;
+  }
+  .grid-overlay {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 100% 60% at 50% 0%, black, transparent 70%);
+  }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  @keyframes dash { to { stroke-dashoffset: -24; } }
+
+  .app { display: grid; grid-template-columns: 252px 1fr; min-height: 100vh; position: relative; z-index: 1; }
+  .sidebar { padding: 30px 22px; display: flex; flex-direction: column; border-right: 1px solid rgba(255,255,255,0.06); }
+  .brand { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 11px; margin-bottom: 48px; color: white; }
+  .brand-mark { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, var(--blue-primary), var(--celeste)); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 18px rgba(30,63,212,0.55); flex-shrink: 0; position: relative; }
+  .brand-mark::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--durazno); }
+  .nav-group { margin-bottom: 30px; }
+  .nav-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.28); margin-bottom: 12px; padding: 0 12px; }
+  .nav-item { display: flex; align-items: center; gap: 11px; padding: 11px 12px; border-radius: 9px; font-size: 13.5px; font-weight: 600; color: rgba(255,255,255,0.5); margin-bottom: 2px; cursor: pointer; transition: all 0.15s ease; }
+  .nav-item .icon { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.25); flex-shrink: 0; }
+  .nav-item.active { background: linear-gradient(90deg, rgba(30,63,212,0.35), rgba(30,63,212,0.05)); color: white; box-shadow: inset 1px 0 0 var(--celeste); }
+  .nav-item.active .icon { background: var(--celeste); box-shadow: 0 0 8px var(--celeste); }
+  .nav-item:hover:not(.active) { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.85); }
+  .sidebar-foot { margin-top: auto; padding: 16px 12px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--durazno); display: inline-block; animation: pulse 2s infinite; margin-right: 7px; box-shadow: 0 0 8px var(--durazno); }
+  .sidebar-foot-text { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(255,255,255,0.45); }
+
+  .main { padding: 40px 48px 70px; }
+  .topbar { margin-bottom: 30px; animation: fadeUp 0.5s ease; }
+  .breadcrumb { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.05em; color: var(--blue-grey); margin-bottom: 10px; }
+  .breadcrumb span { color: var(--celeste-deep); }
+  .page-title { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; font-size: 32px; color: white; letter-spacing: -0.01em; }
+  .page-sub { color: var(--blue-grey); font-size: 13.5px; margin-top: 5px; }
+
+  .glass { background: linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015)); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; backdrop-filter: blur(6px); }
+
+  .layout { display: grid; grid-template-columns: 1fr 320px; gap: 18px; }
+
+  .panel { padding: 30px; animation: fadeUp 0.6s ease 0.1s backwards; margin-bottom: 18px; }
+  .panel-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; }
+  .panel-title { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; font-size: 18px; color: white; }
+  .panel-sub { font-size: 12.5px; color: var(--blue-grey); margin-top: 5px; max-width: 460px; line-height: 1.5; }
+
+  /* dropzone */
+  .dropzone {
+    border: 2px dashed rgba(127,163,232,0.35);
+    border-radius: 16px;
+    padding: 50px 30px;
+    text-align: center;
+    background: rgba(127,163,232,0.04);
+    position: relative;
+  }
+  .dropzone::before {
+    content: ''; position: absolute; inset: 0; border-radius: 16px;
+    background-image: repeating-linear-gradient(90deg, transparent, transparent 5px);
+  }
+  .dropzone-icon {
+    width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 18px;
+    background: rgba(127,163,232,0.12); border: 1px solid rgba(127,163,232,0.3);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .dropzone-title { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; font-size: 16px; color: white; margin-bottom: 6px; }
+  .dropzone-hint { font-size: 12.5px; color: var(--blue-grey); margin-bottom: 20px; }
+  .dropzone-formats { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--blue-grey); margin-top: 16px; }
+
+  .btn { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 13.5px; padding: 12px 24px; border-radius: 10px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  .btn-primary { background: var(--blue-primary); color: white; box-shadow: 0 0 18px rgba(30,63,212,0.4); }
+  .btn-ghost { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.75); border: 1px solid rgba(255,255,255,0.12); }
+
+  /* upload queue */
+  .file-row {
+    display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px; margin-top: 12px;
+  }
+  .file-icon { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .file-info { flex: 1; }
+  .file-name { font-size: 13px; font-weight: 700; color: white; }
+  .file-meta { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--blue-grey); margin-top: 2px; }
+  .progress-track { height: 5px; background: rgba(255,255,255,0.08); border-radius: 3px; margin-top: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; }
+  .file-status { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; flex-shrink: 0; }
+
+  /* validation table */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--blue-grey); text-align: left; padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  td { padding: 12px 10px; border-bottom: 1px solid rgba(255,255,255,0.05); color: rgba(255,255,255,0.85); }
+  tr:last-child td { border-bottom: none; }
+
+  .badge { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600; padding: 4px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .badge-ok { background: rgba(127,163,232,0.14); color: var(--celeste-deep); }
+  .badge-ok .dot { background: var(--celeste); box-shadow: 0 0 6px var(--celeste); }
+  .badge-warn { background: rgba(232,147,92,0.16); color: var(--durazno); }
+  .badge-warn .dot { background: var(--durazno); box-shadow: 0 0 6px var(--durazno); }
+  .badge-error { background: rgba(201,78,46,0.18); color: #E88168; }
+  .badge-error .dot { background: var(--ember-red); box-shadow: 0 0 6px var(--ember-red); }
+
+  /* side panel: summary */
+  .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .summary-row:last-child { border: none; }
+  .summary-label { font-size: 12.5px; color: var(--blue-grey); }
+  .summary-value { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 700; color: white; }
+  .summary-value.warn { color: var(--durazno); }
+  .summary-value.error { color: #E88168; }
+
+  .steps { display: flex; flex-direction: column; gap: 0; }
+  .step { display: flex; gap: 12px; padding: 4px 0 20px; position: relative; }
+  .step:last-child { padding-bottom: 0; }
+  .step::before {
+    content: ''; position: absolute; left: 11px; top: 26px; bottom: 0; width: 1.5px;
+    background: rgba(255,255,255,0.1);
+  }
+  .step:last-child::before { display: none; }
+  .step-dot { width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; z-index: 1; }
+  .step-dot.done { background: rgba(127,163,232,0.2); border: 1.5px solid var(--celeste); }
+  .step-dot.current { background: rgba(232,147,92,0.2); border: 1.5px solid var(--durazno); }
+  .step-dot.pending { background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255,255,255,0.15); }
+  .step-text { font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,0.85); padding-top: 3px; }
+  .step-text.pending-text { color: var(--blue-grey); }
+</style>
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark"></span>NumerusNexo</div>
+    <div class="nav-group">
+      <div class="nav-label">Panel</div>
+      <div class="nav-item"><span class="icon"></span>Home</div>
+      <div class="nav-item"><span class="icon"></span>Auditorías</div>
+      <div class="nav-item"><span class="icon"></span>Discrepancias</div>
+      <div class="nav-item"><span class="icon"></span>Proyecciones</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Subvenciones</div>
+      <div class="nav-item"><span class="icon"></span>SEP</div>
+      <div class="nav-item"><span class="icon"></span>PIE</div>
+      <div class="nav-item"><span class="icon"></span>FICOM</div>
+      <div class="nav-item active"><span class="icon"></span>Carga de asistencia</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Sistema</div>
+      <div class="nav-item"><span class="icon"></span>Colegios</div>
+      <div class="nav-item"><span class="icon"></span>Reportes</div>
+      <div class="nav-item"><span class="icon"></span>Configuración</div>
+    </div>
+    <div class="sidebar-foot"><div><span class="live-dot"></span><span class="sidebar-foot-text">SYNC EN VIVO</span></div></div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="breadcrumb">SUBVENCIONES / <span>CARGA DE ASISTENCIA</span></div>
+      <div class="page-title">Carga de asistencia</div>
+      <div class="page-sub">Sube el archivo de asistencia mensual MINEDUC para iniciar la conciliación automática</div>
+    </div>
+
+    <div class="layout">
+      <div>
+
+        <!-- Dropzone -->
+        <div class="panel glass">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Subir archivo</div>
+              <div class="panel-sub">Formato oficial de asistencia diaria por RBD, periodo julio 2026</div>
+            </div>
+            <div class="panel-tag" style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--celeste-deep); background:rgba(127,163,232,0.1); border:1px solid rgba(127,163,232,0.25); padding:5px 11px; border-radius:7px;">PERIODO: JUL 2026</div>
+          </div>
+
+          <div class="dropzone">
+            <div class="dropzone-icon">
+              <svg viewBox="0 0 24 24" fill="none" width="24" height="24"><path d="M12 16V4M12 4l-4 4M12 4l4 4" stroke="#7FA3E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="#7FA3E8" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <div class="dropzone-title">Arrastra tu archivo aquí</div>
+            <div class="dropzone-hint">o selecciona desde tu computador — máximo 50MB</div>
+            <button class="btn btn-primary">Seleccionar archivo</button>
+            <div class="dropzone-formats">FORMATOS ACEPTADOS: .XLSX · .CSV · .XML (SIGE)</div>
+          </div>
+
+          <!-- Uploaded files -->
+          <div class="file-row">
+            <div class="file-icon" style="background:rgba(127,163,232,0.15);">
+              <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><rect x="4" y="3" width="16" height="18" rx="2" stroke="#7FA3E8" stroke-width="1.6"/><path d="M8 9h8M8 13h8M8 17h4" stroke="#7FA3E8" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </div>
+            <div class="file-info">
+              <div class="file-name">Asistencia_Julio2026_RBD25393.xlsx</div>
+              <div class="file-meta">2.4 MB · COMPLETADO</div>
+            </div>
+            <span class="badge badge-ok"><span class="dot"></span>Validado</span>
+          </div>
+
+          <div class="file-row">
+            <div class="file-icon" style="background:rgba(232,147,92,0.15);">
+              <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><rect x="4" y="3" width="16" height="18" rx="2" stroke="#E8935C" stroke-width="1.6"/><path d="M8 9h8M8 13h8M8 17h4" stroke="#E8935C" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </div>
+            <div class="file-info">
+              <div class="file-name">Asistencia_Julio2026_Lote2.xlsx</div>
+              <div class="file-meta">18.1 MB · SUBIENDO — 64%</div>
+              <div class="progress-track"><div class="progress-fill" style="width:64%; background:linear-gradient(90deg,var(--blue-primary),var(--celeste));"></div></div>
+            </div>
+            <span class="badge badge-warn"><span class="dot"></span>Procesando</span>
+          </div>
+        </div>
+
+        <!-- Validation results -->
+        <div class="panel glass">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Resultado de validación</div>
+              <div class="panel-sub">247 colegios procesados en Asistencia_Julio2026_RBD25393.xlsx</div>
+            </div>
+            <button class="btn btn-ghost">Ver todos →</button>
+          </div>
+
+          <table>
+            <thead><tr><th>RBD</th><th>Colegio</th><th>Días registrados</th><th>Asistencia prom.</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td>25393</td><td>Liceo San Andrés</td><td>21 / 21</td><td>93.4%</td><td><span class="badge badge-ok"><span class="dot"></span>Válido</span></td></tr>
+              <tr><td>18204</td><td>Colegio Los Aromos</td><td>19 / 21</td><td>88.1%</td><td><span class="badge badge-warn"><span class="dot"></span>Días faltantes</span></td></tr>
+              <tr><td>30112</td><td>Escuela Cordillera</td><td>21 / 21</td><td>—</td><td><span class="badge badge-error"><span class="dot"></span>RBD no coincide</span></td></tr>
+              <tr><td>27650</td><td>Colegio Nueva Alianza</td><td>21 / 21</td><td>95.0%</td><td><span class="badge badge-ok"><span class="dot"></span>Válido</span></td></tr>
+              <tr><td>19887</td><td>Instituto del Valle</td><td>21 / 21</td><td>90.6%</td><td><span class="badge badge-ok"><span class="dot"></span>Válido</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+      <!-- SIDE PANEL -->
+      <div>
+        <div class="panel glass">
+          <div class="panel-head" style="margin-bottom:14px;">
+            <div class="panel-title" style="font-size:15px;">Resumen de carga</div>
+          </div>
+          <div class="summary-row"><div class="summary-label">Colegios procesados</div><div class="summary-value">247</div></div>
+          <div class="summary-row"><div class="summary-label">Registros válidos</div><div class="summary-value">241</div></div>
+          <div class="summary-row"><div class="summary-label">Con advertencias</div><div class="summary-value warn">5</div></div>
+          <div class="summary-row"><div class="summary-label">Con errores</div><div class="summary-value error">1</div></div>
+        </div>
+
+        <div class="panel glass" style="margin-top:18px;">
+          <div class="panel-head" style="margin-bottom:14px;">
+            <div class="panel-title" style="font-size:15px;">Proceso de carga</div>
+          </div>
+          <div class="steps">
+            <div class="step">
+              <div class="step-dot done"><svg viewBox="0 0 24 24" fill="none" width="12" height="12"><path d="M5 12l5 5L19 7" stroke="#7FA3E8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div class="step-text">Archivo recibido</div>
+            </div>
+            <div class="step">
+              <div class="step-dot done"><svg viewBox="0 0 24 24" fill="none" width="12" height="12"><path d="M5 12l5 5L19 7" stroke="#7FA3E8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div class="step-text">Formato verificado</div>
+            </div>
+            <div class="step">
+              <div class="step-dot current"><span style="width:8px;height:8px;border-radius:50%;background:var(--durazno);"></span></div>
+              <div class="step-text">Validando RBD contra padrón MINEDUC</div>
+            </div>
+            <div class="step">
+              <div class="step-dot pending"></div>
+              <div class="step-text pending-text">Cálculo de factores SEP/PIE/FICOM</div>
+            </div>
+            <div class="step">
+              <div class="step-dot pending"></div>
+              <div class="step-text pending-text">Conciliación con liquidación</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+</body>
+</html>

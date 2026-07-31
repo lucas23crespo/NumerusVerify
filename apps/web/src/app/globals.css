@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+/*
+ * NumerusNexo — design tokens.
+ *
+ * Derived from docs/10-tokens-de-diseno.md. Tokens are named by ROLE, never by
+ * paint: `--color-state-error`, not `--color-ember-red`. That is what makes a
+ * light theme possible later without rewriting components.
+ *
+ * The four unused brand tokens from the mockups (blue-dark, blue-mid,
+ * blue-tint, orange) and wicker-beige are deliberately NOT ported. A token
+ * without a use is debt.
+ *
+ * Contrast has NOT been audited yet — see docs/10-tokens-de-diseno.md §8.2.
+ */
+@theme {
+  /* --- surface ------------------------------------------------------ */
+  --color-canvas: #0a0f1f;
+  --color-surface: rgb(255 255 255 / 0.05);
+  --color-surface-strong: rgb(255 255 255 / 0.08);
+  --color-border: rgb(255 255 255 / 0.08);
+  --color-border-subtle: rgb(255 255 255 / 0.05);
+
+  /* --- text --------------------------------------------------------- */
+  --color-text: #f2f0ec;
+  --color-text-strong: #ffffff;
+  --color-text-muted: #7a88b8;
+
+  /* --- brand -------------------------------------------------------- */
+  --color-brand: #1e3fd4;
+  --color-brand-soft: #7fa3e8;
+  --color-brand-bright: #9dbbf5;
+
+  /* --- semantic state ----------------------------------------------- */
+  /* Every state MUST also carry an icon and a label. Never colour alone. */
+  --color-state-ok: #7fa3e8;
+  --color-state-ok-text: #9dbbf5;
+  --color-state-warning: #e8a63d;
+  --color-state-error: #c94e2e;
+  --color-state-error-text: #e88168;
+  --color-state-pending: #e8935c;
+  --color-state-neutral: #7a88b8;
+
+  /* --- chart series (categorical) ----------------------------------- */
+  --color-series-1: #5b7ce8; /* SEP / histórico real */
+  --color-series-2: #7fa3e8; /* PIE / proyección base */
+  --color-series-3: #9678c9; /* FICOM */
+  --color-series-4: #e8935c; /* escenario -5% */
+  --color-series-5: #e88168; /* escenario -10% */
+
+  /* --- radii -------------------------------------------------------- */
+  --radius-micro: 7px;
+  --radius-control: 10px;
+  --radius-card: 18px;
+  --radius-capsule: 9999px;
+
+  /* --- typography --------------------------------------------------- */
+  /* Display: headings, KPI values. UI: body, labels, buttons.
+     Mono: EVERY datum — rbd, montos, fechas, porcentajes. */
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-ui: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+/*
+ * Motion. Two rules only, both short and both `ease-out`: things arrive
+ * quickly and settle, they never bounce. A dashboard an auditor reads for an
+ * hour cannot be doing tricks.
+ *
+ * Every one of these is switched off by the reduced-motion block below.
+ */
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@layer base {
+  body {
+    background:
+      radial-gradient(ellipse 900px 500px at 85% -5%, rgb(30 63 212 / 0.35), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 5% 100%, rgb(232 147 92 / 0.1), transparent 55%),
+      var(--color-canvas);
+    color: var(--color-text);
+    font-family: var(--font-ui);
+    min-height: 100vh;
+  }
+
+  /* The mockups animate on mount and pulse indefinitely. Honour the setting. */
+  /* biome-ignore-start lint/complexity/noImportantStyles: an accessibility
+     opt-out has to win over every component-level animation, by definition */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+  /* biome-ignore-end lint/complexity/noImportantStyles: see above */
+}

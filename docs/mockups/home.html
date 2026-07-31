@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>NumerusNexo — Home</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Sora:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --blue-primary: #1E3FD4;
+    --blue-dark: #0A1650;
+    --blue-mid: #3D5FE0;
+    --blue-tint: #E7EBFB;
+    --orange: #F5A623;
+    --off-white: #F2F0EC;
+    --white: #FFFFFF;
+
+    --ember-red: #C94E2E;
+    --amber: #E8A63D;
+    --wicker-beige: #D9B896;
+    --blue-black: #0A0F1F;
+    --blue-black-2: #10152B;
+    --blue-grey: #7A88B8;
+    --celeste: #7FA3E8;
+    --celeste-deep: #9DBBF5;
+    --durazno: #E8935C;
+    --plum: #6B4E9E;
+    --plum-light: #9678C9;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background:
+      radial-gradient(ellipse 900px 500px at 85% -5%, rgba(30,63,212,0.35), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 5% 100%, rgba(232,147,92,0.10), transparent 55%),
+      var(--blue-black);
+    color: var(--off-white);
+    font-family: 'Sora', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* subtle noise/grid overlay */
+  .grid-overlay {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 100% 60% at 50% 0%, black, transparent 70%);
+  }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  @keyframes drawLine { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+
+  .app { display: grid; grid-template-columns: 252px 1fr; min-height: 100vh; position: relative; z-index: 1; }
+
+  /* SIDEBAR */
+  .sidebar {
+    padding: 30px 22px;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid rgba(255,255,255,0.06);
+  }
+  .brand {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 48px;
+    color: white;
+  }
+  .brand-mark {
+    width: 30px; height: 30px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--blue-primary), var(--celeste));
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 18px rgba(30,63,212,0.55);
+    flex-shrink: 0;
+  }
+  .brand-mark::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--durazno); }
+
+  .nav-group { margin-bottom: 30px; }
+  .nav-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.28);
+    margin-bottom: 12px;
+    padding: 0 12px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 12px;
+    border-radius: 9px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 2px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    position: relative;
+  }
+  .nav-item .icon { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.25); flex-shrink: 0; }
+  .nav-item.active {
+    background: linear-gradient(90deg, rgba(30,63,212,0.35), rgba(30,63,212,0.05));
+    color: white;
+    box-shadow: inset 1px 0 0 var(--celeste);
+  }
+  .nav-item.active .icon { background: var(--celeste); box-shadow: 0 0 8px var(--celeste); }
+  .nav-item:hover:not(.active) { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.85); }
+
+  .sidebar-foot {
+    margin-top: auto;
+    padding: 16px 12px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--durazno); display: inline-block; animation: pulse 2s infinite; margin-right: 7px; box-shadow: 0 0 8px var(--durazno); }
+  .sidebar-foot-text { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(255,255,255,0.45); }
+
+  /* MAIN */
+  .main { padding: 40px 48px 70px; }
+  .topbar { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 38px; animation: fadeUp 0.5s ease; }
+  .page-title {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 600;
+    font-size: 32px;
+    color: white;
+    letter-spacing: -0.01em;
+  }
+  .page-sub { color: var(--blue-grey); font-size: 13.5px; margin-top: 5px; font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.01em; }
+  .period-toggle {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 11px;
+    padding: 5px;
+    display: flex;
+    gap: 4px;
+  }
+  .period-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--blue-grey);
+    cursor: pointer;
+  }
+  .period-btn.active { background: var(--blue-primary); color: white; box-shadow: 0 0 16px rgba(30,63,212,0.5); }
+
+  .glass {
+    background: linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015));
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 18px;
+    backdrop-filter: blur(6px);
+  }
+
+  /* KPI ROW */
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+  .kpi-card {
+    padding: 22px 22px 18px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease backwards;
+  }
+  .kpi-row .kpi-card:nth-child(1) { animation-delay: 0.02s; }
+  .kpi-row .kpi-card:nth-child(2) { animation-delay: 0.08s; }
+  .kpi-row .kpi-card:nth-child(3) { animation-delay: 0.14s; }
+  .kpi-row .kpi-card:nth-child(4) { animation-delay: 0.2s; }
+  .kpi-card.accent::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--celeste), transparent);
+  }
+  .kpi-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .kpi-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--blue-grey);
+  }
+  .kpi-delta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+  .kpi-delta.up { background: rgba(127,163,232,0.15); color: var(--celeste-deep); }
+  .kpi-delta.down { background: rgba(201,78,46,0.18); color: #E88168; }
+  .kpi-value {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 34px;
+    font-weight: 600;
+    margin-top: 12px;
+    color: white;
+  }
+  .kpi-value .unit { font-size: 15px; color: var(--blue-grey); font-family: 'Sora'; font-weight: 600; }
+  .kpi-foot { font-size: 11.5px; color: var(--blue-grey); margin-top: 5px; }
+
+  .kpi-line-chart { margin-top: 14px; width: 100%; height: 34px; }
+
+  /* CHARTS ROW */
+  .charts-row { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .panel { padding: 28px; animation: fadeUp 0.6s ease 0.15s backwards; }
+  .panel-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .panel-title { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; font-size: 19px; color: white; }
+  .panel-sub { font-size: 12px; color: var(--blue-grey); margin-top: 4px; }
+  .panel-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    color: var(--celeste-deep);
+    background: rgba(127,163,232,0.1);
+    border: 1px solid rgba(127,163,232,0.25);
+    padding: 5px 11px;
+    border-radius: 7px;
+  }
+
+  .legend { display: flex; gap: 22px; margin-top: 18px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--blue-grey); font-family: 'IBM Plex Mono', monospace; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* donut */
+  .donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 22px; margin-top: 12px; }
+  .donut-legend { width: 100%; }
+  .donut-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .donut-row:last-child { border: none; }
+  .donut-row-left { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.85); }
+  .donut-row-val { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--blue-grey); }
+
+  /* bottom row */
+  .bottom-row { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+  .panel.bottom { animation-delay: 0.25s; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--blue-grey);
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  td { padding: 13px 10px; border-bottom: 1px solid rgba(255,255,255,0.05); color: rgba(255,255,255,0.85); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .badge-ok { background: rgba(127,163,232,0.14); color: var(--celeste-deep); }
+  .badge-ok .dot { background: var(--celeste); box-shadow: 0 0 6px var(--celeste); }
+  .badge-warn { background: rgba(232,166,61,0.16); color: var(--amber); }
+  .badge-warn .dot { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+  .badge-error { background: rgba(201,78,46,0.18); color: #E88168; }
+  .badge-error .dot { background: var(--ember-red); box-shadow: 0 0 6px var(--ember-red); }
+
+  .activity-item { display: flex; gap: 13px; padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .activity-item:last-child { border: none; }
+  .activity-icon {
+    width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .activity-icon svg { width: 15px; height: 15px; }
+  .activity-text { font-size: 13px; color: rgba(255,255,255,0.8); }
+  .activity-text b { font-weight: 700; color: white; }
+  .activity-time { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--blue-grey); margin-top: 3px; }
+</style>
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark"></span>NumerusNexo</div>
+    <div class="nav-group">
+      <div class="nav-label">Panel</div>
+      <div class="nav-item active"><span class="icon"></span>Home</div>
+      <div class="nav-item"><span class="icon"></span>Auditorías</div>
+      <div class="nav-item"><span class="icon"></span>Discrepancias</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Subvenciones</div>
+      <div class="nav-item"><span class="icon"></span>SEP</div>
+      <div class="nav-item"><span class="icon"></span>PIE</div>
+      <div class="nav-item"><span class="icon"></span>FICOM</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Sistema</div>
+      <div class="nav-item"><span class="icon"></span>Colegios</div>
+      <div class="nav-item"><span class="icon"></span>Reportes</div>
+      <div class="nav-item"><span class="icon"></span>Configuración</div>
+    </div>
+    <div class="sidebar-foot">
+      <div><span class="live-dot"></span><span class="sidebar-foot-text">SYNC EN VIVO</span></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Home</div>
+        <div class="page-sub">RESUMEN GENERAL · JULIO 2026</div>
+      </div>
+      <div class="period-toggle">
+        <button class="period-btn">Semana</button>
+        <button class="period-btn active">Mes</button>
+        <button class="period-btn">Año</button>
+      </div>
+    </div>
+
+    <!-- KPIS -->
+    <div class="kpi-row">
+      <div class="kpi-card glass accent">
+        <div class="kpi-top">
+          <div class="kpi-label">Colegios auditados</div>
+        </div>
+        <div class="kpi-value">847<span class="unit"> / 850</span></div>
+        <div class="kpi-foot">99.6% de cobertura activa</div>
+        <svg class="kpi-line-chart" viewBox="0 0 200 34" preserveAspectRatio="none">
+          <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7FA3E8" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#7FA3E8" stop-opacity="0"/>
+          </linearGradient></defs>
+          <path d="M0,26 L28,22 L56,24 L84,14 L112,16 L140,8 L168,10 L200,4 L200,34 L0,34 Z" fill="url(#g1)"/>
+          <path d="M0,26 L28,22 L56,24 L84,14 L112,16 L140,8 L168,10 L200,4" fill="none" stroke="#7FA3E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <div class="kpi-card glass" style="border-top:2px solid rgba(232,166,61,0.5);">
+        <div class="kpi-top">
+          <div class="kpi-label">Monto conciliado</div>
+          <div class="kpi-delta" style="background:rgba(232,166,61,0.16); color:var(--amber);">↑ 4.2%</div>
+        </div>
+        <div class="kpi-value">184.3K <span class="unit">UF</span></div>
+        <svg class="kpi-line-chart" viewBox="0 0 200 34" preserveAspectRatio="none">
+          <defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#E8A63D" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="#E8A63D" stop-opacity="0"/>
+          </linearGradient></defs>
+          <path d="M0,24 L28,26 L56,18 L84,20 L112,10 L140,14 L168,6 L200,2 L200,34 L0,34 Z" fill="url(#g2)"/>
+          <path d="M0,24 L28,26 L56,18 L84,20 L112,10 L140,14 L168,6 L200,2" fill="none" stroke="#E8A63D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <div class="kpi-card glass" style="border-top:2px solid rgba(201,78,46,0.5);">
+        <div class="kpi-top">
+          <div class="kpi-label">Discrepancias abiertas</div>
+          <div class="kpi-delta down">↓ 12%</div>
+        </div>
+        <div class="kpi-value" style="color:var(--ember-red)">12</div>
+        <div class="kpi-foot">3 críticas · 9 en revisión</div>
+        <svg class="kpi-line-chart" viewBox="0 0 200 34" preserveAspectRatio="none">
+          <defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#C94E2E" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#C94E2E" stop-opacity="0"/>
+          </linearGradient></defs>
+          <path d="M0,4 L28,10 L56,8 L84,16 L112,14 L140,22 L168,20 L200,28 L200,34 L0,34 Z" fill="url(#g3)"/>
+          <path d="M0,4 L28,10 L56,8 L84,16 L112,14 L140,22 L168,20 L200,28" fill="none" stroke="#D9694A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <div class="kpi-card glass" style="border-top:2px solid rgba(107,78,158,0.55);">
+        <div class="kpi-top">
+          <div class="kpi-label">Tasa conciliación</div>
+          <div class="kpi-delta" style="background:rgba(107,78,158,0.2); color:var(--plum-light);">↑ 0.6pp</div>
+        </div>
+        <div class="kpi-value">99.4<span class="unit">%</span></div>
+        <div class="kpi-foot">meta: 99.0%</div>
+        <svg class="kpi-line-chart" viewBox="0 0 200 34" preserveAspectRatio="none">
+          <defs><linearGradient id="g4" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6B4E9E" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="#6B4E9E" stop-opacity="0"/>
+          </linearGradient></defs>
+          <path d="M0,20 L28,18 L56,22 L84,12 L112,16 L140,8 L168,10 L200,6 L200,34 L0,34 Z" fill="url(#g4)"/>
+          <path d="M0,20 L28,18 L56,22 L84,12 L112,16 L140,8 L168,10 L200,6" fill="none" stroke="#9678C9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="charts-row">
+      <div class="panel glass">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Conciliación por subvención</div>
+            <div class="panel-sub">Monto acumulado mensual, en miles de UF</div>
+          </div>
+          <div class="panel-tag">6 MESES</div>
+        </div>
+
+        <svg viewBox="0 0 620 240" width="100%" height="260" style="margin-top:10px;">
+          <defs>
+            <linearGradient id="areaSep" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#5B7CE8" stop-opacity="0.30"/>
+              <stop offset="100%" stop-color="#5B7CE8" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="areaPie" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7FA3E8" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#7FA3E8" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="areaFic" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6B4E9E" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#6B4E9E" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+
+          <!-- gridlines -->
+          <line x1="0" y1="10" x2="620" y2="10" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <line x1="0" y1="70" x2="620" y2="70" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <line x1="0" y1="130" x2="620" y2="130" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <line x1="0" y1="190" x2="620" y2="190" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+
+          <!-- SEP line -->
+          <path d="M10,150 L110,130 L210,110 L310,95 L410,60 L510,40 L610,20 L610,190 L10,190 Z" fill="url(#areaSep)"/>
+          <path d="M10,150 L110,130 L210,110 L310,95 L410,60 L510,40 L610,20"
+            fill="none" stroke="#5B7CE8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+            stroke-dasharray="1000" style="animation: drawLine 1.6s ease forwards"/>
+
+          <!-- PIE line -->
+          <path d="M10,170 L110,160 L210,150 L310,120 L410,100 L510,85 L610,70 L610,190 L10,190 Z" fill="url(#areaPie)"/>
+          <path d="M10,170 L110,160 L210,150 L310,120 L410,100 L510,85 L610,70"
+            fill="none" stroke="#7FA3E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            stroke-dasharray="1000" style="animation: drawLine 1.6s ease 0.15s forwards"/>
+
+          <!-- FICOM line -->
+          <path d="M10,182 L110,178 L210,172 L310,160 L410,150 L510,138 L610,128"
+            fill="none" stroke="#9678C9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            stroke-dasharray="1000" style="animation: drawLine 1.6s ease 0.3s forwards"/>
+
+          <!-- endpoint glow dots -->
+          <circle cx="610" cy="20" r="4.5" fill="#5B7CE8"><animate attributeName="r" values="4.5;6.5;4.5" dur="2s" repeatCount="indefinite"/></circle>
+          <circle cx="610" cy="70" r="4" fill="#7FA3E8"/>
+          <circle cx="610" cy="128" r="4" fill="#9678C9"/>
+
+          <text x="10" y="212" font-size="11" fill="#7A88B8" font-family="IBM Plex Mono">Feb</text>
+          <text x="110" y="212" font-size="11" fill="#7A88B8" font-family="IBM Plex Mono">Mar</text>
+          <text x="205" y="212" font-size="11" fill="#7A88B8" font-family="IBM Plex Mono">Abr</text>
+          <text x="305" y="212" font-size="11" fill="#7A88B8" font-family="IBM Plex Mono">May</text>
+          <text x="405" y="212" font-size="11" fill="#7A88B8" font-family="IBM Plex Mono">Jun</text>
+          <text x="595" y="212" font-size="11" fill="#7A88B8" font-family="IBM Plex Mono">Jul</text>
+        </svg>
+
+        <div class="legend">
+          <div class="legend-item"><span class="legend-dot" style="background:#5B7CE8"></span>SEP</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#7FA3E8"></span>PIE</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#9678C9"></span>FICOM</div>
+        </div>
+      </div>
+
+      <div class="panel glass">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Estado de discrepancias</div>
+            <div class="panel-sub">847 auditorías totales</div>
+          </div>
+        </div>
+        <div class="donut-wrap">
+          <svg viewBox="0 0 140 140" width="150" height="150">
+            <circle cx="70" cy="70" r="54" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="15"/>
+            <circle cx="70" cy="70" r="54" fill="none" stroke="#7FA3E8" stroke-width="15"
+              stroke-dasharray="264 339" stroke-dashoffset="0" transform="rotate(-90 70 70)" stroke-linecap="round"/>
+            <circle cx="70" cy="70" r="54" fill="none" stroke="#E8A63D" stroke-width="15"
+              stroke-dasharray="51 339" stroke-dashoffset="-264" transform="rotate(-90 70 70)" stroke-linecap="round"/>
+            <circle cx="70" cy="70" r="54" fill="none" stroke="#C94E2E" stroke-width="15"
+              stroke-dasharray="24 339" stroke-dashoffset="-315" transform="rotate(-90 70 70)" stroke-linecap="round"/>
+            <text x="70" y="66" text-anchor="middle" font-family="Bricolage Grotesque" font-size="24" font-weight="600" fill="white">847</text>
+            <text x="70" y="84" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#7A88B8" letter-spacing="1">TOTAL</text>
+          </svg>
+          <div class="donut-legend">
+            <div class="donut-row">
+              <div class="donut-row-left"><span class="legend-dot" style="background:#7FA3E8"></span>Conciliados</div>
+              <div class="donut-row-val">78%</div>
+            </div>
+            <div class="donut-row">
+              <div class="donut-row-left"><span class="legend-dot" style="background:#E8A63D"></span>En revisión</div>
+              <div class="donut-row-val">15%</div>
+            </div>
+            <div class="donut-row">
+              <div class="donut-row-left"><span class="legend-dot" style="background:#C94E2E"></span>Discrepancia</div>
+              <div class="donut-row-val">7%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM ROW -->
+    <div class="bottom-row">
+      <div class="panel glass bottom">
+        <div class="panel-head">
+          <div class="panel-title">Últimas auditorías</div>
+          <div class="panel-tag">VER TODAS →</div>
+        </div>
+        <table style="margin-top:8px;">
+          <thead><tr><th>RBD</th><th>Colegio</th><th>Monto (UF)</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td>25393</td><td>Liceo San Andrés</td><td>1.284,50</td><td><span class="badge badge-ok"><span class="dot"></span>Conciliado</span></td></tr>
+            <tr><td>18204</td><td>Colegio Los Aromos</td><td>942,10</td><td><span class="badge badge-warn"><span class="dot"></span>Revisión</span></td></tr>
+            <tr><td>30112</td><td>Escuela Cordillera</td><td>2.011,75</td><td><span class="badge badge-error"><span class="dot"></span>Discrepancia</span></td></tr>
+            <tr><td>27650</td><td>Colegio Nueva Alianza</td><td>1.560,00</td><td><span class="badge badge-ok"><span class="dot"></span>Conciliado</span></td></tr>
+            <tr><td>19887</td><td>Instituto del Valle</td><td>870,30</td><td><span class="badge badge-ok"><span class="dot"></span>Conciliado</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel glass bottom">
+        <div class="panel-head">
+          <div class="panel-title">Actividad reciente</div>
+        </div>
+        <div style="margin-top:6px;">
+          <div class="activity-item">
+            <div class="activity-icon" style="background:rgba(201,78,46,0.15); border-color:rgba(201,78,46,0.3);">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#D9694A" stroke-width="2"/><path d="M12 7v6" stroke="#D9694A" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.5" r="1" fill="#D9694A"/></svg>
+            </div>
+            <div>
+              <div class="activity-text"><b>Discrepancia detectada</b> en RBD 30112</div>
+              <div class="activity-time">HACE 12 MIN</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon" style="background:rgba(127,163,232,0.14); border-color:rgba(127,163,232,0.3);">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L19 7" stroke="#7FA3E8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+              <div class="activity-text"><b>27 colegios</b> conciliados automáticamente</div>
+              <div class="activity-time">HACE 1 H</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon" style="background:rgba(232,166,61,0.15); border-color:rgba(232,166,61,0.3);">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l9 16H3L12 3z" stroke="#E8A63D" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4" stroke="#E8A63D" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <div>
+              <div class="activity-text"><b>Revisión manual</b> asignada — RBD 18204</div>
+              <div class="activity-time">HACE 3 H</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon" style="background:rgba(107,78,158,0.16); border-color:rgba(107,78,158,0.35);">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="4" width="14" height="16" rx="2" stroke="#9678C9" stroke-width="2"/><path d="M8 9h8M8 13h8M8 17h5" stroke="#9678C9" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+            <div>
+              <div class="activity-text">Informe mensual <b>PIE julio</b> exportado</div>
+              <div class="activity-time">AYER, 18:04</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+</body>
+</html>

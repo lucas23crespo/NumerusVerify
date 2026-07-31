@@ -1,0 +1,13 @@
+{
+  "name": "@numerusnexo/engine",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Puente de Turborepo hacia el motor Python. La lógica vive en el Makefile.",
+  "scripts": {
+    "build": "echo 'engine: nada que compilar (Python)'",
+    "typecheck": "echo 'engine: ruff cubre esto'",
+    "test": "make test",
+    "lint": "make lint",
+    "clean": "make clean"
+  }
+}

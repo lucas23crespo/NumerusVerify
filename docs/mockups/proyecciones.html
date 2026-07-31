@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>NumerusNexo — Proyecciones</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Sora:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --blue-primary: #1E3FD4; --blue-dark: #0A1650; --blue-mid: #3D5FE0; --orange: #F5A623;
+    --off-white: #F2F0EC; --white: #FFFFFF;
+    --ember-red: #C94E2E; --amber: #E8A63D; --wicker-beige: #D9B896; --tostado: #C9A876;
+    --blue-black: #0A0F1F; --blue-grey: #7A88B8; --celeste: #7FA3E8; --celeste-deep: #9DBBF5; --durazno: #E8935C;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(ellipse 900px 500px at 85% -5%, rgba(30,63,212,0.35), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 5% 100%, rgba(232,147,92,0.09), transparent 55%),
+      var(--blue-black);
+    color: var(--off-white); font-family: 'Sora', sans-serif; min-height: 100vh;
+  }
+  .grid-overlay {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 100% 60% at 50% 0%, black, transparent 70%);
+  }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  @keyframes drawLine { from { stroke-dashoffset: 1400; } to { stroke-dashoffset: 0; } }
+
+  .app { display: grid; grid-template-columns: 252px 1fr; min-height: 100vh; position: relative; z-index: 1; }
+  .sidebar { padding: 30px 22px; display: flex; flex-direction: column; border-right: 1px solid rgba(255,255,255,0.06); }
+  .brand { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 11px; margin-bottom: 48px; color: white; }
+  .brand-mark { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, var(--blue-primary), var(--celeste)); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 18px rgba(30,63,212,0.55); flex-shrink: 0; position: relative; }
+  .brand-mark::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--durazno); }
+  .nav-group { margin-bottom: 30px; }
+  .nav-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.28); margin-bottom: 12px; padding: 0 12px; }
+  .nav-item { display: flex; align-items: center; gap: 11px; padding: 11px 12px; border-radius: 9px; font-size: 13.5px; font-weight: 600; color: rgba(255,255,255,0.5); margin-bottom: 2px; cursor: pointer; transition: all 0.15s ease; }
+  .nav-item .icon { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.25); flex-shrink: 0; }
+  .nav-item.active { background: linear-gradient(90deg, rgba(30,63,212,0.35), rgba(30,63,212,0.05)); color: white; box-shadow: inset 1px 0 0 var(--celeste); }
+  .nav-item.active .icon { background: var(--celeste); box-shadow: 0 0 8px var(--celeste); }
+  .nav-item:hover:not(.active) { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.85); }
+  .sidebar-foot { margin-top: auto; padding: 16px 12px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--durazno); display: inline-block; animation: pulse 2s infinite; margin-right: 7px; box-shadow: 0 0 8px var(--durazno); }
+  .sidebar-foot-text { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(255,255,255,0.45); }
+
+  .main { padding: 40px 48px 70px; }
+  .topbar { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 30px; animation: fadeUp 0.5s ease; }
+  .breadcrumb { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.05em; color: var(--blue-grey); margin-bottom: 10px; }
+  .breadcrumb span { color: var(--celeste-deep); }
+  .page-title { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; font-size: 32px; color: white; letter-spacing: -0.01em; }
+  .page-sub { color: var(--blue-grey); font-size: 13.5px; margin-top: 5px; }
+
+  .glass { background: linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015)); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; backdrop-filter: blur(6px); }
+
+  .period-toggle { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 11px; padding: 5px; display: flex; gap: 4px; }
+  .period-btn { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 8px 18px; border-radius: 8px; border: none; background: transparent; color: var(--blue-grey); cursor: pointer; }
+  .period-btn.active { background: var(--blue-primary); color: white; box-shadow: 0 0 16px rgba(30,63,212,0.5); }
+
+  /* scenario pills */
+  .scenario-row { display: flex; gap: 10px; margin-bottom: 20px; animation: fadeUp 0.5s ease 0.05s backwards; }
+  .scenario-pill {
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600;
+    padding: 9px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.6); cursor: pointer; display: flex; align-items: center; gap: 8px;
+  }
+  .scenario-pill .sw { width: 8px; height: 8px; border-radius: 50%; }
+  .scenario-pill.active { background: rgba(127,163,232,0.12); border-color: rgba(127,163,232,0.35); color: white; }
+
+  /* KPI row */
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+  .kpi-card { padding: 22px; animation: fadeUp 0.5s ease backwards; }
+  .kpi-row .kpi-card:nth-child(1) { animation-delay: 0.02s; }
+  .kpi-row .kpi-card:nth-child(2) { animation-delay: 0.08s; }
+  .kpi-row .kpi-card:nth-child(3) { animation-delay: 0.14s; }
+  .kpi-label { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--blue-grey); }
+  .kpi-value { font-family: 'Bricolage Grotesque', sans-serif; font-size: 32px; font-weight: 600; margin-top: 10px; color: white; }
+  .kpi-value .unit { font-size: 14px; color: var(--blue-grey); font-family: 'Sora'; font-weight: 600; }
+  .kpi-delta { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; margin-top: 8px; display: inline-block; padding: 3px 9px; border-radius: 20px; }
+  .kpi-delta.up { background: rgba(127,163,232,0.15); color: var(--celeste-deep); }
+  .kpi-delta.warn { background: rgba(232,147,92,0.15); color: var(--durazno); }
+
+  .panel { padding: 30px; animation: fadeUp 0.6s ease 0.15s backwards; margin-bottom: 18px; }
+  .panel-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .panel-title { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; font-size: 19px; color: white; }
+  .panel-sub { font-size: 12px; color: var(--blue-grey); margin-top: 4px; }
+  .panel-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--celeste-deep); background: rgba(127,163,232,0.1); border: 1px solid rgba(127,163,232,0.25); padding: 5px 11px; border-radius: 7px; }
+
+  .legend { display: flex; gap: 22px; margin-top: 18px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--blue-grey); font-family: 'IBM Plex Mono', monospace; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .legend-dash { width: 14px; height: 2px; }
+
+  /* bottom grid */
+  .bottom-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--blue-grey); text-align: left; padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  td { padding: 12px 10px; border-bottom: 1px solid rgba(255,255,255,0.05); color: rgba(255,255,255,0.85); }
+  tr:last-child td { border-bottom: none; }
+  .trend-up { color: var(--celeste-deep); font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+  .trend-down { color: #E88168; font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+
+  .assumption-item { display: flex; justify-content: space-between; align-items: center; padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .assumption-item:last-child { border: none; }
+  .assumption-label { font-size: 13px; color: rgba(255,255,255,0.8); }
+  .assumption-value { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: white; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark"></span>NumerusNexo</div>
+    <div class="nav-group">
+      <div class="nav-label">Panel</div>
+      <div class="nav-item"><span class="icon"></span>Home</div>
+      <div class="nav-item"><span class="icon"></span>Auditorías</div>
+      <div class="nav-item"><span class="icon"></span>Discrepancias</div>
+      <div class="nav-item active"><span class="icon"></span>Proyecciones</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Subvenciones</div>
+      <div class="nav-item"><span class="icon"></span>SEP</div>
+      <div class="nav-item"><span class="icon"></span>PIE</div>
+      <div class="nav-item"><span class="icon"></span>FICOM</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Sistema</div>
+      <div class="nav-item"><span class="icon"></span>Colegios</div>
+      <div class="nav-item"><span class="icon"></span>Reportes</div>
+      <div class="nav-item"><span class="icon"></span>Configuración</div>
+    </div>
+    <div class="sidebar-foot"><div><span class="live-dot"></span><span class="sidebar-foot-text">SYNC EN VIVO</span></div></div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="breadcrumb">PANEL / <span>PROYECCIONES</span></div>
+        <div class="page-title">Proyecciones</div>
+        <div class="page-sub">Estimación de subvenciones a recibir basada en asistencia y factores vigentes</div>
+      </div>
+      <div class="period-toggle">
+        <button class="period-btn">Trimestre</button>
+        <button class="period-btn active">Semestre</button>
+        <button class="period-btn">Año</button>
+      </div>
+    </div>
+
+    <div class="scenario-row">
+      <div class="scenario-pill active"><span class="sw" style="background:var(--celeste);"></span>Escenario base</div>
+      <div class="scenario-pill"><span class="sw" style="background:var(--durazno);"></span>Asistencia -5%</div>
+      <div class="scenario-pill"><span class="sw" style="background:#E88168;"></span>Asistencia -10%</div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi-card glass">
+        <div class="kpi-label">Proyección Dic 2026</div>
+        <div class="kpi-value">212.8K <span class="unit">UF</span></div>
+        <div class="kpi-delta up">↑ 15.4% vs. actual</div>
+      </div>
+      <div class="kpi-card glass">
+        <div class="kpi-label">Confianza del modelo</div>
+        <div class="kpi-value">91<span class="unit">%</span></div>
+        <div class="kpi-delta up">Basado en 11 meses de datos</div>
+      </div>
+      <div class="kpi-card glass">
+        <div class="kpi-label">Riesgo por asistencia</div>
+        <div class="kpi-value">3</div>
+        <div class="kpi-delta warn">Colegios bajo el umbral SEP</div>
+      </div>
+    </div>
+
+    <div class="panel glass">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Proyección de subvención total</div>
+          <div class="panel-sub">UF acumuladas · histórico y proyección a 6 meses</div>
+        </div>
+        <div class="panel-tag">MODELO V2.3</div>
+      </div>
+
+      <svg viewBox="0 0 900 260" width="100%" height="280" style="margin-top:10px;">
+        <defs>
+          <linearGradient id="areaHist" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#5B7CE8" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#5B7CE8" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="areaBand" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7FA3E8" stop-opacity="0.14"/>
+            <stop offset="100%" stop-color="#7FA3E8" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+
+        <line x1="0" y1="10" x2="900" y2="10" stroke="rgba(255,255,255,0.06)"/>
+        <line x1="0" y1="75" x2="900" y2="75" stroke="rgba(255,255,255,0.06)"/>
+        <line x1="0" y1="140" x2="900" y2="140" stroke="rgba(255,255,255,0.06)"/>
+        <line x1="0" y1="205" x2="900" y2="205" stroke="rgba(255,255,255,0.1)"/>
+        <!-- divider between historic and projection -->
+        <line x1="470" y1="0" x2="470" y2="220" stroke="rgba(255,255,255,0.15)" stroke-dasharray="4 4"/>
+        <text x="478" y="18" font-size="10" fill="#7A88B8" font-family="IBM Plex Mono">PROYECCIÓN →</text>
+
+        <!-- historic solid line -->
+        <path d="M20,190 L100,175 L180,160 L260,150 L340,120 L400,100 L470,85 L470,220 L20,220 Z" fill="url(#areaHist)"/>
+        <path d="M20,190 L100,175 L180,160 L260,150 L340,120 L400,100 L470,85"
+          fill="none" stroke="#5B7CE8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+          stroke-dasharray="1400" style="animation: drawLine 1.8s ease forwards"/>
+
+        <!-- confidence band for projection -->
+        <path d="M470,60 L560,45 L650,30 L740,15 L830,5 L830,150 L740,140 L650,130 L560,115 L470,110 Z" fill="url(#areaBand)"/>
+
+        <!-- projection dashed line (base scenario) -->
+        <path d="M470,85 L560,68 L650,52 L740,35 L830,22"
+          fill="none" stroke="#7FA3E8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+          stroke-dasharray="8 6"/>
+
+        <!-- alt scenario -5% -->
+        <path d="M470,85 L560,80 L650,72 L740,60 L830,50"
+          fill="none" stroke="#E8935C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+          stroke-dasharray="3 5" opacity="0.7"/>
+
+        <!-- endpoint dots -->
+        <circle cx="470" cy="85" r="4.5" fill="white" stroke="#5B7CE8" stroke-width="2"/>
+        <circle cx="830" cy="22" r="4.5" fill="#7FA3E8"><animate attributeName="r" values="4.5;6.5;4.5" dur="2s" repeatCount="indefinite"/></circle>
+
+        <text x="20" y="240" font-size="11" fill="#7A88B8" font-family="IBM Plex Mono">Feb</text>
+        <text x="95" y="240" font-size="11" fill="#7A88B8" font-family="IBM Plex Mono">Mar</text>
+        <text x="175" y="240" font-size="11" fill="#7A88B8" font-family="IBM Plex Mono">Abr</text>
+        <text x="255" y="240" font-size="11" fill="#7A88B8" font-family="IBM Plex Mono">May</text>
+        <text x="335" y="240" font-size="11" fill="#7A88B8" font-family="IBM Plex Mono">Jun</text>
+        <text x="462" y="240" font-size="11" fill="#7A88B8" font-family="IBM Plex Mono">Jul</text>
+        <text x="552" y="240" font-size="11" fill="#7A88B8" font-family="IBM Plex Mono">Ago</text>
+        <text x="642" y="240" font-size="11" fill="#7A88B8" font-family="IBM Plex Mono">Sep</text>
+        <text x="732" y="240" font-size="11" fill="#7A88B8" font-family="IBM Plex Mono">Oct</text>
+        <text x="815" y="240" font-size="11" fill="#7A88B8" font-family="IBM Plex Mono">Nov</text>
+      </svg>
+
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#5B7CE8"></span>Histórico real</div>
+        <div class="legend-item"><span class="legend-dash" style="background:repeating-linear-gradient(90deg,#7FA3E8 0 6px,transparent 6px 10px);"></span>Proyección — escenario base</div>
+        <div class="legend-item"><span class="legend-dash" style="background:repeating-linear-gradient(90deg,#E8935C 0 3px,transparent 3px 6px); opacity:0.7;"></span>Proyección — asistencia -5%</div>
+      </div>
+    </div>
+
+    <div class="bottom-row">
+      <div class="panel glass">
+        <div class="panel-head">
+          <div class="panel-title">Proyección por subvención</div>
+        </div>
+        <table>
+          <thead><tr><th>Tipo</th><th>Actual (UF)</th><th>Proyectado Dic</th><th>Tendencia</th></tr></thead>
+          <tbody>
+            <tr><td>SEP</td><td>98.400</td><td>112.600</td><td class="trend-up">↑ +14.4%</td></tr>
+            <tr><td>PIE</td><td>61.200</td><td>68.900</td><td class="trend-up">↑ +12.6%</td></tr>
+            <tr><td>FICOM</td><td>24.700</td><td>26.100</td><td class="trend-up">↑ +5.7%</td></tr>
+            <tr><td>Subv. regular</td><td>2.100</td><td>1.950</td><td class="trend-down">↓ -7.1%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel glass">
+        <div class="panel-head">
+          <div class="panel-title">Supuestos del modelo</div>
+        </div>
+        <div class="assumption-item"><div class="assumption-label">Asistencia promedio proyectada</div><div class="assumption-value">91.2%</div></div>
+        <div class="assumption-item"><div class="assumption-label">Reajuste USE estimado (dic)</div><div class="assumption-value">+3.1%</div></div>
+        <div class="assumption-item"><div class="assumption-label">Matrícula nueva estimada</div><div class="assumption-value">+420 alumnos</div></div>
+        <div class="assumption-item"><div class="assumption-label">Colegios con riesgo de baja SEP</div><div class="assumption-value" style="color:var(--durazno);">3 colegios</div></div>
+        <div class="assumption-item"><div class="assumption-label">Última actualización de factores</div><div class="assumption-value">18 jul 2026</div></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+</body>
+</html>
