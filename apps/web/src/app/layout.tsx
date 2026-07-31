@@ -23,7 +23,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'NumerusNexo',
+  title: 'NumerusNexos',
   description: 'Auditoría y conciliación de subvenciones escolares',
 };
 

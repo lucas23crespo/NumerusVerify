@@ -15,7 +15,7 @@ import {
   PROJECTION_SCENARIOS,
 } from '@/lib/demo-data';
 
-export const metadata: Metadata = { title: 'Proyecciones — NumerusNexo' };
+export const metadata: Metadata = { title: 'Proyecciones — NumerusNexos' };
 
 export default function ProyeccionesPage() {
   return (

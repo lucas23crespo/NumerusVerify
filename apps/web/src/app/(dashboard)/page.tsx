@@ -17,7 +17,7 @@ import {
   RECENT_ACTIVITY,
 } from '@/lib/demo-data';
 
-export const metadata: Metadata = { title: 'Home — NumerusNexo' };
+export const metadata: Metadata = { title: 'Home — NumerusNexos' };
 
 export default function HomePage() {
   return (

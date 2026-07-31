@@ -1,5 +1,5 @@
 {
-  "name": "@numerusnexo/engine",
+  "name": "@numerusnexos/engine",
   "version": "0.0.0",
   "private": true,
   "description": "Puente de Turborepo hacia el motor Python. La lógica vive en el Makefile.",

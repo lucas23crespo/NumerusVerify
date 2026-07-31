@@ -1,13 +1,13 @@
 # infra — Terraform
 
-Aprovisionamiento de la infraestructura GCP de NumerusNexo. **Vacío por ahora.**
+Aprovisionamiento de la infraestructura GCP de NumerusNexos. **Vacío por ahora.**
 
 ## Topología destino
 
 | Recurso | Nombre | Para qué |
 |---|---|---|
-| Cloud Run (service) | `numerusnexo-core` | La API NestJS |
-| Cloud Run (job) | `numerusnexo-calc-engine` | Los motores Python |
+| Cloud Run (service) | `numerusnexos-core` | La API NestJS |
+| Cloud Run (job) | `numerusnexos-calc-engine` | Los motores Python |
 | Cloud SQL | PostgreSQL 16, HA | Particionado por `tenant_id`, con Row-Level Security |
 | Cloud Storage | `raw/` · `datasets/` | Archivos originales inmutables y snapshots Parquet, con lifecycle rules |
 | Cloud Tasks | | Disparo asíncrono del job. Paralelismo acotado a 30–50 |

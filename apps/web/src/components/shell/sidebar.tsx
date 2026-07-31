@@ -33,7 +33,7 @@ export function Sidebar() {
         >
           <span className="size-2 rounded-full bg-state-pending" />
         </span>
-        NumerusNexo
+        NumerusNexos
       </Link>
 
       <TenantSwitcher />

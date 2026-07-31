@@ -1,4 +1,4 @@
-# NumerusNexo
+# NumerusNexos
 
 Plataforma multi-tenant de auditoría y conciliación de subvenciones escolares chilenas,
 para Grupo Numerus.

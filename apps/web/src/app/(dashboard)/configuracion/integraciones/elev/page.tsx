@@ -12,13 +12,13 @@ import { Segmented } from '@/components/ui/segmented';
 import { Table, Td, Th, Tr } from '@/components/ui/table';
 import { ELEV_AVERAGES, ELEV_HISTORY } from '@/lib/demo-data';
 
-export const metadata: Metadata = { title: 'Integración Elev — NumerusNexo' };
+export const metadata: Metadata = { title: 'Integración Elev — NumerusNexos' };
 
 export default function IntegracionElevPage() {
   return (
     <SettingsPage
       title="Integración con Elev Educación"
-      subtitle="Trae la asistencia diaria de alumnos hacia el motor de promedios de NumerusNexo"
+      subtitle="Trae la asistencia diaria de alumnos hacia el motor de promedios de NumerusNexos"
     >
       <IntegrationHeader
         name="Elev Educación"
@@ -28,7 +28,7 @@ export default function IntegracionElevPage() {
       >
         <SettingRow
           label="Sincronización de asistencia"
-          hint="Trae el registro diario de asistencia de alumnos desde Elev hacia NumerusNexo"
+          hint="Trae el registro diario de asistencia de alumnos desde Elev hacia NumerusNexos"
           control={<Toggle label="Sincronización de asistencia" defaultOn showStatus />}
         />
         <SettingRow
@@ -47,7 +47,7 @@ export default function IntegracionElevPage() {
           <p className="text-[12.5px] leading-relaxed text-text-muted">
             Elev registra asistencia de <b className="font-semibold text-white/85">alumnos</b>. Para
             asistencia de trabajadores (RRHH), la integración correspondiente es Zentime, que está
-            fuera del alcance de NumerusNexo.
+            fuera del alcance de NumerusNexos.
           </p>
         </div>
       </IntegrationHeader>

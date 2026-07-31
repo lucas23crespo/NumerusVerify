@@ -1,4 +1,4 @@
-# NumerusNexo — Modelo entidad-relación (propuesta)
+# NumerusNexos — Modelo entidad-relación (propuesta)
 
 > **Estado: propuesta para revisión. No hay migraciones escritas.**
 > Antes de escribir una sola migración hay que cerrar las decisiones de

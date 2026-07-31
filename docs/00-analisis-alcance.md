@@ -1,11 +1,11 @@
-# NumerusNexo — Análisis de alcance y requisitos
+# NumerusNexos — Análisis de alcance y requisitos
 
 Fuentes analizadas:
 
 - `PRESUPUESTO SUBEVENCIÓN FINAL.xlsx` (3 hojas: Portada, Dashboard, Etapas y Fases (RUP)) — propuesta comercial "NumerusGrant" v2.0, julio 2026.
 - 8 mockups HTML únicos enviados por el CEO (los archivos `(1)` de finanzas, sige y proyecciones son byte-idénticos a los originales).
 
-> **Hallazgo principal:** el Excel y los mockups describen **dos productos de tamaño distinto**. El Excel cotiza un *motor de cálculo* de subvenciones (`NumerusGrant`). Los mockups muestran una *plataforma de auditoría y conciliación financiera* (`NumerusNexo`) que contiene ese motor pero le agrega ~6 módulos que no están presupuestados. El detalle está en la sección 4.
+> **Hallazgo principal:** el Excel y los mockups describen **dos productos de tamaño distinto**. El Excel cotiza un *motor de cálculo* de subvenciones (`NumerusGrant`). Los mockups muestran una *plataforma de auditoría y conciliación financiera* (`NumerusNexos`) que contiene ese motor pero le agrega ~6 módulos que no están presupuestados. El detalle está en la sección 4.
 
 ---
 
@@ -50,7 +50,7 @@ La planilla además deja constancia explícita, en Etapa 1 y Etapa 4, de que "es
 
 ### Topología
 
-- **Monolito modular** desplegado en **Cloud Run** (`numerusnexo-core`, servicio HTTP) + **Cloud Run Job** independiente (`numerusnexo-calc-engine`) para los motores.
+- **Monolito modular** desplegado en **Cloud Run** (`numerusnexos-core`, servicio HTTP) + **Cloud Run Job** independiente (`numerusnexos-calc-engine`) para los motores.
 - **Cloud SQL PostgreSQL**, particionado por `tenant_id`, dimensionado para **hasta 1.200 colegios en el pico trimestral**.
 - **GCS** con dos áreas: `raw/` (archivos originales, inmutables) y `datasets/` (snapshots de cálculo), con *lifecycle rules*.
 - **VPC + Serverless VPC Access** — Cloud SQL nunca expuesto públicamente.
@@ -124,7 +124,7 @@ Sincronización de asistencia diaria de alumnos hacia el **motor de promedios**.
 Nota del propio mockup: la asistencia de *trabajadores* (RRHH) va por **Zentime**, no por esta integración.
 
 ### 3.7 Integración Numerus Finanzas
-Toggle de **entorno Producción / QA** con datos independientes. Selección de qué se sincroniza (liquidaciones SEP/PIE/FICOM/regular, conciliaciones aprobadas → asiento contable automático, discrepancias resueltas → notas de ajuste al libro mayor). Frecuencia tiempo real / cada hora / diaria. **Mapeo con plan de cuentas NIIF para PYMES** (origen NumerusNexo → cuenta contable → tipo de flujo), con detección de orígenes "sin mapear".
+Toggle de **entorno Producción / QA** con datos independientes. Selección de qué se sincroniza (liquidaciones SEP/PIE/FICOM/regular, conciliaciones aprobadas → asiento contable automático, discrepancias resueltas → notas de ajuste al libro mayor). Frecuencia tiempo real / cada hora / diaria. **Mapeo con plan de cuentas NIIF para PYMES** (origen NumerusNexos → cuenta contable → tipo de flujo), con detección de orígenes "sin mapear".
 
 ### 3.8 Notificaciones
 Canales (correo, in-app, SMS solo para críticas, resumen diario 08:00) y **matriz evento × canal** por severidad: discrepancia crítica, requiere revisión, conciliación completada, nueva sincronización MINEDUC. Agrupación configurable (inmediato / cada hora / diario) con la regla de que las críticas nunca se agrupan.

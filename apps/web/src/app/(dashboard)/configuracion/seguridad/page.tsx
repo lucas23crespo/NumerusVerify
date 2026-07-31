@@ -9,7 +9,7 @@ import { Segmented } from '@/components/ui/segmented';
 import { Table, Td, Th, Tr } from '@/components/ui/table';
 import { ACCESS_LOG, ACTIVE_SESSIONS } from '@/lib/demo-data';
 
-export const metadata: Metadata = { title: 'Seguridad — NumerusNexo' };
+export const metadata: Metadata = { title: 'Seguridad — NumerusNexos' };
 
 const SESSION_DOT = {
   ok: 'bg-state-ok shadow-[0_0_6px_var(--color-state-ok)]',

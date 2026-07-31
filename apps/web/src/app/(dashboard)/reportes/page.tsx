@@ -13,7 +13,7 @@ import {
   VOUCHER_PREVIEW,
 } from '@/lib/demo-data';
 
-export const metadata: Metadata = { title: 'Reportes avanzados — NumerusNexo' };
+export const metadata: Metadata = { title: 'Reportes avanzados — NumerusNexos' };
 
 const SCHEDULE_ICON = {
   ok: CheckIcon,
@@ -120,7 +120,7 @@ export default function ReportesPage() {
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/8 pb-4">
                 <div>
                   <p className="font-display text-base font-semibold text-text-strong">
-                    NumerusNexo
+                    NumerusNexos
                   </p>
                   <p className="mt-0.5 text-[11px] text-text-muted">
                     Propuesta de voucher contable

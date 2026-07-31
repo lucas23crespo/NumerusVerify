@@ -366,7 +366,7 @@ export const NOTIFICATION_CHANNELS = [
   },
   {
     label: 'Notificaciones en sistema',
-    hint: 'Centro de notificaciones dentro de NumerusNexo',
+    hint: 'Centro de notificaciones dentro de NumerusNexos',
     on: true,
   },
   {

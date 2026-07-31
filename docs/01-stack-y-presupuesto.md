@@ -1,4 +1,4 @@
-# NumerusNexo — Stack técnico y propuesta económica
+# NumerusNexos — Stack técnico y propuesta económica
 
 Complemento de `00-analisis-alcance.md`. Todos los montos en CLP, julio 2026.
 
@@ -9,7 +9,7 @@ Complemento de `00-analisis-alcance.md`. Todos los montos en CLP, julio 2026.
 ### 1.1 Monorepo
 
 ```
-numerusnexo/
+numerusnexos/
 ├── apps/
 │   ├── web/        Next.js 16 (App Router) — las 8+ pantallas
 │   ├── api/        NestJS — GrantCoreService

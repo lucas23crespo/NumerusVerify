@@ -11,13 +11,13 @@ import { DocumentIcon } from '@/components/ui/icons';
 import { Table, Td, Th, Tr } from '@/components/ui/table';
 import { SIGE_HISTORY, SIGE_PAYMENT_ORDERS } from '@/lib/demo-data';
 
-export const metadata: Metadata = { title: 'Integración SIGE — NumerusNexo' };
+export const metadata: Metadata = { title: 'Integración SIGE — NumerusNexos' };
 
 export default function IntegracionSigePage() {
   return (
     <SettingsPage
       title="Integración con SIGE"
-      subtitle="Valida órdenes de pago cruzando matrícula y asistencia oficial contra el cálculo de NumerusNexo"
+      subtitle="Valida órdenes de pago cruzando matrícula y asistencia oficial contra el cálculo de NumerusNexos"
     >
       <IntegrationHeader
         name="SIGE — MINEDUC"
@@ -62,7 +62,7 @@ export default function IntegracionSigePage() {
           />
           <SettingRow
             label="Promedio de asistencia mensual"
-            hint="Contra el reporte de asistencia diaria cargado en NumerusNexo"
+            hint="Contra el reporte de asistencia diaria cargado en NumerusNexos"
             control={<Toggle label="Promedio de asistencia mensual" defaultOn showStatus />}
           />
           <SettingRow
@@ -98,11 +98,11 @@ export default function IntegracionSigePage() {
 
       <Panel
         title="Órdenes de pago recientes"
-        subtitle="Cruce entre monto SIGE y monto calculado por NumerusNexo — periodo julio 2026"
+        subtitle="Cruce entre monto SIGE y monto calculado por NumerusNexos — periodo julio 2026"
         action={<Button>Ver todas →</Button>}
       >
         <div className="mt-2">
-          <Table caption="Órdenes de pago recientes: monto informado por SIGE, monto calculado por NumerusNexo y resultado del cruce.">
+          <Table caption="Órdenes de pago recientes: monto informado por SIGE, monto calculado por NumerusNexos y resultado del cruce.">
             <thead>
               <tr>
                 <Th>RBD</Th>

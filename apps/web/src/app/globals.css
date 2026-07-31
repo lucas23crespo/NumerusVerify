@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * NumerusNexo — design tokens.
+ * NumerusNexos — design tokens.
  *
  * Derived from docs/10-tokens-de-diseno.md. Tokens are named by ROLE, never by
  * paint: `--color-state-error`, not `--color-ember-red`. That is what makes a

@@ -1,5 +1,5 @@
 {
-  "name": "@numerusnexo/contracts",
+  "name": "@numerusnexos/contracts",
   "version": "0.0.0",
   "private": true,
   "description": "Contrato de API — OpenAPI generado desde apps/api",

@@ -1,4 +1,4 @@
-# NumerusNexo — Inventario funcional por pantalla
+# NumerusNexos — Inventario funcional por pantalla
 
 Extraído de los 9 mockups HTML (`docs/mockups/`). Este documento dice **qué hace cada
 pantalla**, no cómo se ve (eso está en `10-tokens-de-diseno.md`).
@@ -324,7 +324,7 @@ configura), ni búsqueda global.
 | ✅ Sincroniza: conciliaciones aprobadas | → asiento contable automático |
 | ✅ Sincroniza: discrepancias resueltas | → notas de ajuste al libro mayor (desactivado) |
 | ✅ Frecuencia | Tiempo real · **Cada hora** · Diaria |
-| ✅ Mapeo de cuentas | Origen NumerusNexo → Cuenta contable → Tipo de flujo |
+| ✅ Mapeo de cuentas | Origen NumerusNexos → Cuenta contable → Tipo de flujo |
 | ✅ Reglas mapeadas | SEP → `4.1.02` (Operación) · PIE → `4.1.03` (Operación) · FICOM → `4.1.04` (Operación) · Discrepancia/ajuste → `5.3.01` (**Sin mapear**) |
 | ✅ Acción | "+ Nueva regla" · "Configurar" en las sin mapear |
 | ✅ Historial | 3 eventos, incluye "3 registros con cuenta sin mapear" |

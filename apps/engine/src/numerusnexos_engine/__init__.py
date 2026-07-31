@@ -1,4 +1,4 @@
-"""NumerusNexo calculation engines.
+"""NumerusNexos calculation engines.
 
 Two engines live here, per the budget's Etapa 3:
 
@@ -13,7 +13,7 @@ raised anywhere a legal formula would otherwise have to be invented. See
 CLAUDE.md §6.3.
 """
 
-from numerusnexo_engine.errors import PendingLegalRuleError
+from numerusnexos_engine.errors import PendingLegalRuleError
 
 __all__ = ["PendingLegalRuleError"]
 __version__ = "0.0.0"

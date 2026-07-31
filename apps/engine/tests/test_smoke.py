@@ -6,14 +6,14 @@ CLAUDE.md §6.7. There are no formulas yet, so there is nothing to generate.
 
 import pytest
 
-from numerusnexo_engine import PendingLegalRuleError
-from numerusnexo_engine.errors import DataError, EngineError, SystemFailure
+from numerusnexos_engine import PendingLegalRuleError
+from numerusnexos_engine.errors import DataError, EngineError, SystemFailure
 
 
 def test_package_imports() -> None:
-    import numerusnexo_engine
+    import numerusnexos_engine
 
-    assert numerusnexo_engine.__version__ == "0.0.0"
+    assert numerusnexos_engine.__version__ == "0.0.0"
 
 
 def test_pending_legal_rule_carries_rule_and_reason() -> None:

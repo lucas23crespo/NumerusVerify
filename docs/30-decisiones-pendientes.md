@@ -1,4 +1,4 @@
-# NumerusNexo — Decisiones pendientes
+# NumerusNexos — Decisiones pendientes
 
 Registro de decisiones abiertas detectadas en la sesión de fundaciones (31-jul-2026).
 **Consultar este archivo antes de asumir cualquier cosa** sobre tenant, fórmulas, moneda
@@ -132,7 +132,7 @@ asignada. Es lo único de esta lista que no se puede destrabar internamente.
 
 **Regla mientras tanto (`CLAUDE.md` §6.3).** No se inventa ningún valor, ni "de ejemplo",
 ni en un test. Se define la interfaz y se lanza `PendingLegalRuleError`. Ya está
-implementado en `apps/engine/src/numerusnexo_engine/errors.py`.
+implementado en `apps/engine/src/numerusnexos_engine/errors.py`.
 
 **Nota de alcance.** El Excel solo cubre USE Art. 9 + Art. 7 y SEP. PIE, FICOM y
 subvención regular aparecen en los mockups y **no están cotizados** — cada una es una
@@ -225,7 +225,7 @@ configuración de la integración. Cambiarlo por accidente manda **asientos cont
 al entorno equivocado**, y un asiento enviado no se puede des-enviar.
 
 **Opciones.** (a) Propiedad del ambiente de despliegue, sin control de UI —el ambiente QA
-de NumerusNexo habla con el QA de Finanzas y punto. (b) Control de UI con confirmación
+de NumerusNexos habla con el QA de Finanzas y punto. (b) Control de UI con confirmación
 fuerte, permiso dedicado y registro en el log inmutable.
 
 **Recomendación.** (a). Un interruptor que puede causar daño contable no debería vivir en
@@ -332,7 +332,7 @@ tenga instalado la máquina.
 
 ## ⚪ D-17 — Modelo de facturación
 
-El sub-nav de Configuración tiene una pestaña "Facturación" y no hay mockup. ¿NumerusNexo
+El sub-nav de Configuración tiene una pestaña "Facturación" y no hay mockup. ¿NumerusNexos
 se cobra por colegio activo, por sostenedor, por volumen de cálculos? Define si hace falta
 medición de uso desde el día uno — instrumentarlo después es mucho más caro.
 

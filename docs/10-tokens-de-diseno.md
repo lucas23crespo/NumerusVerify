@@ -1,4 +1,4 @@
-# NumerusNexo — Inventario de tokens de diseño
+# NumerusNexos — Inventario de tokens de diseño
 
 Extraído de los 9 mockups HTML del CEO (`docs/mockups/`).
 

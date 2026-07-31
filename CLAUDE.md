@@ -1,4 +1,4 @@
-# NumerusNexo
+# NumerusNexos
 
 > Este archivo es el contrato de todas las sesiones de trabajo sobre este repositorio.
 > Léelo entero antes de escribir código. Si algo que vas a hacer contradice la sección
@@ -8,7 +8,7 @@
 
 ## 1. Qué es el producto
 
-NumerusNexo es una plataforma **multi-tenant de auditoría y conciliación de subvenciones
+NumerusNexos es una plataforma **multi-tenant de auditoría y conciliación de subvenciones
 escolares chilenas**, para Grupo Numerus.
 
 Los establecimientos educacionales chilenos (identificados por su **RBD**) reciben
@@ -150,12 +150,12 @@ Confundirlos hace que el usuario no sepa qué hacer y que nosotros no sepamos qu
 | **Asistencia media** | Promedio de asistencia del periodo. Es el insumo principal del cálculo. Cómo se calcula (ventana, feriados, justificativos) es configurable — y por eso **debe estar versionado** |
 | **Liquidación** | Documento con que el Estado detalla lo que efectivamente pagó a un sostenedor en un periodo |
 | **Orden de pago** | Instrucción de pago del MINEDUC, consultable vía SIGE |
-| **Conciliación** | Proceso de contrastar el monto calculado por NumerusNexo contra el monto pagado por el Estado. **La aprueba un humano** |
+| **Conciliación** | Proceso de contrastar el monto calculado por NumerusNexos contra el monto pagado por el Estado. **La aprueba un humano** |
 | **Discrepancia** | Diferencia entre monto calculado y monto pagado que queda **fuera de tolerancia**. Es una clasificación del sistema, no un veredicto |
 | **Tolerancia** | Umbral configurable bajo el cual una diferencia no se marca como discrepancia. Cambiarla queda en el log inmutable y no afecta ejecuciones cerradas |
 | **SIGE** | Sistema de Información General de Estudiantes, del MINEDUC. Fuente oficial de matrícula y asistencia. Se accede con certificado digital institucional |
 | **Elev Educación** | Sistema de gestión escolar de Grupo Numerus. Fuente de asistencia diaria de **alumnos** |
-| **Zentime** | Sistema de Grupo Numerus para asistencia de **trabajadores** (RRHH). **Fuera del alcance de NumerusNexo** |
+| **Zentime** | Sistema de Grupo Numerus para asistencia de **trabajadores** (RRHH). **Fuera del alcance de NumerusNexos** |
 | **Numerus Finanzas** | Módulo contable de Grupo Numerus. Recibe los asientos de las conciliaciones aprobadas |
 | **Voucher contable** | Propuesta de asiento debe/haber generada a partir de una conciliación aprobada |
 | **Snapshot** | Archivo Parquet inmutable con hash que congela los datos de entrada de una ejecución. Base de la reproducibilidad |
@@ -210,7 +210,7 @@ ejemplo, generas miles de combinaciones y verificás invariantes.
 
 ### Infraestructura destino (GCP)
 
-Cloud Run service (`numerusnexo-core`) + Cloud Run Job (`numerusnexo-calc-engine`) ·
+Cloud Run service (`numerusnexos-core`) + Cloud Run Job (`numerusnexos-calc-engine`) ·
 Cloud SQL PostgreSQL 16 particionado por `tenant_id` · Cloud Storage con áreas `raw/` y
 `datasets/` · Cloud Tasks · Cloud Scheduler · Secret Manager · VPC + Serverless VPC
 Access · Artifact Registry · Cloud Logging + Monitoring.

@@ -4,7 +4,7 @@ import { SettingsPage } from '@/components/shell/settings-page';
 import { Card } from '@/components/ui/card';
 import { ArrowRightIcon, CardIcon, CheckIcon, DocumentIcon, SyncIcon } from '@/components/ui/icons';
 
-export const metadata: Metadata = { title: 'Integraciones — NumerusNexo' };
+export const metadata: Metadata = { title: 'Integraciones — NumerusNexos' };
 
 /**
  * The sub-navigation has an "Integraciones" entry but the mockups only draw
@@ -41,7 +41,7 @@ export default function IntegracionesPage() {
   return (
     <SettingsPage
       title="Integraciones"
-      subtitle="Sistemas conectados a NumerusNexo y el estado de cada conexión"
+      subtitle="Sistemas conectados a NumerusNexos y el estado de cada conexión"
     >
       <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {INTEGRATIONS.map((integration) => (

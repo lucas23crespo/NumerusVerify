@@ -7,7 +7,7 @@ import { CheckIcon, ErrorIcon, FileIcon, UploadIcon } from '@/components/ui/icon
 import { Table, Td, Th, Tr } from '@/components/ui/table';
 import { UPLOAD_FILES, UPLOAD_STEPS, UPLOAD_SUMMARY, VALIDATION_ROWS } from '@/lib/demo-data';
 
-export const metadata: Metadata = { title: 'Carga de asistencia — NumerusNexo' };
+export const metadata: Metadata = { title: 'Carga de asistencia — NumerusNexos' };
 
 const SUMMARY_TONE = {
   plain: 'text-text-strong',

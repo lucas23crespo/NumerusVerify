@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
   // The app never renders untrusted markup and never loads third-party scripts.
   // Tighten this into a real CSP once the API origin is known.
   poweredByHeader: false,
-  transpilePackages: ['@numerusnexo/shared'],
+  transpilePackages: ['@numerusnexos/shared'],
 };
 
 export default nextConfig;

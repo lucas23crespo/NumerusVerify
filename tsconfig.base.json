@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
-  "display": "NumerusNexo base",
+  "display": "NumerusNexos base",
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2022"],

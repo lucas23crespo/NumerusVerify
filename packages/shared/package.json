@@ -1,5 +1,5 @@
 {
-  "name": "@numerusnexo/shared",
+  "name": "@numerusnexos/shared",
   "version": "0.0.0",
   "private": true,
   "description": "Tipos y schemas Zod compartidos entre apps/web y apps/api",

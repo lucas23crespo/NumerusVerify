@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { SettingsPage } from '@/components/shell/settings-page';
 import { NotDesignedYet } from '@/components/ui/empty-state';
 
-export const metadata: Metadata = { title: 'Usuarios y roles — NumerusNexo' };
+export const metadata: Metadata = { title: 'Usuarios y roles — NumerusNexos' };
 
 export default function UsuariosPage() {
   return (

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { PageHeader } from '@/components/shell/page-header';
 import { NotDesignedYet } from '@/components/ui/empty-state';
 
-export const metadata: Metadata = { title: 'FICOM — NumerusNexo' };
+export const metadata: Metadata = { title: 'FICOM — NumerusNexos' };
 
 export default function FicomPage() {
   return (
