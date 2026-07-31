@@ -6,6 +6,7 @@ import { cn } from '@/lib/cn';
 import { isActive, NAV_GROUPS } from '@/lib/navigation';
 import { SearchIcon } from '../ui/icons';
 import { CommandPalette, useCommandPalette } from './command-palette';
+import { TenantSwitcher } from './tenant-switcher';
 
 /**
  * The dashboard sidebar.
@@ -34,6 +35,8 @@ export function Sidebar() {
         </span>
         NumerusNexo
       </Link>
+
+      <TenantSwitcher />
 
       {/* The palette is the only way to reach one of 850–1.200 RBDs, so the
           shortcut has to be visible rather than folklore. */}
@@ -101,10 +104,9 @@ export function Sidebar() {
           tool implicitly answers, and that the mockups never show. The role
           matters: only an Auditor may approve a conciliación (CLAUDE.md §6).
 
-          Deliberately NOT a tenant switcher. Whether the tenant is the
-          establecimiento or the sostenedor is still an open ADR
-          (docs/30-decisiones-pendientes.md), and a switcher would be the UI
-          quietly deciding it. */}
+          Separate from the scope switcher at the top on purpose: *who you are*
+          and *what you are looking at* are different questions, and collapsing
+          them into one menu is how people end up acting on the wrong RBD. */}
       <div className="mt-auto mb-3 flex items-center gap-2.5 rounded-xl border border-white/6 bg-white/3 px-3 py-2.5">
         <span
           aria-hidden="true"

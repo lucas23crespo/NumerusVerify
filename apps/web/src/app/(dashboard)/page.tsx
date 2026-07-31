@@ -4,19 +4,17 @@ import { AreaLineChart } from '@/components/charts/area-line-chart';
 import { Donut } from '@/components/charts/donut';
 import { PageHeader } from '@/components/shell/page-header';
 import { ActivityList } from '@/components/ui/activity-list';
-import { Badge, Delta } from '@/components/ui/badge';
+import { Delta } from '@/components/ui/badge';
 import { Panel, PanelTag } from '@/components/ui/card';
 import { KpiCard } from '@/components/ui/kpi-card';
+import { ScopedAudits } from '@/components/ui/scoped-audits';
 import { Segmented } from '@/components/ui/segmented';
-import { Table, Td, Th, Tr } from '@/components/ui/table';
 import {
-  AUDIT_STATE_LABEL,
   CONCILIATION_SERIES,
   DISCREPANCY_SPLIT,
   HOME_KPIS,
   PERIOD,
   RECENT_ACTIVITY,
-  RECENT_AUDITS,
 } from '@/lib/demo-data';
 
 export const metadata: Metadata = { title: 'Home — NumerusNexo' };
@@ -106,30 +104,7 @@ export default function HomePage() {
             </Link>
           }
         >
-          <Table caption="Últimas auditorías por establecimiento, con su monto y estado de conciliación.">
-            <thead>
-              <tr>
-                <Th>RBD</Th>
-                <Th>Colegio</Th>
-                <Th numeric>Monto (UF)</Th>
-                <Th>Estado</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {RECENT_AUDITS.map((audit) => (
-                <Tr key={audit.rbd}>
-                  <Td numeric className="text-left">
-                    {audit.rbd}
-                  </Td>
-                  <Td>{audit.colegio}</Td>
-                  <Td numeric>{audit.monto}</Td>
-                  <Td>
-                    <Badge tone={audit.estado}>{AUDIT_STATE_LABEL[audit.estado]}</Badge>
-                  </Td>
-                </Tr>
-              ))}
-            </tbody>
-          </Table>
+          <ScopedAudits />
         </Panel>
 
         <Panel title="Actividad reciente">
