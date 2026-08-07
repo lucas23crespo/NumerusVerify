@@ -10,7 +10,7 @@ import {
   type TenantScope,
   TOTAL_ESTABLECIMIENTOS,
 } from '@/lib/tenant';
-import { CheckIcon } from '../ui/icons';
+import { CheckIcon, ChevronUpDownIcon } from '../ui/icons';
 import { useTenantScope } from './tenant-context';
 
 /**
@@ -26,7 +26,7 @@ import { useTenantScope } from './tenant-context';
  * bare "Cambiar". A user who cannot tell at a glance which establecimiento is
  * on screen is one misread away from filing a claim against the wrong RBD.
  */
-export function TenantSwitcher() {
+export function TenantSwitcher({ collapsed = false }: { collapsed?: boolean }) {
   const popoverId = useId();
   const popoverRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -57,22 +57,24 @@ export function TenantSwitcher() {
   const isAll = scope.kind === 'all';
 
   return (
-    <div className="relative mb-4">
+    <div className={cn('relative', collapsed ? 'mb-1' : 'mb-3')}>
       <button
         ref={buttonRef}
         type="button"
         popoverTarget={popoverId}
+        {...(collapsed ? { title: `Ámbito: ${scopeLabel(scope)} — ${scopeDetail(scope)}` } : {})}
         className={cn(
-          'flex w-full cursor-pointer items-center gap-2.5 rounded-control',
-          'border border-white/10 bg-white/5 px-2.5 py-2.5 text-left',
-          'transition-colors outline-none hover:border-white/16 hover:bg-white/8',
+          'flex cursor-pointer items-center rounded-xl border border-white/8',
+          'bg-white/[0.03] text-left transition-colors outline-none',
+          'hover:border-white/14 hover:bg-white/6',
           'focus-visible:ring-2 focus-visible:ring-brand-soft',
+          collapsed ? 'size-12 justify-center' : 'w-full gap-2.5 px-2.5 py-2.5',
         )}
       >
         <span
           aria-hidden="true"
           className={cn(
-            'flex size-7 shrink-0 items-center justify-center rounded-[8px] font-mono text-[10px] font-semibold',
+            'flex size-9 shrink-0 items-center justify-center rounded-[10px] font-mono text-[10.5px] font-semibold',
             isAll
               ? 'border border-white/12 bg-white/6 text-text-muted'
               : 'border border-brand-soft/30 bg-brand-soft/15 text-brand-bright',
@@ -80,17 +82,28 @@ export function TenantSwitcher() {
         >
           {isAll ? String(TOTAL_ESTABLECIMIENTOS) : scope.rbd.slice(0, 2)}
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[12.5px] font-semibold text-white/90">
-            {scopeLabel(scope)}
+        {collapsed ? (
+          <span className="sr-only">
+            Cambiar ámbito de lectura. Actual: {scopeLabel(scope)}, {scopeDetail(scope)}
           </span>
-          <span className="block truncate font-mono text-[10px] text-text-muted">
-            {scopeDetail(scope)}
-          </span>
-        </span>
-        <span aria-hidden="true" className="shrink-0 text-[10px] text-text-muted">
-          ▾
-        </span>
+        ) : (
+          <>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[13.5px] font-semibold text-white/90">
+                {scopeLabel(scope)}
+              </span>
+              <span className="block truncate font-mono text-[10px] text-text-muted">
+                {scopeDetail(scope)}
+              </span>
+            </span>
+            <ChevronUpDownIcon
+              width="15"
+              height="15"
+              aria-hidden="true"
+              className="shrink-0 text-text-muted"
+            />
+          </>
+        )}
       </button>
 
       <div

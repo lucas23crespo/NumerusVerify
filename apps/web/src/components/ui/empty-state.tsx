@@ -32,8 +32,8 @@ export function NotDesignedYet({
       </p>
       <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-white/30">{reference}</p>
       <Link
-        href="/"
-        className="mt-2 inline-flex items-center gap-2 rounded-control border border-border bg-white/4 px-4 py-2.5 text-[13px] font-semibold text-text transition-colors outline-none hover:bg-white/8 focus-visible:ring-2 focus-visible:ring-brand-soft"
+        href="/dashboard"
+        className="mt-2 inline-flex items-center gap-2 rounded-control border border-border bg-white/4 px-4 py-2.5 text-[13px] font-medium text-text transition-colors outline-none hover:bg-white/8 focus-visible:ring-2 focus-visible:ring-brand-soft"
       >
         Volver al panel
         <ArrowRightIcon width="14" height="14" />

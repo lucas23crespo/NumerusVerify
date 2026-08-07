@@ -11,10 +11,27 @@
  * says plainly which screens are not designed yet.
  */
 
+/**
+ * Which glyph the sidebar draws for an entry. A key rather than a component:
+ * this module is plain `.ts` and holds no JSX, so the mapping lives in
+ * `sidebar.tsx`. Optional — the settings sub-navigation renders text only.
+ */
+export type NavIcon =
+  | 'home'
+  | 'audits'
+  | 'discrepancies'
+  | 'projections'
+  | 'grant'
+  | 'upload'
+  | 'schools'
+  | 'reports'
+  | 'settings';
+
 export type NavItem = {
   label: string;
   href: string;
   hasMockup: boolean;
+  icon?: NavIcon;
 };
 
 export type NavGroup = {
@@ -26,27 +43,32 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Panel',
     items: [
-      { label: 'Home', href: '/', hasMockup: true },
-      { label: 'Auditorías', href: '/auditorias', hasMockup: false },
-      { label: 'Discrepancias', href: '/discrepancias', hasMockup: false },
-      { label: 'Proyecciones', href: '/proyecciones', hasMockup: true },
+      { label: 'Home', href: '/dashboard', hasMockup: true, icon: 'home' },
+      { label: 'Auditorías', href: '/auditorias', hasMockup: false, icon: 'audits' },
+      { label: 'Discrepancias', href: '/discrepancias', hasMockup: false, icon: 'discrepancies' },
+      { label: 'Proyecciones', href: '/proyecciones', hasMockup: true, icon: 'projections' },
     ],
   },
   {
     label: 'Subvenciones',
     items: [
-      { label: 'SEP', href: '/sep', hasMockup: false },
-      { label: 'PIE', href: '/pie', hasMockup: false },
-      { label: 'FICOM', href: '/ficom', hasMockup: false },
-      { label: 'Carga de asistencia', href: '/carga-asistencia', hasMockup: true },
+      { label: 'SEP', href: '/sep', hasMockup: false, icon: 'grant' },
+      { label: 'PIE', href: '/pie', hasMockup: false, icon: 'grant' },
+      { label: 'FICOM', href: '/ficom', hasMockup: false, icon: 'grant' },
+      { label: 'Carga de asistencia', href: '/carga-asistencia', hasMockup: true, icon: 'upload' },
     ],
   },
   {
     label: 'Sistema',
     items: [
-      { label: 'Colegios', href: '/colegios', hasMockup: false },
-      { label: 'Reportes', href: '/reportes', hasMockup: true },
-      { label: 'Configuración', href: '/configuracion/general', hasMockup: false },
+      { label: 'Colegios', href: '/colegios', hasMockup: false, icon: 'schools' },
+      { label: 'Reportes', href: '/reportes', hasMockup: true, icon: 'reports' },
+      {
+        label: 'Configuración',
+        href: '/configuracion/general',
+        hasMockup: false,
+        icon: 'settings',
+      },
     ],
   },
 ];
@@ -70,10 +92,11 @@ export const INTEGRATIONS_NAV: NavItem[] = [
 /**
  * A sidebar entry stays highlighted while the user is anywhere beneath it, so
  * "Configuración" keeps its active state on `/configuracion/seguridad`.
- * `/` is exact-matched — every route starts with it.
+ *
+ * `/` needs no special case any more: it is the sign-in screen, which lives
+ * outside the dashboard shell and has no sidebar entry to highlight.
  */
 export function isActive(href: string, pathname: string): boolean {
-  if (href === '/') return pathname === '/';
   const section = href.split('/').slice(0, 2).join('/');
   return pathname === section || pathname.startsWith(`${section}/`);
 }
