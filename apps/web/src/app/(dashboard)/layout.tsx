@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { PageTransition } from '@/components/shell/page-transition';
-import { Sidebar } from '@/components/shell/sidebar';
+import { DashboardShell } from '@/components/shell/dashboard-shell';
+import { SidebarProvider } from '@/components/shell/sidebar-context';
 import { TenantProvider } from '@/components/shell/tenant-context';
 
 /**
@@ -11,22 +11,14 @@ import { TenantProvider } from '@/components/shell/tenant-context';
  */
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
-    <>
-      {/* Decorative grid wash from the mockups. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 bg-[linear-gradient(rgb(255_255_255/0.025)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.025)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_100%_60%_at_50%_0%,black,transparent_70%)]"
-      />
-      {/* The provider wraps sidebar and content together: the switcher lives in
-          one and everything it scopes lives in the other. */}
-      <TenantProvider>
-        <div className="relative z-1 grid min-h-screen grid-cols-[252px_1fr]">
-          <Sidebar />
-          <main className="min-w-0 px-12 pt-10 pb-[70px]">
-            <PageTransition>{children}</PageTransition>
-          </main>
-        </div>
-      </TenantProvider>
-    </>
+    /* The mockups' decorative 48px grid wash used to sit here. It was drawn
+       for a flat near-black canvas; over the lit sheet in globals.css it read
+       as a screen door across the light, so it is gone. The sheet is the
+       background now. */
+    <TenantProvider>
+      <SidebarProvider>
+        <DashboardShell>{children}</DashboardShell>
+      </SidebarProvider>
+    </TenantProvider>
   );
 }

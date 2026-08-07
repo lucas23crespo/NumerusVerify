@@ -44,7 +44,6 @@ export default function ProyeccionesPage() {
             {...(kpi.unit ? { unit: kpi.unit } : {})}
             {...(kpi.foot ? { foot: kpi.foot } : {})}
             {...(kpi.valueClassName ? { valueClassName: kpi.valueClassName } : {})}
-            accent={kpi.accent}
             delta={
               kpi.delta ? (
                 <Delta direction={kpi.delta.direction} tone={kpi.delta.tone}>

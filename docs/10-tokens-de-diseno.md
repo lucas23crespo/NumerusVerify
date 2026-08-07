@@ -86,38 +86,68 @@ property. Al portar hay que promoverlos a tokens de la escala categórica.
 
 ## 2. Tipografía
 
-Tres familias, cargadas hoy por `@import` de Google Fonts — en producción van
-self-hosted vía `next/font` (sin request externo, sin CLS).
+La familia principal es **San Francisco**, de Apple, tomada del *system stack* — no se
+descarga. Inter e IBM Plex Mono quedan como respaldo para todo lo que no sea un
+dispositivo Apple.
 
-| Familia | Rol | Pesos usados |
-|---|---|---|
-| **Bricolage Grotesque** | Display: marca, título de página, título de panel, valor KPI, avatar | 600, 700 |
-| **Sora** | UI: cuerpo, labels, botones, celdas de tabla | 400, 600, 700 |
-| **IBM Plex Mono** | Datos: cifras, RBD, montos, timestamps, labels en versalita, badges, tags | 400, 500, 600 |
+| Familia | Token | Rol | Pesos usados |
+|---|---|---|---|
+| **SF Pro** → Inter | `--font-display` | Display: marca, título de página, título de panel, valor KPI, avatar | 600, 700 |
+| **SF Pro** → Inter | `--font-ui` | UI: cuerpo y celdas de tabla (400), botones y labels (500), énfasis (600) | 400, 500, 600 |
+| **SF Mono** → IBM Plex Mono | `--font-mono` | Datos: cifras, RBD, montos, timestamps, labels en versalita, badges, tags | 400, 500, 600 |
+
+### Por qué SF no se auto-hospeda
+
+> **La licencia de Apple no permite servir SF como webfont ni redistribuir los
+> archivos.** Permite usarla para diseñar y desarrollar software para plataformas
+> Apple, nada más. Copiar los `.otf` a este repositorio — por ejemplo desde uno de los
+> mirrors de GitHub que circulan — sería una infracción de licencia en un producto
+> comercial. **No se hace.**
+
+El *system stack* resuelve el problema completo: en macOS e iOS el sistema entrega la
+SF Pro real, sin descargar un solo byte y sin redistribuir nada. Además `-apple-system`
+elige **solo** el tamaño óptico correcto — SF Pro Display para texto grande, SF Pro Text
+para cuerpo — algo que una copia auto-hospedada solo podría imitar cargando dos familias
+y conmutando por breakpoint.
+
+Fuera de Apple la cadena cae en Inter (variable, un archivo cubre 400–600) e IBM Plex
+Mono, que es lo más cercano a SF disponible con licencia abierta. El navegador solo
+descarga una webfont que efectivamente usa para pintar, así que un Mac o un iPhone
+resuelven SF primero y no pagan por ninguna de las dos.
 
 **La regla implícita más importante del sistema:** *todo dato es monoespaciado*. RBD,
-montos UF, fechas, porcentajes, nombres de archivo, números de voucher. Bricolage es
-solo para display y Sora solo para prosa de UI. Esto no está escrito en ningún lado del
-mockup pero se cumple en las 9 pantallas.
+montos UF, fechas, porcentajes, nombres de archivo, números de voucher. Esto no está
+escrito en ningún lado del mockup pero se cumple en las 9 pantallas.
+
+Display y UI comparten familia: la jerarquía la dan **el peso y el tamaño**, no el
+contraste entre dos tipografías. Aun así los tokens siguen separados — `--font-display`
+y `--font-ui` marcan intención distinta, y mantenerlos permite volver a divergir sin
+tocar cada componente.
+
+> **Nota histórica:** los mockups de `docs/mockups/` usan **Bricolage Grotesque** para
+> display y **Sora** para UI, y cargan IBM Plex Mono como fuente de datos. Ninguna de
+> las tres es ya la familia principal. Los mockups no se regeneraron: **para tipografía
+> manda este documento**.
 
 ### Escala tipográfica observada
 
 | px | Familia | Uso |
 |---|---|---|
-| 34 | Bricolage 600 | Valor KPI |
-| 32 | Bricolage 600 | Título de página (`letter-spacing: -0.01em`) |
-| 24 | Bricolage 600 | Total dentro del donut |
-| 20 | Bricolage 600 | Marca del sidebar |
-| 18–19 | Bricolage 600 | Título de panel |
-| 15 | Bricolage 600 | Título de panel compacto (sidebar derecho) |
-| 13.5 | Sora 600 | Nav item, `field-label`, input, botón |
-| 13 | Sora 400 | Celda de tabla, texto de actividad |
-| 12.5 | Sora 400 | `panel-sub` |
-| 12 | Plex Mono 600 | Botón de segmented / period / pill |
-| 11.5 | Sora 400 | `field-hint`, `kpi-foot` |
-| 11 | Plex Mono 400 | `sidebar-foot`, `toggle-status`, meta |
-| 10.5 | Plex Mono 600 | `kpi-label` (`0.09em`), `badge`, `panel-tag` |
-| 10 | Plex Mono 500 | `th` de tabla (`0.06–0.07em`), `nav-label` (`0.16em`) |
+| 34 | SF Pro 600 | Valor KPI |
+| 32 | SF Pro 600 | Título de página (`letter-spacing: -0.01em`) |
+| 24 | SF Pro 600 | Total dentro del donut |
+| 20 | SF Pro 600 | Marca del sidebar |
+| 18–19 | SF Pro 600 | Título de panel |
+| 15 | SF Pro 600 | Título de panel compacto (sidebar derecho) |
+| 13.5 | SF Pro 600 | Nav item, `field-label`, input |
+| 13 | SF Pro 500 | Botón |
+| 13 | SF Pro 400 | Celda de tabla, texto de actividad |
+| 12.5 | SF Pro 400 | `panel-sub` |
+| 12 | SF Mono 600 | Botón de segmented / period / pill |
+| 11.5 | SF Pro 400 | `field-hint`, `kpi-foot` |
+| 11 | SF Mono 400 | `sidebar-foot`, `toggle-status`, meta |
+| 10.5 | SF Mono 600 | `kpi-label` (`0.09em`), `badge`, `panel-tag` |
+| 10 | SF Mono 500 | `th` de tabla (`0.06–0.07em`), `nav-label` (`0.16em`) |
 
 Los valores fraccionarios (13.5, 12.5, 11.5, 10.5) son ruido de maqueta a mano.
 **Al portar se normalizan a una escala de 8 pasos**; nadie distingue 13.5 de 13.

@@ -23,7 +23,7 @@ export function Button({
       type={type}
       className={cn(
         'inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-control px-4 py-2.5',
-        'text-[13px] font-semibold transition-colors outline-none',
+        'text-[13px] font-medium transition-colors outline-none',
         'focus-visible:ring-2 focus-visible:ring-brand-soft',
         'disabled:cursor-not-allowed disabled:opacity-50',
         VARIANT[variant],

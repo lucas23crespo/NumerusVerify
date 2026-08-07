@@ -64,7 +64,6 @@ export function KpiCard({
   unit,
   foot,
   delta,
-  accent,
   trend,
   trendColor,
   valueClassName,
@@ -74,19 +73,15 @@ export function KpiCard({
   unit?: string;
   foot?: string;
   delta?: ReactNode;
-  /** Colour of the 2px rule across the top of the tile. */
-  accent: string;
   trend?: readonly number[];
   trendColor?: string;
   valueClassName?: string;
 }) {
   return (
-    <Card lift className="relative overflow-hidden px-[22px] pt-[22px] pb-[18px]">
-      <span
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-0.5"
-        style={{ background: accent }}
-      />
+    // No border and no top rule: the tile is separated from the canvas by the
+    // glass alone. `overflow-hidden` stays — the sparkline runs the full width
+    // and would otherwise square off the rounded corners.
+    <Card lift bordered={false} className="overflow-hidden px-[22px] pt-[22px] pb-[18px]">
       <div className="flex items-start justify-between gap-3">
         <h3 className="font-mono text-[10.5px] uppercase tracking-[0.09em] text-text-muted">
           {label}

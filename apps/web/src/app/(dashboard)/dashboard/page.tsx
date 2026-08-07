@@ -38,7 +38,6 @@ export default function HomePage() {
             {...(kpi.unit ? { unit: kpi.unit } : {})}
             {...(kpi.foot ? { foot: kpi.foot } : {})}
             {...(kpi.valueClassName ? { valueClassName: kpi.valueClassName } : {})}
-            accent={kpi.accent}
             trend={kpi.trend}
             trendColor={kpi.trendColor}
             delta={
