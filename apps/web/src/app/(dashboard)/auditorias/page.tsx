@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { PageHeader } from '@/components/shell/page-header';
 import { NotDesignedYet } from '@/components/ui/empty-state';
 
-export const metadata: Metadata = { title: 'Auditorías — NumerusNexos' };
+export const metadata: Metadata = { title: 'Auditorías — Numerus Verify' };
 
 export default function AuditoriasPage() {
   return (

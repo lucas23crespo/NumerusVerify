@@ -7,12 +7,12 @@ import { CheckIcon, ErrorIcon, FileIcon, UploadIcon } from '@/components/ui/icon
 import { Table, Td, Th, Tr } from '@/components/ui/table';
 import { UPLOAD_FILES, UPLOAD_STEPS, UPLOAD_SUMMARY, VALIDATION_ROWS } from '@/lib/demo-data';
 
-export const metadata: Metadata = { title: 'Carga de asistencia — NumerusNexos' };
+export const metadata: Metadata = { title: 'Carga de asistencia — Numerus Verify' };
 
 const SUMMARY_TONE = {
   plain: 'text-text-strong',
   warning: 'text-state-warning',
-  error: 'text-state-error-text',
+  error: 'text-state-error-ink',
 } as const;
 
 export default function CargaAsistenciaPage() {
@@ -33,8 +33,8 @@ export default function CargaAsistenciaPage() {
             subtitle="Formato oficial de asistencia diaria por RBD, periodo julio 2026"
             tag={<PanelTag>PERIODO: JUL 2026</PanelTag>}
           >
-            <div className="mt-4 flex flex-col items-center gap-2 rounded-card border border-dashed border-white/15 bg-white/2 px-6 py-10 text-center">
-              <span className="mb-1 flex size-12 items-center justify-center rounded-control border border-brand-soft/25 bg-brand-soft/10 text-brand-soft">
+            <div className="mt-4 flex flex-col items-center gap-2 rounded-card border border-dashed border-border bg-surface-hover px-6 py-10 text-center">
+              <span className="mb-1 flex size-12 items-center justify-center rounded-control border border-brand bg-brand-wash text-brand-ink">
                 <UploadIcon width="24" height="24" />
               </span>
               <p className="font-display text-base font-semibold text-text-strong">
@@ -46,7 +46,7 @@ export default function CargaAsistenciaPage() {
               <Button variant="primary" className="mt-3">
                 Seleccionar archivo
               </Button>
-              <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.1em] text-white/30">
+              <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.1em] text-text-faint">
                 Formatos aceptados: .xlsx · .csv · .xml (SIGE)
               </p>
             </div>
@@ -55,13 +55,13 @@ export default function CargaAsistenciaPage() {
               {UPLOAD_FILES.map((file) => (
                 <li
                   key={file.name}
-                  className="flex items-center gap-3.5 border-t border-white/6 py-3.5"
+                  className="flex items-center gap-3.5 border-t border-border py-3.5"
                 >
                   <span
                     className={`flex size-9 shrink-0 items-center justify-center rounded-control ${
                       file.tone === 'ok'
-                        ? 'bg-state-ok/15 text-state-ok'
-                        : 'bg-state-pending/15 text-state-pending'
+                        ? 'bg-state-ok-wash text-state-ok'
+                        : 'bg-state-pending-wash text-state-pending'
                     }`}
                   >
                     <FileIcon width="18" height="18" />
@@ -80,7 +80,7 @@ export default function CargaAsistenciaPage() {
                         aria-valuenow={file.progress}
                         aria-valuemin={0}
                         aria-valuemax={100}
-                        className="mt-2 h-1 w-full overflow-hidden rounded-capsule bg-white/8"
+                        className="mt-2 h-1 w-full overflow-hidden rounded-capsule bg-surface-hover"
                       >
                         <div
                           className="h-full rounded-capsule bg-[linear-gradient(90deg,var(--color-brand),var(--color-brand-soft))]"
@@ -100,12 +100,12 @@ export default function CargaAsistenciaPage() {
               as if nothing were wrong. A single data error must stop the run,
               and the screen has to say so. */}
           {errorCount > 0 && (
-            <Card className="flex items-start gap-3.5 border-state-error/30 bg-state-error/8 px-6 py-5">
-              <span className="mt-0.5 shrink-0 text-state-error-text">
+            <Card className="flex items-start gap-3.5 border-state-error/40 bg-state-error-wash px-6 py-5">
+              <span className="mt-0.5 shrink-0 text-state-error-ink">
                 <ErrorIcon width="20" height="20" />
               </span>
               <div>
-                <h2 className="text-sm font-semibold text-state-error-text">
+                <h2 className="text-sm font-semibold text-state-error-ink">
                   No se puede iniciar el cálculo con errores pendientes
                 </h2>
                 <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-text-muted">
@@ -159,7 +159,7 @@ export default function CargaAsistenciaPage() {
               {UPLOAD_SUMMARY.map((row) => (
                 <li
                   key={row.label}
-                  className="flex items-center justify-between border-b border-white/6 py-2.5 last:border-b-0"
+                  className="flex items-center justify-between border-b border-border py-2.5 last:border-b-0"
                 >
                   <span className="text-[13px] text-text-muted">{row.label}</span>
                   <span
@@ -179,10 +179,10 @@ export default function CargaAsistenciaPage() {
                   <span
                     className={`mt-px flex size-[18px] shrink-0 items-center justify-center rounded-full border ${
                       step.state === 'done'
-                        ? 'border-state-ok/40 bg-state-ok/15 text-state-ok'
+                        ? 'border-state-ok/40 bg-state-ok-wash text-state-ok'
                         : step.state === 'current'
-                          ? 'border-state-pending/50 bg-state-pending/15'
-                          : 'border-white/12 bg-white/4'
+                          ? 'border-border bg-state-pending-wash'
+                          : 'border-border bg-surface-hover'
                     }`}
                   >
                     {step.state === 'done' && <CheckIcon width="11" height="11" />}
@@ -192,7 +192,7 @@ export default function CargaAsistenciaPage() {
                   </span>
                   <span
                     className={`text-[12.5px] leading-snug ${
-                      step.state === 'pending' ? 'text-white/35' : 'text-white/85'
+                      step.state === 'pending' ? 'text-text-faint' : 'text-text'
                     }`}
                   >
                     {step.label}

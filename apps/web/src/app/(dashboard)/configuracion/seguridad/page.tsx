@@ -9,12 +9,12 @@ import { Segmented } from '@/components/ui/segmented';
 import { Table, Td, Th, Tr } from '@/components/ui/table';
 import { ACCESS_LOG, ACTIVE_SESSIONS } from '@/lib/demo-data';
 
-export const metadata: Metadata = { title: 'Seguridad — NumerusNexos' };
+export const metadata: Metadata = { title: 'Seguridad — Numerus Verify' };
 
 const SESSION_DOT = {
   ok: 'bg-state-ok shadow-[0_0_6px_var(--color-state-ok)]',
   warning: 'bg-state-warning shadow-[0_0_6px_var(--color-state-warning)]',
-  neutral: 'bg-white/25',
+  neutral: 'bg-surface-hover',
 } as const;
 
 export default function SeguridadPage() {
@@ -33,7 +33,7 @@ export default function SeguridadPage() {
             hint="Obligatoria para roles Administrador y Auditor"
             control={<Toggle label="Verificación en dos pasos" defaultOn showStatus />}
           />
-          <div className="flex items-center justify-between gap-6 border-b border-white/6 py-4">
+          <div className="flex items-center justify-between gap-6 border-b border-border py-4">
             <label htmlFor="twofa-method" className="text-[13.5px] font-semibold text-text-strong">
               Método de 2FA
             </label>
@@ -98,7 +98,7 @@ export default function SeguridadPage() {
                       </span>
                     </span>
                   </Td>
-                  <Td className="text-white/75">{session.ubicacion}</Td>
+                  <Td className="text-text-muted">{session.ubicacion}</Td>
                   <Td
                     numeric
                     className={`text-left ${
@@ -112,7 +112,7 @@ export default function SeguridadPage() {
                       <span className="text-text-muted">—</span>
                     ) : (
                       <Button
-                        className="border-state-error/35 bg-state-error/12 px-3 py-1.5 text-[11px] text-state-error-text hover:bg-state-error/20"
+                        className="border-state-error/40 bg-state-error-wash px-3 py-1.5 text-[11px] text-state-error-ink hover:bg-state-error-wash"
                         aria-label={`Cerrar sesión en ${session.dispositivo}`}
                       >
                         Cerrar sesión

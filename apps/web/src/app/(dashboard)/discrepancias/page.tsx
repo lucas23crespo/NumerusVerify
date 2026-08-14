@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { PageHeader } from '@/components/shell/page-header';
 import { NotDesignedYet } from '@/components/ui/empty-state';
 
-export const metadata: Metadata = { title: 'Discrepancias — NumerusNexos' };
+export const metadata: Metadata = { title: 'Discrepancias — Numerus Verify' };
 
 export default function DiscrepanciasPage() {
   return (

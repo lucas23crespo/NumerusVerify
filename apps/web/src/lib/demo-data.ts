@@ -16,14 +16,28 @@
 
 export const PERIOD = 'JULIO 2026';
 
-/** Categorical series colours, mirroring `--color-series-*` in globals.css. */
+/**
+ * Categorical series colours.
+ *
+ * These are `var()` references, not hexes, so a series stays in step with
+ * `--color-series-*` in globals.css instead of drifting from it — the previous
+ * copy of this table had been out of date with the tokens for three of six
+ * entries. They resolve fine in an SVG `fill`/`stroke` and in an inline
+ * `style`, which is everywhere this table is read.
+ *
+ * The series palette is theme-INVARIANT by design (see the theme contract in
+ * globals.css): a chart looks the same on light and dark.
+ */
 export const SERIES = {
-  sep: '#5B7CE8',
-  pie: '#7FA3E8',
-  ficom: '#9678C9',
-  warning: '#E8A63D',
-  error: '#C94E2E',
-  plum: '#6B4E9E',
+  verify: 'var(--color-series-1)',
+  mineduc: 'var(--color-series-2)',
+  sep: 'var(--color-series-3)',
+  pie: 'var(--color-series-4)',
+  ficom: 'var(--color-series-5)',
+  gratuidad: 'var(--color-series-6)',
+  warning: 'var(--color-state-warning)',
+  error: 'var(--color-state-error)',
+  ok: 'var(--color-state-ok)',
 } as const;
 
 // --- home ------------------------------------------------------------------
@@ -35,7 +49,7 @@ export const HOME_KPIS = [
     unit: '/ 850',
     foot: '99.6% de cobertura activa',
     trend: [26, 22, 24, 14, 16, 8, 10, 4].map((y) => 34 - y),
-    trendColor: SERIES.pie,
+    trendColor: SERIES.verify,
   },
   {
     label: 'Monto conciliado',
@@ -43,7 +57,7 @@ export const HOME_KPIS = [
     unit: 'UF',
     delta: { direction: 'up' as const, tone: 'warning' as const, text: '4.2%' },
     trend: [24, 26, 18, 20, 10, 14, 6, 2].map((y) => 34 - y),
-    trendColor: SERIES.warning,
+    trendColor: SERIES.mineduc,
   },
   {
     label: 'Discrepancias abiertas',
@@ -51,8 +65,8 @@ export const HOME_KPIS = [
     foot: '3 críticas · 9 en revisión',
     delta: { direction: 'down' as const, tone: 'error' as const, text: '12%' },
     trend: [4, 10, 8, 16, 14, 22, 20, 28].map((y) => 34 - y),
-    trendColor: '#D9694A',
-    valueClassName: 'text-state-error-text',
+    trendColor: SERIES.error,
+    valueClassName: 'text-state-error-ink',
   },
   {
     label: 'Tasa conciliación',
@@ -61,7 +75,7 @@ export const HOME_KPIS = [
     foot: 'meta: 99.0%',
     delta: { direction: 'up' as const, tone: 'neutral' as const, text: '0.6pp' },
     trend: [20, 18, 22, 12, 16, 8, 10, 6].map((y) => 34 - y),
-    trendColor: SERIES.plum,
+    trendColor: SERIES.ok,
   },
 ];
 
@@ -69,14 +83,14 @@ export const HOME_KPIS = [
 export const CONCILIATION_SERIES = {
   months: ['Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul'],
   lines: [
-    { key: 'SEP', color: SERIES.sep, values: [40, 60, 80, 95, 130, 170] },
-    { key: 'PIE', color: SERIES.pie, values: [20, 30, 40, 70, 90, 120] },
+    { key: 'SEP', color: SERIES.verify, values: [40, 60, 80, 95, 130, 170] },
+    { key: 'PIE', color: SERIES.mineduc, values: [20, 30, 40, 70, 90, 120] },
     { key: 'FICOM', color: SERIES.ficom, values: [8, 12, 18, 30, 40, 62] },
   ],
 } as const;
 
 export const DISCREPANCY_SPLIT = [
-  { label: 'Conciliados', percent: 78, color: SERIES.pie },
+  { label: 'Conciliados', percent: 78, color: SERIES.verify },
   { label: 'En revisión', percent: 15, color: SERIES.warning },
   { label: 'Discrepancia', percent: 7, color: SERIES.error },
 ] as const;
@@ -226,9 +240,9 @@ export const PROJECTION_KPIS = [
 ];
 
 export const PROJECTION_SCENARIOS = [
-  { label: 'Escenario base', color: SERIES.pie },
-  { label: 'Asistencia -5%', color: '#E8935C' },
-  { label: 'Asistencia -10%', color: '#E88168' },
+  { label: 'Escenario base', color: SERIES.verify },
+  { label: 'Asistencia -5%', color: SERIES.warning },
+  { label: 'Asistencia -10%', color: SERIES.error },
 ];
 
 /** Historic months then projected months; `212.8K UF` is the December figure. */
@@ -264,10 +278,10 @@ export const REPORT_TYPES = [
     name: 'Voucher contable',
     description: 'Propuesta de asiento debe/haber',
     badge: '★ Más pedido',
-    color: '#E8935C',
+    color: SERIES.verify,
   },
-  { name: 'Conciliación', description: 'Resumen por colegio y periodo', color: SERIES.pie },
-  { name: 'Discrepancias', description: 'Detalle de casos abiertos', color: '#D9694A' },
+  { name: 'Conciliación', description: 'Resumen por colegio y periodo', color: SERIES.mineduc },
+  { name: 'Discrepancias', description: 'Detalle de casos abiertos', color: SERIES.error },
   { name: 'Por subvención', description: 'SEP / PIE / FICOM', color: SERIES.warning },
   { name: 'Auditoría completa', description: 'Todos los módulos', color: SERIES.ficom },
 ];
@@ -296,35 +310,35 @@ export const GENERATED_REPORTS = [
     tipo: 'Voucher contable',
     generado: 'Hoy, 14:20',
     formato: 'PDF',
-    color: '#E8935C',
+    color: SERIES.verify,
   },
   {
     nombre: 'Conciliación_Julio2026.pdf',
     tipo: 'Conciliación',
     generado: 'Hoy, 14:20',
     formato: 'PDF',
-    color: '#E8935C',
+    color: SERIES.mineduc,
   },
   {
     nombre: 'Discrepancias_Q2_2026.xlsx',
     tipo: 'Discrepancias',
     generado: 'Ayer, 09:12',
     formato: 'XLSX',
-    color: '#8FA6F0',
+    color: SERIES.error,
   },
   {
     nombre: 'Auditoria_Completa_S1.pdf',
     tipo: 'Auditoría completa',
     generado: '24 jul 2026',
     formato: 'PDF',
-    color: '#E8935C',
+    color: SERIES.ficom,
   },
   {
     nombre: 'SEP_Junio2026.csv',
     tipo: 'Por subvención',
     generado: '2 jul 2026',
     formato: 'CSV',
-    color: '#8FA6F0',
+    color: SERIES.warning,
   },
 ];
 
@@ -359,7 +373,7 @@ export const NOTIFICATION_CHANNELS = [
   },
   {
     label: 'Notificaciones en sistema',
-    hint: 'Centro de notificaciones dentro de NumerusNexos',
+    hint: 'Centro de notificaciones dentro de Numerus Verify',
     on: true,
   },
   {

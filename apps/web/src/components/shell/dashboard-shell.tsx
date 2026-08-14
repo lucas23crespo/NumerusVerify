@@ -29,7 +29,11 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       )}
     >
       <Sidebar />
-      <main className={cn('min-w-0 pt-7 pb-[70px]', collapsed ? 'px-8' : 'px-12')}>
+      {/* The horizontal padding is a constant, not a function of `collapsed`.
+          `Topbar` is sticky and cancels it with a negative margin so its border
+          runs edge to edge — a padding that changed with the rail would leave
+          that border floating short of the edge every time it collapsed. */}
+      <main className="min-w-0 px-8 pb-16">
         <Topbar />
         <PageTransition>{children}</PageTransition>
       </main>

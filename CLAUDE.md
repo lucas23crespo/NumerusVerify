@@ -1,4 +1,4 @@
-# NumerusNexos
+# Numerus Verify
 
 > Este archivo es el contrato de todas las sesiones de trabajo sobre este repositorio.
 > Léelo entero antes de escribir código. Si algo que vas a hacer contradice la sección
@@ -8,7 +8,7 @@
 
 ## 1. Qué es el producto
 
-NumerusNexos es una plataforma **multi-tenant de auditoría y conciliación de subvenciones
+Numerus Verify es una plataforma **multi-tenant de auditoría y conciliación de subvenciones
 escolares chilenas**, para Grupo Numerus.
 
 Los establecimientos educacionales chilenos (identificados por su **RBD**) reciben
@@ -150,12 +150,12 @@ Confundirlos hace que el usuario no sepa qué hacer y que nosotros no sepamos qu
 | **Asistencia media** | Promedio de asistencia del periodo. Es el insumo principal del cálculo. Cómo se calcula (ventana, feriados, justificativos) es configurable — y por eso **debe estar versionado** |
 | **Liquidación** | Documento con que el Estado detalla lo que efectivamente pagó a un sostenedor en un periodo |
 | **Orden de pago** | Instrucción de pago del MINEDUC, consultable vía SIGE |
-| **Conciliación** | Proceso de contrastar el monto calculado por NumerusNexos contra el monto pagado por el Estado. **La aprueba un humano** |
+| **Conciliación** | Proceso de contrastar el monto calculado por Numerus Verify contra el monto pagado por el Estado. **La aprueba un humano** |
 | **Discrepancia** | Diferencia entre monto calculado y monto pagado que queda **fuera de tolerancia**. Es una clasificación del sistema, no un veredicto |
 | **Tolerancia** | Umbral configurable bajo el cual una diferencia no se marca como discrepancia. Cambiarla queda en el log inmutable y no afecta ejecuciones cerradas |
 | **SIGE** | Sistema de Información General de Estudiantes, del MINEDUC. Fuente oficial de matrícula y asistencia. Se accede con certificado digital institucional |
 | **Elev Educación** | Sistema de gestión escolar de Grupo Numerus. Fuente de asistencia diaria de **alumnos** |
-| **Zentime** | Sistema de Grupo Numerus para asistencia de **trabajadores** (RRHH). **Fuera del alcance de NumerusNexos** |
+| **Zentime** | Sistema de Grupo Numerus para asistencia de **trabajadores** (RRHH). **Fuera del alcance de Numerus Verify** |
 | **Numerus Finanzas** | Módulo contable de Grupo Numerus. Recibe los asientos de las conciliaciones aprobadas |
 | **Voucher contable** | Propuesta de asiento debe/haber generada a partir de una conciliación aprobada |
 | **Snapshot** | Archivo Parquet inmutable con hash que congela los datos de entrada de una ejecución. Base de la reproducibilidad |
@@ -292,12 +292,37 @@ Revisa si ya existe algo parecido. Nada de duplicar. En particular:
 
 - Los schemas Zod viven **una sola vez** en `packages/shared` y se importan.
 - Los tipos de dominio no se redeclaran por app.
-- El `.glass` del sistema de diseño existe una vez, en la variante base de `Card`.
+- La superficie del sistema de diseño existe una vez, en la variante base de `Card`.
+
+### 6.4b Dos áreas, dos shells
+
+La app tiene **dos áreas separadas**, no una con secciones:
+
+- **Portal Cliente** (`app/(dashboard)`) — lo usa el sostenedor. Sidebar propio,
+  `TenantProvider`, ámbito de lectura de un solo sostenedor.
+- **Consola** (`app/consola`) — la usa el equipo Numerus. Shell propio
+  (`ConsolaShell`), navegación propia (`lib/consola-navigation.ts`), sin
+  `TenantProvider` porque lee toda la cartera por definición.
+
+Los mockups las separan con badge distinto (`PORTAL CLIENTE` vs `CONSOLA
+NUMERUS VERIFY`), breadcrumb distinto y audiencia distinta. **No mezclar los
+árboles de navegación**: "Factores Maestros" no puede quedar a un click de un
+usuario de colegio. Cuando exista auth, el gate de rol va en
+`app/consola/layout.tsx`, en un solo lugar.
 
 ### 6.5 Frontend
 
 - shadcn/ui sobre tokens **semánticos** (`--color-surface`, `--color-state-error`), no
   literales (`--blue-black`, `--celeste`). Ver `docs/10-tokens-de-diseno.md` §9.
+- **El contrato de temas manda** (ver la cabecera de `apps/web/src/app/globals.css`).
+  Solo dos familias de token cambian entre claro y oscuro: **superficie** y **texto**.
+  La marca, las series de gráficos y los colores de estado son idénticos en ambos
+  temas — un verde "conforme" tiene que ser el mismo verde en los dos, o dos personas
+  leyendo la misma cifra no estarán leyendo la misma cifra.
+- Por lo mismo: **nunca escribas `text-white/40` ni `bg-white/6`**. Son valores que
+  solo existen en el tema oscuro y desaparecen en el claro. Usa un token de rol.
+  La única excepción es el panel del hero de sign-in, que es un gráfico a sangre
+  sobre fondo negro fijo y está documentado como tal en su propio comentario.
 - **Nunca portar el markup del mockup.** `div` con `cursor: pointer` no es un botón.
   Radix da la semántica y el foco gratis; copiar el HTML la pierde.
 - **Cada estado se comunica con ícono + texto + color**, nunca solo color.

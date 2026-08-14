@@ -3,7 +3,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 import { ALL_SCOPE, parseScope, serialiseScope, type TenantScope } from '@/lib/tenant';
 
-const STORAGE_KEY = 'numerusnexos.scope';
+const STORAGE_KEY = 'numerus-verify.scope';
 
 type TenantContextValue = {
   readonly scope: TenantScope;

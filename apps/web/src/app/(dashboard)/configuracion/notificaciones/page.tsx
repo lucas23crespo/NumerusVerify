@@ -8,7 +8,7 @@ import { Segmented } from '@/components/ui/segmented';
 import { Table, Td, Th, Tr } from '@/components/ui/table';
 import { NOTIFICATION_CHANNELS, NOTIFICATION_RULES } from '@/lib/demo-data';
 
-export const metadata: Metadata = { title: 'Notificaciones — NumerusNexos' };
+export const metadata: Metadata = { title: 'Notificaciones — Numerus Verify' };
 
 export default function NotificacionesPage() {
   return (

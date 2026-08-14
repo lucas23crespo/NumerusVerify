@@ -2,7 +2,7 @@
 
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 
-const STORAGE_KEY = 'numerusnexos.sidebar-collapsed';
+const STORAGE_KEY = 'numerus-verify.sidebar-collapsed';
 
 type SidebarContextValue = {
   readonly collapsed: boolean;

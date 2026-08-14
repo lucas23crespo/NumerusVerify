@@ -20,27 +20,24 @@ export function Field({
   return (
     <div className="mb-5">
       {htmlFor ? (
-        <label
-          htmlFor={htmlFor}
-          className="mb-2.5 block font-mono text-[10.5px] uppercase tracking-[0.1em] text-text-muted"
-        >
+        <label htmlFor={htmlFor} className="mb-2 block text-[12.5px] font-medium text-text">
           {label}
         </label>
       ) : (
-        <p className="mb-2.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-text-muted">
-          {label}
-        </p>
+        <p className="mb-2 text-[12.5px] font-medium text-text">{label}</p>
       )}
       {children}
-      {hint && <p className="mt-2 text-[11.5px] leading-relaxed text-white/35">{hint}</p>}
+      {hint && <p className="mt-2 text-[11.5px] leading-relaxed text-text-faint">{hint}</p>}
     </div>
   );
 }
 
+// Focus thickens the border rather than adding a ring, so the control does not
+// grow and shift the fields below it. The global `:focus-visible` outline in
+// globals.css still applies on top for keyboard users.
 const CONTROL =
-  'w-full rounded-control border border-border bg-white/4 px-3.5 py-2.5 text-[13px] text-text ' +
-  'outline-none transition-colors placeholder:text-white/30 focus-visible:border-brand-soft/50 ' +
-  'focus-visible:ring-2 focus-visible:ring-brand-soft/40';
+  'w-full rounded-control border border-border bg-surface-sunk px-3.5 py-2.5 text-[13px] text-text ' +
+  'transition-colors placeholder:text-text-faint focus:border-border-focus';
 
 export function TextInput({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn(CONTROL, className)} {...props} />;

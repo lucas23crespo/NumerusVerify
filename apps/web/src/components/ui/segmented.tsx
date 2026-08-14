@@ -24,17 +24,17 @@ export function Segmented({
   const [value, setValue] = useState(defaultValue);
 
   return (
-    <fieldset className="flex shrink-0 gap-1 rounded-[11px] border border-border bg-white/4 p-[5px]">
+    <fieldset className="flex shrink-0 gap-1 rounded-control border border-border bg-surface-sunk p-1">
       <legend className="sr-only">{label}</legend>
       {options.map((option) => (
         <label
           key={option}
           className={cn(
-            'cursor-pointer rounded-lg px-[18px] py-2 font-mono text-xs font-semibold transition-colors',
-            'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-soft',
+            'cursor-pointer rounded-micro px-4 py-1.5 text-[12.5px] font-medium transition-colors',
+            'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-border-focus',
             value === option
-              ? 'bg-brand text-text-strong shadow-[0_0_16px_rgb(30_63_212/0.5)]'
-              : 'text-text-muted hover:text-text',
+              ? 'bg-brand text-text-on-brand'
+              : 'text-text-muted hover:bg-surface-hover hover:text-text-strong',
           )}
         >
           <input

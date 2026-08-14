@@ -458,3 +458,231 @@ export function SparkleIcon(props: IconProps) {
     </Icon>
   );
 }
+
+/** Theme toggle, "go light" face. */
+export function SunIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="4.2" stroke="currentColor" strokeWidth="1.8" />
+      <path
+        d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </Icon>
+  );
+}
+
+/** Theme toggle, "go dark" face. */
+export function MoonIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path
+        d="M20 13.4A8.2 8.2 0 0 1 10.6 4a8.4 8.4 0 1 0 9.4 9.4z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+    </Icon>
+  );
+}
+
+export function ChevronDownIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path
+        d="M6 9.5l6 6 6-6"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Icon>
+  );
+}
+
+export function ChevronRightIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path
+        d="M9.5 6l6 6-6 6"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Icon>
+  );
+}
+
+export function HelpIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.7" />
+      <path
+        d="M9.6 9.4a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.7-.9 1.3v.5"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+      <circle cx="12" cy="16.6" r="1" fill="currentColor" />
+    </Icon>
+  );
+}
+
+/** Upward trend — KPI deltas, "vs periodo anterior" rows. */
+export function TrendUpIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path
+        d="M3.5 16.5l5-5.5 3.5 3.5 5.5-6.5"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M14.5 8h3.5v3.5"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Icon>
+  );
+}
+
+export function TrendDownIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path
+        d="M3.5 7.5l5 5.5L12 9.5l5.5 6.5"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M14.5 16H18v-3.5"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Icon>
+  );
+}
+
+/**
+ * The Numerus mark: a bold `N` cut out of a rounded square, filled with the
+ * brand gradient.
+ *
+ * The gradient is declared inside the SVG rather than taken from the CSS token
+ * because an SVG `fill` cannot read a CSS gradient variable — `var()` resolves
+ * to a `<linearGradient>` reference only, never to the gradient itself. The
+ * stops here are the same four the palette sheet lists.
+ *
+ * `id` is required and must be unique per instance: two copies of this mark on
+ * one page with the same gradient id make the second one paint with the
+ * first's coordinate space, which on a differently-sized instance shows up as
+ * a mark that is mysteriously flat.
+ */
+export function BrandMark({ id = 'numerus-mark', ...props }: IconProps & { id?: string }) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      width="32"
+      height="32"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+      {...props}
+    >
+      <title>Numerus Verify</title>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#1D4ED8" />
+          <stop offset="50%" stopColor="#2563EB" />
+          <stop offset="100%" stopColor="#60A5FA" />
+        </linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="9" fill={`url(#${id})`} />
+      <path
+        d="M10 22.5V9.5h3.1l6 8.2V9.5H22v13h-3l-6.1-8.4v8.4H10z"
+        fill="#fff"
+        fillOpacity="0.96"
+      />
+    </svg>
+  );
+}
+
+/**
+ * NUMIA's glyph: a large four-point spark with a small one trailing it.
+ *
+ * The twin-sparkle is the settled convention for "this is the AI thing" —
+ * readable at 17px in a topbar without a label, which a robot or a chat bubble
+ * is not. It is deliberately NOT `SparkleIcon`: that one is a single filled
+ * star used decoratively on the sign-in hero, and an assistant people click
+ * deserves a mark of its own rather than borrowing an ornament.
+ */
+export function NumiaIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path
+        d="M10 3.2c.5 3.8 2 5.3 5.8 5.8-3.8.5-5.3 2-5.8 5.8-.5-3.8-2-5.3-5.8-5.8 3.8-.5 5.3-2 5.8-5.8z"
+        fill="currentColor"
+      />
+      <path
+        d="M17.2 14.2c.26 1.9 1 2.65 2.9 2.9-1.9.26-2.64 1-2.9 2.9-.26-1.9-1-2.64-2.9-2.9 1.9-.26 2.64-1 2.9-2.9z"
+        fill="currentColor"
+        fillOpacity="0.7"
+      />
+    </Icon>
+  );
+}
+
+/**
+ * NUMIA's product mark — the spark on its own gradient plate.
+ *
+ * Violet rather than the product blue, and that is on purpose: NUMIA is a
+ * distinct assistant inside Numerus Verify, not a Verify feature, and the
+ * mockups give it its own violet identity throughout. Using the brand blue
+ * here would make it read as just another button.
+ *
+ * Same `id` rule as `BrandMark`: unique per instance, or a second copy on the
+ * page paints with the first one's coordinate space.
+ */
+export function NumiaMark({ id = 'numia-mark', ...props }: IconProps & { id?: string }) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      width="32"
+      height="32"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+      {...props}
+    >
+      <title>NUMIA</title>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#7C3AED" />
+          <stop offset="55%" stopColor="#A855F7" />
+          <stop offset="100%" stopColor="#3B82F6" />
+        </linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="9" fill={`url(#${id})`} />
+      <path
+        d="M14 7.5c.55 4.2 2.2 5.85 6.4 6.4-4.2.55-5.85 2.2-6.4 6.4-.55-4.2-2.2-5.85-6.4-6.4 4.2-.55 5.85-2.2 6.4-6.4z"
+        fill="#fff"
+        fillOpacity="0.95"
+      />
+      <path
+        d="M21.5 19.4c.2 1.5.78 2.08 2.28 2.28-1.5.2-2.08.78-2.28 2.28-.2-1.5-.78-2.08-2.28-2.28 1.5-.2 2.08-.78 2.28-2.28z"
+        fill="#fff"
+        fillOpacity="0.75"
+      />
+    </svg>
+  );
+}

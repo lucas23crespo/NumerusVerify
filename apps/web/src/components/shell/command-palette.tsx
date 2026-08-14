@@ -93,13 +93,12 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     >
       <div
         className={cn(
-          'overflow-hidden rounded-card border border-white/12',
-          'bg-[linear-gradient(160deg,#141A32,#0C1224)]',
-          'shadow-[0_24px_70px_-12px_rgb(0_0_0/0.8)]',
+          'overflow-hidden rounded-card border border-border',
+          'bg-surface-raised shadow-float',
         )}
       >
-        <div className="flex items-center gap-3 border-b border-white/8 px-4">
-          <span aria-hidden="true" className="font-mono text-[13px] text-brand-bright">
+        <div className="flex items-center gap-3 border-b border-border px-4">
+          <span aria-hidden="true" className="font-mono text-[13px] text-brand-ink">
             ⌘
           </span>
           {/* autoFocus is deliberate: the user pressed ⌘K precisely to start
@@ -137,14 +136,14 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               'placeholder:text-text-muted',
             )}
           />
-          <kbd className="shrink-0 rounded-micro border border-white/12 bg-white/5 px-2 py-1 font-mono text-[10px] text-text-muted">
+          <kbd className="shrink-0 rounded-micro border border-border bg-surface-hover px-2 py-1 font-mono text-[10px] text-text-muted">
             ESC
           </kbd>
         </div>
 
         {results.length === 0 ? (
           <p className="px-4 py-9 text-center text-[13px] text-text-muted">
-            Sin resultados para <span className="font-mono text-white/70">{query}</span>
+            Sin resultados para <span className="font-mono text-text-muted">{query}</span>
           </p>
         ) : (
           // A plain div, not a <ul>: `role="listbox"` would be overriding the
@@ -173,7 +172,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                   className={cn(
                     'flex w-full cursor-pointer items-center gap-3 rounded-control px-3 py-2.5 text-left',
                     'transition-colors',
-                    active ? 'bg-brand/25' : 'hover:bg-white/5',
+                    active ? 'bg-brand-wash' : 'hover:bg-surface-hover',
                   )}
                 >
                   <span
@@ -181,8 +180,8 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                     className={cn(
                       'flex size-8 shrink-0 items-center justify-center rounded-[9px] border',
                       entry.kind === 'establecimiento'
-                        ? 'border-brand-soft/25 bg-brand-soft/12 text-brand-bright'
-                        : 'border-white/10 bg-white/5 text-text-muted',
+                        ? 'border-brand bg-brand-wash text-brand-ink'
+                        : 'border-border bg-surface-hover text-text-muted',
                     )}
                   >
                     {entry.kind === 'establecimiento' ? (
@@ -200,7 +199,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                     </span>
                   </span>
                   {active && (
-                    <kbd className="shrink-0 rounded-micro border border-white/12 bg-white/5 px-2 py-1 font-mono text-[10px] text-text-muted">
+                    <kbd className="shrink-0 rounded-micro border border-border bg-surface-hover px-2 py-1 font-mono text-[10px] text-text-muted">
                       ↵
                     </kbd>
                   )}
@@ -210,7 +209,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
           </div>
         )}
 
-        <p className="border-t border-white/8 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.1em] text-white/30">
+        <p className="border-t border-border px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.1em] text-text-faint">
           ↑↓ navegar · ↵ abrir · esc cerrar
         </p>
       </div>

@@ -15,7 +15,7 @@ import {
   PROJECTION_SCENARIOS,
 } from '@/lib/demo-data';
 
-export const metadata: Metadata = { title: 'Proyecciones — NumerusNexos' };
+export const metadata: Metadata = { title: 'Proyecciones — Numerus Verify' };
 
 export default function ProyeccionesPage() {
   return (
@@ -90,7 +90,7 @@ export default function ProyeccionesPage() {
                   <Td>{row.tipo}</Td>
                   <Td numeric>{row.actual}</Td>
                   <Td numeric>{row.proyectado}</Td>
-                  <Td numeric className={row.up ? 'text-state-ok-text' : 'text-state-error-text'}>
+                  <Td numeric className={row.up ? 'text-state-ok-ink' : 'text-state-error-ink'}>
                     <span aria-hidden="true">{row.up ? '↑' : '↓'}</span>
                     <span className="sr-only">{row.up ? 'sube' : 'baja'}</span> {row.trend}
                   </Td>
@@ -105,7 +105,7 @@ export default function ProyeccionesPage() {
             {PROJECTION_ASSUMPTIONS.map((row) => (
               <div
                 key={row.label}
-                className="flex items-center justify-between gap-4 border-b border-white/6 py-3 last:border-b-0"
+                className="flex items-center justify-between gap-4 border-b border-border py-3 last:border-b-0"
               >
                 <dt className="text-[12.5px] text-text-muted">{row.label}</dt>
                 <dd

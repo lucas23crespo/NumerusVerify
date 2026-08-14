@@ -25,7 +25,7 @@ export function Th({ children, numeric = false }: { children: ReactNode; numeric
     <th
       scope="col"
       className={cn(
-        'border-b border-white/10 px-2.5 py-2.5 font-mono text-[10px] font-normal uppercase tracking-[0.06em] text-text-muted',
+        'border-b border-border px-2.5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.05em] text-text-faint',
         numeric ? 'text-right' : 'text-left',
       )}
     >
@@ -49,7 +49,7 @@ export function Td({
   return (
     <td
       className={cn(
-        'border-b border-white/5 px-2.5 py-3.5 text-white/85',
+        'border-b border-border px-2.5 py-3.5 text-text',
         // Every datum is mono (docs/10-tokens-de-diseno.md); numbers are also
         // tabular so columns line up on the decimal.
         numeric && 'text-right font-mono tabular-nums',
@@ -70,18 +70,22 @@ export function Td({
  * mode, so the row lights up *and* grows a left rule that marks which line you
  * are on. `focus-within` gets the same treatment: tabbing to a badge or link
  * inside a row should highlight the row, not just the control.
+ *
+ * The fill is `--color-surface-hover`, which is a step *up* from the panel on
+ * dark and a step *down* on light — either way it is the same perceived
+ * amount of separation, which a fixed `white/x` could not be.
  */
 export function Tr({ children }: { children: ReactNode }) {
   return (
     <tr
       className={cn(
         'group/row transition-colors last:[&>td]:border-b-0',
-        'hover:bg-white/[0.055] focus-within:bg-white/[0.055]',
+        'hover:bg-surface-hover focus-within:bg-surface-hover',
         // The rule is drawn on the first cell: `tr` cannot carry a reliable
         // pseudo-element across table layout modes.
         'first:[&>td]:relative',
         "first:[&>td]:before:absolute first:[&>td]:before:inset-y-0 first:[&>td]:before:left-0 first:[&>td]:before:w-0.5 first:[&>td]:before:content-['']",
-        'first:[&>td]:before:bg-brand-soft first:[&>td]:before:opacity-0',
+        'first:[&>td]:before:bg-brand-lift first:[&>td]:before:opacity-0',
         'first:[&>td]:before:transition-opacity',
         'group-hover/row:first:[&>td]:before:opacity-100',
         'group-focus-within/row:first:[&>td]:before:opacity-100',

@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { useId, useState } from 'react';
 import { cn } from '@/lib/cn';
-import { EyeIcon, EyeOffIcon, GoogleIcon, SparkleIcon } from './icons';
+import { BrandMark, EyeIcon, EyeOffIcon, GoogleIcon, SparkleIcon } from './icons';
 
 /**
  * The content of the hero panel beside the form.
@@ -24,11 +24,13 @@ export type Hero = {
   card: { title: string; text: string };
 };
 
-const GlassField = ({ children }: { children: ReactNode }) => (
+/** A form field's outline. Focus moves the border to the brand, not a ring, so
+ * the control does not change size and shift the fields beneath it. */
+const FieldShell = ({ children }: { children: ReactNode }) => (
   <div
     className={cn(
-      'rounded-control border border-border bg-[var(--glass-tint)] backdrop-blur-[18px]',
-      'transition-colors focus-within:border-brand-soft/70 focus-within:bg-brand/12',
+      'rounded-control border border-border bg-surface',
+      'transition-colors focus-within:border-brand',
     )}
   >
     {children}
@@ -46,7 +48,7 @@ export interface SignInPageProps {
 }
 
 export function SignInPage({
-  title = 'NumerusNexos',
+  title = 'Numerus Verify',
   description = 'Auditoría y conciliación de subvenciones escolares.',
   hero,
   onEnter,
@@ -68,12 +70,7 @@ export function SignInPage({
       <section className="flex flex-1 items-center justify-center p-8">
         <div className="w-full max-w-md">
           <div className="animate-element flex items-center gap-2.5">
-            <span
-              aria-hidden="true"
-              className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-[linear-gradient(135deg,var(--color-brand),var(--color-brand-soft))]"
-            >
-              <span className="size-1.5 rounded-full bg-state-pending" />
-            </span>
+            <BrandMark id="mark-signin" width="30" height="30" aria-hidden="true" />
             <span className="font-display text-[15px] font-semibold tracking-[-0.01em] text-text-strong">
               Grupo Numerus
             </span>
@@ -104,16 +101,16 @@ export function SignInPage({
                 Correo electrónico
               </label>
               <div className="mt-1.5">
-                <GlassField>
+                <FieldShell>
                   <input
                     id={emailId}
                     name="email"
                     type="email"
                     autoComplete="email"
                     placeholder="nombre@gruponumerus.cl"
-                    className="w-full rounded-control bg-transparent p-3.5 text-[13.5px] text-text placeholder:text-white/25 focus:outline-none"
+                    className="w-full rounded-control bg-transparent p-3.5 text-[13.5px] text-text placeholder:text-text-faint focus:outline-none"
                   />
-                </GlassField>
+                </FieldShell>
               </div>
             </div>
 
@@ -122,21 +119,21 @@ export function SignInPage({
                 Contraseña
               </label>
               <div className="relative mt-1.5">
-                <GlassField>
+                <FieldShell>
                   <input
                     id={passwordId}
                     name="password"
                     type={showPassword ? 'text' : 'password'}
                     autoComplete="current-password"
                     placeholder="••••••••"
-                    className="w-full rounded-control bg-transparent p-3.5 pr-12 text-[13.5px] text-text placeholder:text-white/25 focus:outline-none"
+                    className="w-full rounded-control bg-transparent p-3.5 pr-12 text-[13.5px] text-text placeholder:text-text-faint focus:outline-none"
                   />
-                </GlassField>
+                </FieldShell>
                 <button
                   type="button"
                   onClick={() => setShowPassword((value) => !value)}
                   aria-pressed={showPassword}
-                  className="absolute inset-y-0 right-3 flex cursor-pointer items-center rounded-micro text-text-muted transition-colors outline-none hover:text-text-strong focus-visible:ring-2 focus-visible:ring-brand-soft"
+                  className="absolute inset-y-0 right-3 flex cursor-pointer items-center rounded-micro text-text-muted transition-colors outline-none hover:text-text-strong "
                 >
                   {showPassword ? (
                     <EyeOffIcon width="18" height="18" />
@@ -157,15 +154,15 @@ export function SignInPage({
               <input
                 type="checkbox"
                 name="rememberMe"
-                className="size-4 shrink-0 cursor-pointer appearance-none rounded-[5px] border border-border bg-white/5 transition-colors checked:border-brand checked:bg-brand focus-visible:ring-2 focus-visible:ring-brand-soft focus-visible:outline-none"
+                className="size-4 shrink-0 cursor-pointer appearance-none rounded-[5px] border border-border bg-surface-hover transition-colors checked:border-brand checked:bg-brand  focus-visible:outline-none"
               />
-              <span className="text-text/90">Mantener la sesión iniciada</span>
+              <span className="text-text">Mantener la sesión iniciada</span>
             </label>
 
             <button
               type="submit"
               style={{ animationDelay: '500ms' }}
-              className="animate-element w-full cursor-pointer rounded-control bg-brand py-3.5 text-[14px] font-medium text-text-strong shadow-[0_0_24px_rgb(30_63_212/0.45)] transition-colors outline-none hover:bg-brand/85 focus-visible:ring-2 focus-visible:ring-brand-soft"
+              className="animate-element w-full cursor-pointer rounded-control bg-brand py-3.5 text-[14px] font-medium text-text-on-brand shadow-brand transition-colors hover:bg-brand-deep"
             >
               Entrar
             </button>
@@ -185,7 +182,7 @@ export function SignInPage({
             type="button"
             onClick={onEnter}
             style={{ animationDelay: '640ms' }}
-            className="animate-element flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-control border border-border py-3.5 text-[14px] font-medium text-text transition-colors outline-none hover:bg-white/8 focus-visible:ring-2 focus-visible:ring-brand-soft"
+            className="animate-element flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-control border border-border py-3.5 text-[14px] font-medium text-text transition-colors outline-none hover:bg-surface-hover "
           >
             <GoogleIcon />
             Continuar con Google
@@ -195,23 +192,31 @@ export function SignInPage({
               than a client believing the prototype checked a credential. */}
           <p
             style={{ animationDelay: '720ms' }}
-            className="animate-element mt-6 rounded-control border border-state-pending/25 bg-state-pending/8 px-3.5 py-2.5 text-center font-mono text-[10.5px] leading-relaxed tracking-[0.06em] text-state-pending uppercase"
+            className="animate-element mt-6 rounded-control bg-state-pending-wash px-3.5 py-2.5 text-center font-mono text-[10.5px] leading-relaxed tracking-[0.06em] text-state-pending-ink uppercase"
           >
             Prototipo · sin autenticación — cualquier acceso entra a la demo
           </p>
         </div>
       </section>
 
-      {/* Right: the lit sheet */}
+      {/* Right: the lit sheet.
+
+          This panel is BLACK ON BOTH THEMES, on purpose. It is a graphic, not a
+          surface: the brand gradient from the palette sheet — black, deep blue,
+          Vivid Blue, periwinkle — is the one place the brand is shown at full
+          bleed, and it only works over a dark floor. That is why every string
+          inside it is `text-white`/`text-white/xx` rather than a text token:
+          those tokens invert with the theme, and inverted text here would be
+          black-on-blue. This is the single exception to the "no raw white"
+          rule, and it is exempt because the ground under it never changes. */}
       <section className="relative hidden flex-1 p-4 md:block">
-        <div className="animate-slide-right absolute inset-4 overflow-hidden rounded-[26px] border border-white/10">
+        <div className="animate-slide-right absolute inset-4 overflow-hidden rounded-panel border border-border">
           {/*
             The sheet, in four layers.
 
             1. A ramp that stays near-black through the top 45% and only opens
-               into violet below it. The reference keeps its whole upper half
-               black; a ramp that brightens early is what made this read as
-               flat purple.
+               into blue below it. A ramp that brightens early is what makes a
+               panel like this read as a flat wash of colour.
             2. Three blobs, each SMALLER than the panel and parked in its lower
                half, drifting on 14s / 18s / 23s. Sub-panel size is the point:
                an oversized blob only ever shows its middle, which is a flat
@@ -225,25 +230,25 @@ export function SignInPage({
           */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(179deg,#07060d_0%,#0a0912_45%,#171238_70%,#2f2775_88%,#4c42ad_100%)]"
+            className="absolute inset-0 bg-[linear-gradient(179deg,#000000_0%,#050810_45%,#0a1f52_70%,#123a9e_88%,#1d4ed8_100%)]"
           />
 
           <div
             aria-hidden="true"
-            className="absolute top-[46%] -left-[18%] h-[62%] w-[78%] animate-[drift-a_14s_ease-in-out_infinite] rounded-full bg-[radial-gradient(circle,rgb(138_128_240/0.75),transparent_66%)] blur-[70px]"
+            className="absolute top-[46%] -left-[18%] h-[62%] w-[78%] animate-[drift-a_14s_ease-in-out_infinite] rounded-full bg-[radial-gradient(circle,rgb(96_165_250/0.8),transparent_66%)] blur-[70px]"
           />
           <div
             aria-hidden="true"
-            className="absolute top-[58%] -right-[14%] h-[58%] w-[70%] animate-[drift-b_18s_ease-in-out_infinite] rounded-full bg-[radial-gradient(circle,rgb(58_92_248/0.6),transparent_64%)] blur-[80px]"
+            className="absolute top-[58%] -right-[14%] h-[58%] w-[70%] animate-[drift-b_18s_ease-in-out_infinite] rounded-full bg-[radial-gradient(circle,rgb(37_99_235/0.85),transparent_64%)] blur-[80px]"
           />
           <div
             aria-hidden="true"
-            className="absolute top-[70%] left-[16%] h-[52%] w-[64%] animate-[drift-c_23s_ease-in-out_infinite] rounded-full bg-[radial-gradient(circle,rgb(150_112_226/0.55),transparent_62%)] blur-[75px]"
+            className="absolute top-[70%] left-[16%] h-[52%] w-[64%] animate-[drift-c_23s_ease-in-out_infinite] rounded-full bg-[radial-gradient(circle,rgb(56_189_248/0.45),transparent_62%)] blur-[75px]"
           />
 
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(180deg,rgb(6_5_12/0.95)_0%,rgb(6_5_12/0.72)_24%,rgb(6_5_12/0.28)_46%,transparent_62%)]"
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0.95)_0%,rgb(0_0_0/0.72)_24%,rgb(0_0_0/0.28)_46%,transparent_62%)]"
           />
 
           {hero && (
@@ -269,11 +274,12 @@ export function SignInPage({
               >
                 <div
                   className={cn(
-                    'relative overflow-hidden rounded-[22px] border border-white/14 p-7',
-                    // Darker and more opaque than a plain glass panel: it sits
-                    // on the brightest part of the sheet, and the body copy
-                    // inside has to stay readable there.
-                    'bg-[rgb(22_18_48/0.72)] shadow-[0_30px_70px_-24px_rgb(0_0_0/0.85)]',
+                    'relative overflow-hidden rounded-panel border border-white/14 p-7',
+                    // Dark and fairly opaque: it sits on the brightest part of
+                    // the sheet, and the body copy inside has to stay readable
+                    // there. The one surviving frosted panel in the app — it
+                    // has a gradient to frost, which no dashboard card does.
+                    'bg-[rgb(0_0_20/0.55)] shadow-[0_30px_70px_-24px_rgb(0_0_0/0.85)]',
                     'backdrop-blur-[26px] backdrop-saturate-150',
                     'animate-[hero-float_9s_ease-in-out_infinite]',
                   )}
@@ -283,7 +289,7 @@ export function SignInPage({
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 animate-[hero-sheen_11s_ease-in-out_infinite] bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.1),transparent)]"
                   />
-                  <SparkleIcon width="20" height="20" className="text-brand-bright" />
+                  <SparkleIcon width="20" height="20" className="text-brand-tint" />
                   <h3 className="mt-6 text-[21px] leading-[1.25] font-semibold tracking-[-0.02em] text-white">
                     {hero.card.title}
                   </h3>

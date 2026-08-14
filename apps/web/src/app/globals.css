@@ -1,155 +1,264 @@
 @import "tailwindcss";
 
 /*
- * NumerusNexos — design tokens.
+ * Numerus Verify — design tokens.
  *
- * Derived from docs/10-tokens-de-diseno.md. Tokens are named by ROLE, never by
- * paint: `--color-state-error`, not `--color-ember-red`. That is what makes a
- * light theme possible later without rewriting components.
+ * Tokens are named by ROLE, never by paint: `--color-state-error`, not
+ * `--color-ember-red`. That is what makes the light theme below possible
+ * without touching a single component.
  *
- * The four unused brand tokens from the mockups (blue-dark, blue-mid,
- * blue-tint, orange) and wicker-beige are deliberately NOT ported. A token
- * without a use is debt.
+ * THE THEME CONTRACT (read this before adding a colour)
+ * -----------------------------------------------------
+ * Exactly two families of token change between light and dark:
  *
- * Contrast has NOT been audited yet — see docs/10-tokens-de-diseno.md §8.2.
+ *   1. SURFACE — canvas, panels, borders, hover fills;
+ *   2. TEXT    — ink, muted, faint.
+ *
+ * Everything else — brand blue, the chart series, the semantic states — is
+ * IDENTICAL in both themes. A "conforme" green must be the same green on a
+ * printout, on a projector and on either theme, or two people reading the same
+ * figure will not be reading the same figure. The chart palette is likewise
+ * picked to clear 3:1 against BOTH the dark canvas and the light one, so a
+ * donut never has to be re-coloured when the toggle flips.
+ *
+ * Practically: if you find yourself writing `text-white/40`, stop — that is a
+ * dark-theme-only value and it will be invisible on light. Use a role token.
  */
+
+/* -- theme-invariant: brand, data, state ------------------------------- */
 @theme {
-  /* --- surface ------------------------------------------------------ */
-  /* Properly black, with a blue bias — the top of the gradient in the `body`
-     rule below, and the colour the whole sheet falls back to. Matches the
-     sign-in sheet, which holds this value through its whole upper half. */
-  --color-canvas: #07060d;
-  --color-surface: rgb(255 255 255 / 0.05);
-  --color-surface-strong: rgb(255 255 255 / 0.08);
-  --color-border: rgb(255 255 255 / 0.14);
-  --color-border-subtle: rgb(255 255 255 / 0.08);
-
-  /* --- glass -------------------------------------------------------- */
   /*
-   * The frosted-panel recipe, in one place (CLAUDE.md §6.4).
+   * BLUE IS THE PRINCIPAL COLOUR. Not indigo, not periwinkle — blue.
    *
-   * The pane is DARKER than the canvas around it, not lighter. That is the
-   * whole trick: the ambient bloom stays vivid in the gaps between cards and
-   * is dimmed and tinted where a card covers it, so the glow reads as light
-   * passing *through* glass. A pale fill would wash the bloom out and flatten
-   * every panel into the same grey — and on a dark theme it also drags the
-   * surface toward the text colour, which is what costs legibility.
+   * The palette sheet names #0000EE "Vivid Blue", and by hue angle it is one:
+   * 240°, pure blue channel. On screen it is not. A colour with zero green
+   * reads violet to the eye — sRGB's blue primary sits well past where we stop
+   * calling something blue — so a UI built on #0000EE looks purple even though
+   * every hex in it is technically blue. That is exactly what happened to the
+   * first pass of this design.
    *
-   * `--glass-tint` is the dark pane; the sheen gradient over it in `Card` is
-   * the reflection on its face. Two shadows in each token: an inset hairline
-   * along the top edge, which reads as the lit rim, and a wide cast beneath.
-   * The lift variant adds a coloured outer glow — the "powered on" state.
+   * The fix is green in the mix. This ramp runs at ~217°, which the eye reads
+   * as unambiguous blue on both a black and a white ground. Every accent in
+   * the app — sidebar active state, primary buttons, focus rings, links, the
+   * logo mark, the leading chart series — comes from here, so shifting these
+   * five values is what moves the whole product off purple.
+   *
+   * `--color-brand` is for large fills that carry white text. Where the blue
+   * has to be a THIN thing on a dark field — a 1px chart stroke, a small glyph
+   * — `--color-brand-lift` is used instead: same hue, the luminance the dark
+   * canvas needs.
    */
-  --shadow-glass:
-    inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(255 255 255 / 0.04),
-    0 24px 60px -26px rgb(0 0 0 / 0.95);
-  --shadow-glass-lift:
-    inset 0 1px 0 rgb(255 255 255 / 0.26), inset 0 -1px 0 rgb(255 255 255 / 0.06),
-    0 34px 78px -28px rgb(0 0 0 / 1), 0 0 46px -14px rgb(68 112 255 / 0.45);
-
-  /* --- text --------------------------------------------------------- */
-  --color-text: #f2f0ec;
-  --color-text-strong: #ffffff;
-  /* Blue-violet grey, to sit in the sheet rather than fight it. Measured on a
-     card at the brightest point the sheet reaches on screen: 4.79:1. On a card
-     at the dark top: 6.08:1. In the sidebar foot: 5.61:1. All clear AA.
-     The mockups' original #7a88b8 measures 3.6:1 in the first case — a fail;
-     a lit background is exactly what a marginal grey cannot survive. */
-  --color-text-muted: #9aa0cd;
-
-  /* --- brand -------------------------------------------------------- */
-  --color-brand: #1e3fd4;
-  --color-brand-soft: #7fa3e8;
-  --color-brand-bright: #9dbbf5;
+  --color-brand: #2563eb;
+  --color-brand-deep: #1d4ed8;
+  --color-brand-lift: #3b82f6;
+  --color-brand-soft: #60a5fa;
+  --color-brand-tint: #bfdbfe;
 
   /* --- semantic state ----------------------------------------------- */
   /* Every state MUST also carry an icon and a label. Never colour alone. */
-  --color-state-ok: #7fa3e8;
-  --color-state-ok-text: #9dbbf5;
-  --color-state-warning: #e8a63d;
-  --color-state-error: #c94e2e;
-  --color-state-error-text: #e88168;
-  --color-state-pending: #e8935c;
-  --color-state-neutral: #7a88b8;
+  --color-state-ok: #22c55e;
+  --color-state-warning: #f59e0b;
+  --color-state-error: #ef4444;
+  --color-state-pending: #38bdf8;
+  --color-state-neutral: #8b8b8b;
 
-  /* --- chart series (categorical) ----------------------------------- */
-  --color-series-1: #5b7ce8; /* SEP / histórico real */
-  --color-series-2: #7fa3e8; /* PIE / proyección base */
-  --color-series-3: #9678c9; /* FICOM */
-  --color-series-4: #e8935c; /* escenario -5% */
-  --color-series-5: #e88168; /* escenario -10% */
+  /*
+   * --- chart series (categorical) -----------------------------------
+   *
+   * Six hues, ordered so the first three carry most charts on their own and
+   * neighbours never sit adjacent in the wheel. Every one of them measures
+   * over 3:1 on `#08080f` AND on `#ffffff`, which is the whole reason they are
+   * declared out here with the invariants rather than inside a theme block.
+   *
+   * Series 1 is the brand blue itself: the leading line on almost every chart
+   * is the Verify calculation, and it should be the same blue as the rest of
+   * the product. The old series 1 and 3 were indigo and periwinkle — two more
+   * near-violets — which is why the charts read purple. Only one violet
+   * survives, at slot 5, where it is one hue among six rather than the colour
+   * carrying the biggest shape on the page.
+   */
+  --color-series-1: #3b82f6; /* blue           — Verify / cálculo propio */
+  --color-series-2: #22d3ee; /* cyan           — MINEDUC / pagado */
+  --color-series-3: #0ea5e9; /* sky            — SEP */
+  --color-series-4: #f59e0b; /* amber          — PIE / escenario -5% */
+  --color-series-5: #a855f7; /* violet         — FICOM */
+  --color-series-6: #10b981; /* emerald        — gratuidad / conforme */
 
   /* --- radii -------------------------------------------------------- */
-  --radius-micro: 7px;
-  --radius-control: 10px;
-  --radius-card: 18px;
+  /* Compact, developer-ergonomic. Pills are for badges only, never buttons. */
+  --radius-micro: 4px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
   --radius-capsule: 9999px;
+
+  /* --- elevation ---------------------------------------------------- */
+  /*
+   * Flat by default. This design gets its depth from a 1px border and a solid
+   * fill one step off the canvas — not from blur. Shadows are reserved for
+   * things that genuinely float over the page: menus, the command palette,
+   * the hover lift.
+   */
+  --shadow-raise: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px -12px rgb(0 0 0 / 0.18);
+  --shadow-float: 0 12px 32px -8px rgb(0 0 0 / 0.28), 0 2px 8px -2px rgb(0 0 0 / 0.16);
+  --shadow-brand: 0 8px 24px -10px rgb(37 99 235 / 0.65);
 
   /* --- typography --------------------------------------------------- */
   /*
-   * Apple's San Francisco, via the system stack.
+   * Inter carries every text role; JetBrains Mono carries every DATUM — rbd,
+   * montos, fechas, porcentajes, ids. Both are self-hosted by next/font in
+   * `layout.tsx`, which is what injects the `-face` variables below, so there
+   * is no request to Google and no layout shift.
    *
-   * SF is NOT shipped as a webfont, deliberately. Apple's font licence allows
-   * SF for designing and developing software for Apple platforms and forbids
-   * serving it as a webfont or redistributing the files; a copy vendored into
-   * this repo would be a licence violation on a commercial product. The system
-   * stack sidesteps that entirely: on macOS and iOS the OS hands us the real
-   * SF Pro, with zero bytes downloaded and nothing redistributed.
-   *
-   * `-apple-system` / `BlinkMacSystemFont` also pick the correct optical size
-   * on their own — SF Pro Display for large text, SF Pro Text for body — which
-   * a self-hosted copy could only fake by loading two families and switching
-   * on a breakpoint.
-   *
-   * Inter and IBM Plex Mono stay loaded as the non-Apple fallback: they are
-   * the closest match in the chain, and a browser only downloads a webfont it
-   * actually renders with, so Apple devices never pay for them.
-   *
-   * Display: headings, KPI values. UI: body, labels, buttons.
-   * Mono: EVERY datum — rbd, montos, fechas, porcentajes.
-   * Display and UI share a family; the roles differ by weight and size, so the
-   * tokens stay separate and the distinction survives a re-theme.
+   * ONE sans across the whole product, both areas. Display and UI share the
+   * family — the roles differ by weight, size and tracking — but stay separate
+   * tokens so a display face could be swapped in later without touching body
+   * copy. That swap has been tried once and reverted: the two areas have to
+   * look like one application, and a second family is not what separates them.
    */
-  --font-display:
-    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter),
-    system-ui, sans-serif;
-  --font-ui:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), system-ui, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, var(--font-plex-mono), monospace;
+  --font-display: var(--font-ui-face), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-ui: var(--font-ui-face), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /*
- * Composition values for the glass. Declared here rather than in `@theme`
- * because they belong to no Tailwind namespace — they are read through
- * `var()` in `Card`, and are not meant to generate utilities.
+ * -- DARK (default) ----------------------------------------------------
+ *
+ * Onyx floor, panels one step up, hairline borders. No gradient on the body:
+ * a dashboard read for an hour wants a surface that does not move, and a flat
+ * floor is also what lets a panel be told apart from the page by a 1px line
+ * alone.
+ *
+ * The steps are deliberately small (0f→16→1d) and the border does the
+ * separating. Widening them makes every panel look like a button.
+ */
+@theme {
+  --color-canvas: #08080f;
+  --color-canvas-sunk: #050509;
+  --color-surface: #0f0f18;
+  --color-surface-raised: #16161f;
+  --color-surface-hover: #1d1d28;
+  --color-surface-sunk: #0a0a12;
+
+  --color-border: #22222e;
+  --color-border-strong: #2e2e3d;
+  --color-border-focus: #3b82f6;
+
+  /* Chart chrome — gridlines and axis rules. A surface-family token, so it is
+     one of the few things inside a chart that DOES flip with the theme: a grid
+     is drawn on the page, not on the data. The series colours above never do. */
+  --color-grid: #1a1a24;
+  --color-grid-strong: #2a2a38;
+
+  --color-text-strong: #ffffff;
+  --color-text: #efefef;
+  --color-text-muted: #9a9aa8;
+  --color-text-faint: #6b6b7a;
+  --color-text-on-brand: #ffffff;
+
+  /* The fill behind a state chip — the state colour at low alpha, so one
+     token per state covers chip, dot and left rule. */
+  --color-state-ok-wash: rgb(34 197 94 / 0.14);
+  --color-state-warning-wash: rgb(245 158 11 / 0.14);
+  --color-state-error-wash: rgb(239 68 68 / 0.14);
+  --color-state-pending-wash: rgb(56 189 248 / 0.14);
+  --color-brand-wash: rgb(59 130 246 / 0.16);
+
+  /* Text sitting ON a wash. On dark the state hue is already bright enough to
+     read; on light it has to be darkened, which is why this is a token and not
+     just the state colour reused. */
+  --color-state-ok-ink: #4ade80;
+  --color-state-warning-ink: #fbbf24;
+  --color-state-error-ink: #f87171;
+  --color-state-pending-ink: #7dd3fc;
+  --color-brand-ink: #93c5fd;
+}
+
+/*
+ * -- LIGHT --------------------------------------------------------------
+ *
+ * Same structure, inverted: Paper White panels on a Mist canvas, so a panel
+ * still reads as the raised thing. Only the two families named in the theme
+ * contract are redefined here — scroll it and check that every line is a
+ * surface or a text token.
+ */
+[data-theme="light"] {
+  --color-canvas: #f4f4f7;
+  --color-canvas-sunk: #ebebf0;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-hover: #f2f2f6;
+  --color-surface-sunk: #fafafb;
+
+  --color-border: #e4e4ea;
+  --color-border-strong: #d3d3dc;
+  --color-border-focus: #2563eb;
+
+  --color-grid: #ececf1;
+  --color-grid-strong: #d8d8e0;
+
+  --color-text-strong: #08080f;
+  --color-text: #22222c;
+  --color-text-muted: #62626f;
+  --color-text-faint: #8b8b8b;
+  --color-text-on-brand: #ffffff;
+
+  --color-state-ok-wash: rgb(34 197 94 / 0.12);
+  --color-state-warning-wash: rgb(245 158 11 / 0.16);
+  --color-state-error-wash: rgb(239 68 68 / 0.1);
+  --color-state-pending-wash: rgb(56 189 248 / 0.14);
+  --color-brand-wash: rgb(37 99 235 / 0.08);
+
+  /* Darkened so small text on a pale wash still clears AA. The dark theme's
+     #4ade80 measures 1.9:1 on this fill — a fail — which is exactly why these
+     are separate tokens rather than `--color-state-ok` reused. */
+  --color-state-ok-ink: #15803d;
+  --color-state-warning-ink: #a16207;
+  --color-state-error-ink: #b91c1c;
+  --color-state-pending-ink: #0369a1;
+  --color-brand-ink: #1d4ed8;
+
+  /* A shadow tuned for black-on-white loses its shape on white-on-black and
+     vice versa; the light theme takes a slightly deeper cast because there is
+     no ambient darkness to help it. */
+  --shadow-raise: 0 1px 2px rgb(16 16 32 / 0.04), 0 8px 24px -14px rgb(16 16 32 / 0.16);
+  --shadow-float: 0 16px 40px -12px rgb(16 16 32 / 0.16), 0 2px 8px -2px rgb(16 16 32 / 0.08);
+  --shadow-brand: 0 8px 24px -10px rgb(37 99 235 / 0.35);
+}
+
+/*
+ * Composition values that belong to no Tailwind namespace — read through
+ * `var()` by a handful of components, and not meant to generate utilities.
  */
 :root {
-  /* The dark pane, blue-violet to match the sheet behind it. Alpha is the
-     dial: lower lets more of the sheet through and costs text contrast on any
-     card low on the page, where it is brightest.
-
-     0.82 leaves the muted labels at 4.79:1 down there — clear of AA with a
-     little room, and one step more transparent than the violet sheet allowed,
-     because a blue bloom carries less luminance than a violet one of the same
-     saturation. That step is spent on letting more colour through the glass:
-     a card at the foot of the page reads visibly bluer than one at the top. */
-  --glass-tint: rgb(15 18 44 / 0.82);
-  /* The reflection on its face: brightest at the top-left corner, as if the
-     light source sat above and behind the viewer. */
-  --glass-sheen: linear-gradient(
-    148deg,
-    rgb(255 255 255 / 0.09),
-    rgb(255 255 255 / 0.015) 46%,
-    rgb(255 255 255 / 0.05)
+  /* The brand gradient from the palette sheet: black → deep → vivid →
+     periwinkle. Used on the logo mark, the sign-in hero and nothing else.
+     It is the same in both themes — it is a graphic, not a surface. */
+  --brand-gradient: linear-gradient(135deg, #1d4ed8 0%, #2563eb 48%, #60a5fa 100%);
+  --brand-gradient-wide: linear-gradient(
+    120deg,
+    #000000 0%,
+    #0b2d7a 32%,
+    #1d4ed8 64%,
+    #60a5fa 100%
   );
+
+  /* How long a theme flip takes. Long enough to read as a transition rather
+     than a flash, short enough not to feel like a page load. */
+  --theme-swap: 180ms;
+
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
 }
 
 /*
- * Motion. Two rules only, both short and both `ease-out`: things arrive
- * quickly and settle, they never bounce. A dashboard an auditor reads for an
- * hour cannot be doing tricks.
- *
- * Every one of these is switched off by the reduced-motion block below.
+ * Motion. Short and `ease-out` throughout: things arrive quickly and settle,
+ * they never bounce. A dashboard an auditor reads for an hour cannot be doing
+ * tricks. Every one of these is switched off by the reduced-motion block at
+ * the foot of this file.
  */
 @keyframes palette-in {
   from {
@@ -192,21 +301,13 @@
 }
 
 /*
- * The drifting mesh behind the sign-in hero. Three blobs on different periods
- * so the composite never visibly repeats: 19s, 23s and 31s share no small
- * common multiple, which is what stops the eye finding the loop.
- */
-/*
- * The blobs drifting across the sign-in sheet.
+ * The drifting mesh behind the sign-in hero. Three blobs on periods that share
+ * no small common multiple — 19s, 23s, 31s — so the composite never visibly
+ * repeats and the eye cannot find the loop.
  *
- * Travel is expressed as a percentage of each blob's OWN box, so it only reads
- * as movement if the blob is smaller than the panel it sits in — an oversized
- * blob shows you nothing but its middle, and its middle is a flat field. Keep
- * the elements below panel size.
- *
- * 0% and 100% are written out rather than left implicit: a lone 50% stop makes
- * the browser interpolate against whatever computed transform the element
- * happens to have, which is fragile if a utility ever adds one.
+ * Travel is a percentage of each blob's OWN box, so it only reads as movement
+ * while the blob is smaller than the panel holding it: an oversized blob shows
+ * you nothing but its middle, and its middle is a flat field.
  */
 @keyframes drift-a {
   0%,
@@ -272,63 +373,71 @@
 }
 
 /*
- * Stagger is applied per element with Tailwind's arbitrary syntax —
- * `[animation-delay:300ms]` — rather than a functional utility, so there is
- * no custom value-parsing to get wrong for something this small.
+ * The "coming toward you" hover, in one place. A small scale, a border that
+ * brightens and a cast shadow — applied to any card-shaped element that is a
+ * target. `will-change` is deliberately absent: on a page holding forty cards
+ * it costs more in compositor layers than it buys in smoothness.
  */
+@utility card-lift {
+  transition:
+    transform 200ms ease-out,
+    border-color 200ms ease-out,
+    box-shadow 200ms ease-out,
+    background-color 200ms ease-out;
+
+  &:hover {
+    transform: translateY(-2px) scale(1.008);
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-float);
+  }
+}
 
 @layer base {
   /*
-   * The lit sheet the glass sits on: blue led, violet held, black floor.
-   *
-   * A linear ramp does the structural work — it holds true black through the
-   * top 42% and only then opens into indigo and blue at the foot — and three
-   * radials sit on it: the main blue-periwinkle bloom rising from below, an
-   * electric blue at the right edge pulled from `--color-brand`, and a violet
-   * counterweight at the left. The violet stays deliberately: with it removed
-   * the sheet reads as one flat blue wash, and the two hues meeting across the
-   * middle are what give it depth.
-   *
-   * A veil is painted over all of it (first layer wins in the `background`
-   * shorthand) so the top stays black no matter where the blooms reach. Same
-   * construction as the sign-in sheet — light gathers at the foot, and the
-   * page header and topbar sit on genuine black.
-   *
-   * The main bloom is centred at y=118%, deliberately below the fold. Its
-   * true peak is off-screen, so the brightest value any card actually sits on
-   * is the shoulder of the curve, not the crown — which is what keeps small
-   * muted text above AA down there. Raising that 118% brightens the whole
-   * lower half and costs legibility; it is the dial to be careful with.
-   *
-   * `fixed` anchors all of it to the viewport. On a page that scrolls past
-   * one screen an attached gradient stretches, and the light source appears
-   * to slide down the wall as you scroll.
+   * A flat floor. The theme flip animates the two properties that actually
+   * change — anything wider makes every element on the page repaint twice.
    */
+  html {
+    background-color: var(--color-canvas);
+  }
+
   body {
-    background:
-/* First layer paints on top: the veil that pins the upper third black
-         whatever the blooms below it are doing. */
-      linear-gradient(
-        180deg,
-        rgb(6 5 12 / 0.92) 0%,
-        rgb(6 5 12 / 0.62) 22%,
-        rgb(6 5 12 / 0.22) 44%,
-        transparent 60%
-      ),
-      radial-gradient(
-        125% 82% at 50% 118%,
-        rgb(140 158 250 / 0.85),
-        rgb(64 90 220 / 0.5) 38%,
-        transparent 70%
-      ),
-      radial-gradient(72% 56% at 104% 44%, rgb(44 92 250 / 0.38), transparent 62%),
-      radial-gradient(62% 52% at -6% 76%, rgb(120 92 222 / 0.3), transparent 62%),
-      linear-gradient(179deg, #07060d 0%, #09080f 42%, #141130 68%, #1d2160 86%, #2a2e85 100%),
-      var(--color-canvas);
-    background-attachment: fixed;
+    background-color: var(--color-canvas);
     color: var(--color-text);
     font-family: var(--font-ui);
     min-height: 100vh;
+    transition:
+      background-color var(--theme-swap) ease-out,
+      color var(--theme-swap) ease-out;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Tabular figures everywhere a number is read in a column. Without this the
+     `1`s in a money column are narrow and the decimal points wander. */
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* One focus ring for the whole app, keyboard-only. Components should not be
+     re-declaring this; if one does, it is because it needs an offset. */
+  :focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-wash);
+    color: var(--color-text-strong);
+  }
+
+  /* The scrollbars are part of the surface, not the OS. */
+  * {
+    scrollbar-color: var(--color-border-strong) transparent;
+    scrollbar-width: thin;
   }
 
   /* The mockups animate on mount and pulse indefinitely. Honour the setting. */

@@ -121,7 +121,7 @@ export function AreaLineChart({
               setActive(null);
             }
           }}
-          className="rounded-control outline-none focus-visible:ring-2 focus-visible:ring-brand-soft"
+          className="rounded-control"
         >
           <defs>
             {lines.map((line) => (
@@ -146,7 +146,7 @@ export function AreaLineChart({
               y1={y}
               x2={WIDTH}
               y2={y}
-              stroke={y === PLOT_BOTTOM ? 'rgb(255 255 255 / 0.1)' : 'rgb(255 255 255 / 0.06)'}
+              stroke={y === PLOT_BOTTOM ? 'var(--color-grid-strong)' : 'var(--color-grid)'}
               strokeWidth="1"
             />
           ))}
@@ -158,7 +158,7 @@ export function AreaLineChart({
               y1={PLOT_TOP - 4}
               x2={PAD_X + active * step}
               y2={PLOT_BOTTOM}
-              stroke="rgb(255 255 255 / 0.28)"
+              stroke="var(--color-border-strong)"
               strokeWidth="1"
               strokeDasharray="3 3"
             />
@@ -227,7 +227,7 @@ export function AreaLineChart({
           <div
             className={cn(
               'pointer-events-none absolute top-1 w-max min-w-[150px]',
-              'rounded-control border border-white/12 bg-[#141A32]/95 px-3 py-2.5',
+              'rounded-control border border-border bg-surface-raised px-3 py-2.5 shadow-float',
               'shadow-[0_12px_32px_-8px_rgb(0_0_0/0.7)] backdrop-blur-sm',
             )}
             style={{
@@ -259,7 +259,7 @@ export function AreaLineChart({
                 </li>
               ))}
             </ul>
-            <p className="mt-1.5 border-t border-white/8 pt-1.5 text-right font-mono text-[9.5px] uppercase tracking-[0.1em] text-white/30">
+            <p className="mt-1.5 border-t border-border pt-1.5 text-right font-mono text-[9.5px] uppercase tracking-[0.1em] text-text-faint">
               {unit}
             </p>
           </div>
@@ -286,7 +286,7 @@ export function AreaLineChart({
             {line.key}
           </li>
         ))}
-        <li className="ml-auto font-mono text-[10px] uppercase tracking-[0.1em] text-white/25">
+        <li className="ml-auto font-mono text-[10px] uppercase tracking-[0.1em] text-text-faint">
           ← → para recorrer
         </li>
       </ul>

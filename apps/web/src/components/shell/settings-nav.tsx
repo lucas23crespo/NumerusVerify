@@ -42,18 +42,18 @@ export function SettingsNav() {
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'flex items-center gap-2.5 rounded-control px-3 py-2.5 text-[13px] font-semibold',
-                  'transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-soft',
+                  'transition-colors',
                   active
-                    ? 'bg-brand-soft/12 text-text-strong'
-                    : 'text-text-muted hover:bg-white/4 hover:text-white/85',
+                    ? 'bg-brand-wash text-text-strong'
+                    : 'text-text-muted hover:bg-surface-hover hover:text-text-strong',
                 )}
               >
                 <span
                   className={cn(
                     'flex size-7 shrink-0 items-center justify-center rounded-lg border',
                     active
-                      ? 'border-brand-soft/40 bg-brand-soft/18 text-brand-soft'
-                      : 'border-border bg-white/3 text-text-muted',
+                      ? 'border-brand bg-brand-wash text-brand-ink'
+                      : 'border-border bg-surface-hover text-text-muted',
                   )}
                 >
                   <Icon width="15" height="15" />

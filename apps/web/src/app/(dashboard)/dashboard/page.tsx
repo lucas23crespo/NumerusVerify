@@ -17,7 +17,7 @@ import {
   RECENT_ACTIVITY,
 } from '@/lib/demo-data';
 
-export const metadata: Metadata = { title: 'Home — NumerusNexos' };
+export const metadata: Metadata = { title: 'Home — Numerus Verify' };
 
 export default function HomePage() {
   return (
@@ -71,9 +71,9 @@ export default function HomePage() {
               {DISCREPANCY_SPLIT.map((segment) => (
                 <li
                   key={segment.label}
-                  className="flex items-center justify-between border-b border-white/6 py-2.5 last:border-b-0"
+                  className="flex items-center justify-between border-b border-border py-2.5 last:border-b-0"
                 >
-                  <span className="flex items-center gap-2.5 text-[13px] font-semibold text-white/85">
+                  <span className="flex items-center gap-2.5 text-[13px] font-semibold text-text">
                     <span
                       aria-hidden="true"
                       className="size-2 rounded-full"
@@ -97,7 +97,7 @@ export default function HomePage() {
           action={
             <Link
               href="/auditorias"
-              className="shrink-0 rounded-micro border border-brand-soft/25 bg-brand-soft/10 px-3 py-[5px] font-mono text-[10.5px] text-brand-bright transition-colors outline-none hover:bg-brand-soft/20 focus-visible:ring-2 focus-visible:ring-brand-soft"
+              className="shrink-0 rounded-micro border border-brand bg-brand-wash px-3 py-[5px] font-mono text-[10.5px] text-brand-ink transition-colors outline-none hover:bg-brand-wash "
             >
               VER TODAS →
             </Link>

@@ -13,12 +13,17 @@ function sparklinePaths(values: readonly number[], width = 200, height = 34) {
   if (values.length < 2) return null;
   const max = Math.max(...values);
   const min = Math.min(...values);
-  const span = max - min || 1;
+  const span = max - min;
   const step = width / (values.length - 1);
   const points = values.map((value, index) => {
     const x = index * step;
+    // A series that never moves — PIE holds $101,7M for all six months — has no
+    // span to scale against. Falling back to `span || 1` put every point at the
+    // series minimum, which is the BOTTOM of the box: a flat line pinned to the
+    // floor, which reads as "zero" rather than "unchanged". Centring it says
+    // the true thing.
     // 2px of padding top and bottom so the stroke is never clipped.
-    const y = height - 2 - ((value - min) / span) * (height - 4);
+    const y = span === 0 ? height / 2 : height - 2 - ((value - min) / span) * (height - 4);
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   });
   const line = `M${points.join(' L')}`;
@@ -78,26 +83,25 @@ export function KpiCard({
   valueClassName?: string;
 }) {
   return (
-    // No border and no top rule: the tile is separated from the canvas by the
-    // glass alone. `overflow-hidden` stays — the sparkline runs the full width
-    // and would otherwise square off the rounded corners.
-    <Card lift bordered={false} className="overflow-hidden px-[22px] pt-[22px] pb-[18px]">
+    // `overflow-hidden` matters here — the sparkline runs the full width and
+    // would otherwise square off the rounded corners.
+    <Card lift className="overflow-hidden px-5 pt-5 pb-4">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="font-mono text-[10.5px] uppercase tracking-[0.09em] text-text-muted">
-          {label}
-        </h3>
+        <h3 className="text-[12px] font-medium text-text-muted">{label}</h3>
         {delta}
       </div>
       <p
         className={cn(
-          'mt-3 font-display text-[34px] leading-none font-semibold text-text-strong',
+          // Tabular figures so a row of tiles keeps its numbers on the same
+          // rhythm even when the values differ in digit count.
+          'mt-3 font-display text-[30px] leading-none font-semibold tracking-[-0.02em] tabular-nums text-text-strong',
           valueClassName,
         )}
       >
         {value}
-        {unit && <span className="font-ui text-[15px] font-semibold text-text-muted"> {unit}</span>}
+        {unit && <span className="text-[15px] font-semibold text-text-muted"> {unit}</span>}
       </p>
-      {foot && <p className="mt-1.5 text-[11.5px] text-text-muted">{foot}</p>}
+      {foot && <p className="mt-2 text-[11.5px] text-text-muted">{foot}</p>}
       {trend && trendColor && <Sparkline values={trend} color={trendColor} />}
     </Card>
   );

@@ -19,29 +19,29 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
-    <header className="mb-9 flex flex-wrap items-start justify-between gap-4">
+    <header className="mb-7 flex flex-wrap items-start justify-between gap-4">
       <div>
         {breadcrumb && breadcrumb.length > 0 && (
-          <p className="mb-2.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-text-muted">
+          <p className="mb-2 text-[11px] font-medium tracking-[0.04em] text-text-muted">
             {breadcrumb.map((crumb, index) => (
               <span
                 key={crumb}
-                className={index === breadcrumb.length - 1 ? 'text-brand-bright' : undefined}
+                className={index === breadcrumb.length - 1 ? 'text-brand-ink' : undefined}
               >
-                {index > 0 && <span className="text-white/25"> / </span>}
+                {index > 0 && <span className="text-text-faint"> / </span>}
                 {crumb}
               </span>
             ))}
           </p>
         )}
-        <h1 className="font-display text-[32px] font-semibold tracking-[-0.01em] text-text-strong">
+        <h1 className="font-display text-[28px] leading-tight font-semibold tracking-[-0.025em] text-text-strong">
           {title}
         </h1>
         {subtitle && (
           <p
             className={
               monoSubtitle
-                ? 'mt-1.5 font-mono text-[13.5px] text-text-muted'
+                ? 'mt-1.5 font-mono text-[13px] text-text-muted'
                 : 'mt-1.5 max-w-2xl text-[13.5px] text-text-muted'
             }
           >

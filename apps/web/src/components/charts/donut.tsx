@@ -27,14 +27,7 @@ export function Donut({
 
   return (
     <svg viewBox="0 0 140 140" width="150" height="150" aria-hidden="true" focusable="false">
-      <circle
-        cx="70"
-        cy="70"
-        r={RADIUS}
-        fill="none"
-        stroke="rgb(255 255 255 / 0.06)"
-        strokeWidth="15"
-      />
+      <circle cx="70" cy="70" r={RADIUS} fill="none" stroke="var(--color-grid)" strokeWidth="15" />
       {segments.map((segment) => {
         const length = (segment.percent / 100) * CIRCUMFERENCE;
         const dashOffset = -offset;

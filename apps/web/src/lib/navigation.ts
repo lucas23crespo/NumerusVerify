@@ -25,7 +25,15 @@ export type NavIcon =
   | 'upload'
   | 'schools'
   | 'reports'
-  | 'settings';
+  | 'settings'
+  // Added for the Consola rail, which needs a wider vocabulary than the
+  // Portal's. Shared here rather than forked so the two rails cannot drift
+  // into using different glyphs for the same idea.
+  | 'users'
+  | 'card'
+  | 'shield'
+  | 'plug'
+  | 'layers';
 
 export type NavItem = {
   label: string;
@@ -52,9 +60,13 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Subvenciones',
     items: [
-      { label: 'SEP', href: '/sep', hasMockup: false, icon: 'grant' },
-      { label: 'PIE', href: '/pie', hasMockup: false, icon: 'grant' },
+      { label: 'SEP', href: '/sep', hasMockup: true, icon: 'grant' },
+      { label: 'PIE', href: '/pie', hasMockup: true, icon: 'grant' },
       { label: 'FICOM', href: '/ficom', hasMockup: false, icon: 'grant' },
+      // Two attendance destinations, deliberately: `/asistencia` is the manager
+      // — what the period holds, Real vs SIGE, what is blocking the close —
+      // and `/carga-asistencia` is the narrower upload flow that feeds it.
+      { label: 'Asistencia', href: '/asistencia', hasMockup: true, icon: 'upload' },
       { label: 'Carga de asistencia', href: '/carga-asistencia', hasMockup: true, icon: 'upload' },
     ],
   },

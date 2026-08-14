@@ -9,20 +9,20 @@ import { Toggle } from '@/components/ui/choice';
 import { TextInput } from '@/components/ui/form';
 import { DocumentIcon } from '@/components/ui/icons';
 import { Table, Td, Th, Tr } from '@/components/ui/table';
-import { SIGE_HISTORY, SIGE_PAYMENT_ORDERS } from '@/lib/demo-data';
+import { SERIES, SIGE_HISTORY, SIGE_PAYMENT_ORDERS } from '@/lib/demo-data';
 
-export const metadata: Metadata = { title: 'Integración SIGE — NumerusNexos' };
+export const metadata: Metadata = { title: 'Integración SIGE — Numerus Verify' };
 
 export default function IntegracionSigePage() {
   return (
     <SettingsPage
       title="Integración con SIGE"
-      subtitle="Valida órdenes de pago cruzando matrícula y asistencia oficial contra el cálculo de NumerusNexos"
+      subtitle="Valida órdenes de pago cruzando matrícula y asistencia oficial contra el cálculo de Numerus Verify"
     >
       <IntegrationHeader
         name="SIGE — MINEDUC"
         description="Sistema de Información General de Estudiantes"
-        accent={['#E8935C', '#E8A63D']}
+        accent={[SERIES.pie, SERIES.warning]}
         mark={<DocumentIcon width="24" height="24" />}
       >
         <SettingRow
@@ -34,7 +34,7 @@ export default function IntegracionSigePage() {
           label="Última consulta a SIGE"
           hint="Consulta programada diaria al servicio web"
           control={
-            <span className="font-mono text-[13px] text-white/85">
+            <span className="font-mono text-[13px] text-text">
               Hoy, 07:45 — 247 RBD consultados
             </span>
           }
@@ -43,7 +43,7 @@ export default function IntegracionSigePage() {
           label="Credenciales de acceso"
           hint="Certificado digital institucional vigente hasta dic 2026"
           control={
-            <Button className="border-state-pending/30 bg-state-pending/10 font-mono text-[11.5px] text-state-pending hover:bg-state-pending/20">
+            <Button className="border-border bg-state-pending-wash font-mono text-[11.5px] text-state-pending hover:bg-state-pending-wash">
               Renovar certificado
             </Button>
           }
@@ -62,7 +62,7 @@ export default function IntegracionSigePage() {
           />
           <SettingRow
             label="Promedio de asistencia mensual"
-            hint="Contra el reporte de asistencia diaria cargado en NumerusNexos"
+            hint="Contra el reporte de asistencia diaria cargado en Numerus Verify"
             control={<Toggle label="Promedio de asistencia mensual" defaultOn showStatus />}
           />
           <SettingRow
@@ -98,11 +98,11 @@ export default function IntegracionSigePage() {
 
       <Panel
         title="Órdenes de pago recientes"
-        subtitle="Cruce entre monto SIGE y monto calculado por NumerusNexos — periodo julio 2026"
+        subtitle="Cruce entre monto SIGE y monto calculado por Numerus Verify — periodo julio 2026"
         action={<Button>Ver todas →</Button>}
       >
         <div className="mt-2">
-          <Table caption="Órdenes de pago recientes: monto informado por SIGE, monto calculado por NumerusNexos y resultado del cruce.">
+          <Table caption="Órdenes de pago recientes: monto informado por SIGE, monto calculado por Numerus Verify y resultado del cruce.">
             <thead>
               <tr>
                 <Th>RBD</Th>
@@ -119,17 +119,17 @@ export default function IntegracionSigePage() {
                     {order.rbd}
                   </Td>
                   <Td>{order.colegio}</Td>
-                  <Td numeric className="text-white/70">
+                  <Td numeric className="text-text-muted">
                     {order.montoSige}
                   </Td>
                   <Td
                     numeric
                     className={
                       order.tone === 'error'
-                        ? 'text-state-error-text'
+                        ? 'text-state-error-ink'
                         : order.tone === 'warning'
                           ? 'text-state-warning'
-                          : 'text-white/70'
+                          : 'text-text-muted'
                     }
                   >
                     {order.montoCalculado}
@@ -152,7 +152,7 @@ export default function IntegracionSigePage() {
       </Panel>
 
       <SaveBar>
-        <Button className="border-state-error/40 bg-state-error/15 text-state-error-text hover:bg-state-error/25">
+        <Button className="border-state-error/40 bg-state-error-wash text-state-error-ink hover:bg-state-error-wash">
           Desconectar
         </Button>
         <Button variant="primary">Guardar cambios</Button>

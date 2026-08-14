@@ -64,20 +64,17 @@ export function TenantSwitcher({ collapsed = false }: { collapsed?: boolean }) {
         popoverTarget={popoverId}
         {...(collapsed ? { title: `Ámbito: ${scopeLabel(scope)} — ${scopeDetail(scope)}` } : {})}
         className={cn(
-          'flex cursor-pointer items-center rounded-xl border border-white/8',
-          'bg-white/[0.03] text-left transition-colors outline-none',
-          'hover:border-white/14 hover:bg-white/6',
-          'focus-visible:ring-2 focus-visible:ring-brand-soft',
+          'flex cursor-pointer items-center rounded-control border border-border',
+          'bg-surface-sunk text-left transition-colors',
+          'hover:border-border-strong hover:bg-surface-hover',
           collapsed ? 'size-12 justify-center' : 'w-full gap-2.5 px-2.5 py-2.5',
         )}
       >
         <span
           aria-hidden="true"
           className={cn(
-            'flex size-9 shrink-0 items-center justify-center rounded-[10px] font-mono text-[10.5px] font-semibold',
-            isAll
-              ? 'border border-white/12 bg-white/6 text-text-muted'
-              : 'border border-brand-soft/30 bg-brand-soft/15 text-brand-bright',
+            'flex size-9 shrink-0 items-center justify-center rounded-control font-mono text-[10.5px] font-semibold',
+            isAll ? 'bg-surface-hover text-text-muted' : 'bg-brand-wash text-brand-ink',
           )}
         >
           {isAll ? String(TOTAL_ESTABLECIMIENTOS) : scope.rbd.slice(0, 2)}
@@ -89,7 +86,7 @@ export function TenantSwitcher({ collapsed = false }: { collapsed?: boolean }) {
         ) : (
           <>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13.5px] font-semibold text-white/90">
+              <span className="block truncate text-[13px] font-semibold text-text-strong">
                 {scopeLabel(scope)}
               </span>
               <span className="block truncate font-mono text-[10px] text-text-muted">
@@ -112,15 +109,14 @@ export function TenantSwitcher({ collapsed = false }: { collapsed?: boolean }) {
         popover="auto"
         onBeforeToggle={positionPanel}
         className={cn(
-          'm-0 w-[264px] rounded-card border border-white/12 p-2',
-          'bg-[linear-gradient(160deg,#141A32,#0C1224)] text-text',
-          'shadow-[0_24px_60px_-16px_rgb(0_0_0/0.85)]',
+          'm-0 w-[264px] rounded-card border border-border p-2',
+          'bg-surface-raised text-text shadow-float',
           // `positionPanel` sets top/left as it opens; these are the values it
           // overwrites, and the resting position if the measurement fails.
           'fixed top-[104px] left-[22px]',
         )}
       >
-        <p className="px-2 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-white/30">
+        <p className="px-2 py-1.5 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-text-faint">
           Ámbito de lectura
         </p>
 
@@ -131,7 +127,7 @@ export function TenantSwitcher({ collapsed = false }: { collapsed?: boolean }) {
           onSelect={() => select(ALL_SCOPE)}
         />
 
-        <p className="mt-1.5 border-t border-white/8 px-2 pt-2.5 pb-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-white/30">
+        <p className="mt-1.5 border-t border-border px-2 pt-2.5 pb-1.5 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-text-faint">
           Establecimiento
         </p>
 
@@ -157,7 +153,7 @@ export function TenantSwitcher({ collapsed = false }: { collapsed?: boolean }) {
         {/* The roster here is whatever the fixtures name. Saying so beats a
             list that looks complete at five entries when the real account has
             847 (CLAUDE.md §6.3). */}
-        <p className="mt-1.5 border-t border-white/8 px-2 pt-2.5 font-mono text-[9.5px] uppercase leading-relaxed tracking-[0.1em] text-white/25">
+        <p className="mt-1.5 border-t border-border px-2 pt-2.5 font-mono text-[9.5px] uppercase leading-relaxed tracking-[0.1em] text-text-faint">
           Prototipo · {ESTABLECIMIENTOS.length} de {TOTAL_ESTABLECIMIENTOS} con datos de
           demostración
         </p>
@@ -184,17 +180,17 @@ function ScopeOption({
       onClick={onSelect}
       className={cn(
         'flex w-full cursor-pointer items-center gap-2.5 rounded-control px-2 py-2 text-left',
-        'transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-soft',
-        selected ? 'bg-brand/25' : 'hover:bg-white/6',
+        'transition-colors',
+        selected ? 'bg-brand-wash' : 'hover:bg-surface-hover',
       )}
     >
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[12.5px] font-semibold text-white/90">{label}</span>
+        <span className="block truncate text-[12.5px] font-semibold text-text-strong">{label}</span>
         <span className="block truncate font-mono text-[10px] text-text-muted">{detail}</span>
       </span>
       {/* Selection is marked with a glyph, not only with the highlight —
           colour alone is never a state in this app (CLAUDE.md §6.5). */}
-      {selected && <CheckIcon width="13" height="13" className="shrink-0 text-brand-bright" />}
+      {selected && <CheckIcon width="13" height="13" className="shrink-0 text-brand-ink" />}
     </button>
   );
 }

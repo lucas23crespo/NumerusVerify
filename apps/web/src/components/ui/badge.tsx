@@ -5,17 +5,21 @@ import { CheckIcon, ClockIcon, ErrorIcon, MinusIcon, WarningIcon } from './icons
 export type Tone = 'ok' | 'warning' | 'error' | 'pending' | 'neutral';
 
 /**
- * The mockups distinguish states with a coloured dot alone. CLAUDE.md §6.5
- * requires icon + text + colour, so each tone carries a *distinct* glyph:
- * a colour-blind reader tells "Válido" from "Discrepancia" by shape, and a
- * screen-reader user by the label.
+ * The mockups distinguish states with a coloured dot alone. This app requires
+ * icon + text + colour, so each tone carries a *distinct* glyph: a colour-blind
+ * reader tells "Conforme" from "Con diferencia" by shape, and a screen-reader
+ * user by the label.
+ *
+ * The `-wash` fill and the `-ink` text are separate tokens per state because
+ * they theme differently: the fill is a low-alpha tint of one fixed hue on both
+ * themes, but the text has to darken on light to stay above AA on it.
  */
 const TONE: Record<Tone, { className: string; Icon: typeof CheckIcon }> = {
-  ok: { className: 'bg-state-ok/15 text-state-ok-text', Icon: CheckIcon },
-  warning: { className: 'bg-state-warning/16 text-state-warning', Icon: WarningIcon },
-  error: { className: 'bg-state-error/18 text-state-error-text', Icon: ErrorIcon },
-  pending: { className: 'bg-state-pending/16 text-state-pending', Icon: ClockIcon },
-  neutral: { className: 'bg-surface text-state-neutral', Icon: MinusIcon },
+  ok: { className: 'bg-state-ok-wash text-state-ok-ink', Icon: CheckIcon },
+  warning: { className: 'bg-state-warning-wash text-state-warning-ink', Icon: WarningIcon },
+  error: { className: 'bg-state-error-wash text-state-error-ink', Icon: ErrorIcon },
+  pending: { className: 'bg-state-pending-wash text-state-pending-ink', Icon: ClockIcon },
+  neutral: { className: 'bg-surface-hover text-text-muted', Icon: MinusIcon },
 };
 
 export function Badge({ tone, children }: { tone: Tone; children: ReactNode }) {

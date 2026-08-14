@@ -10,44 +10,44 @@ import { TextInput } from '@/components/ui/form';
 import { SyncIcon, WarningIcon } from '@/components/ui/icons';
 import { Segmented } from '@/components/ui/segmented';
 import { Table, Td, Th, Tr } from '@/components/ui/table';
-import { ELEV_AVERAGES, ELEV_HISTORY } from '@/lib/demo-data';
+import { ELEV_AVERAGES, ELEV_HISTORY, SERIES } from '@/lib/demo-data';
 
-export const metadata: Metadata = { title: 'Integración Elev — NumerusNexos' };
+export const metadata: Metadata = { title: 'Integración Elev — Numerus Verify' };
 
 export default function IntegracionElevPage() {
   return (
     <SettingsPage
       title="Integración con Elev Educación"
-      subtitle="Trae la asistencia diaria de alumnos hacia el motor de promedios de NumerusNexos"
+      subtitle="Trae la asistencia diaria de alumnos hacia el motor de promedios de Numerus Verify"
     >
       <IntegrationHeader
         name="Elev Educación"
         description="Gestión escolar y asistencia de alumnos — Grupo Numerus"
-        accent={['#1E3FD4', '#7FA3E8']}
+        accent={[SERIES.verify, SERIES.mineduc]}
         mark={<SyncIcon width="24" height="24" />}
       >
         <SettingRow
           label="Sincronización de asistencia"
-          hint="Trae el registro diario de asistencia de alumnos desde Elev hacia NumerusNexos"
+          hint="Trae el registro diario de asistencia de alumnos desde Elev hacia Numerus Verify"
           control={<Toggle label="Sincronización de asistencia" defaultOn showStatus />}
         />
         <SettingRow
           label="Última sincronización"
           hint="Corre cada mañana antes del cálculo de promedios"
           control={
-            <span className="font-mono text-[13px] text-white/85">
+            <span className="font-mono text-[13px] text-text">
               Hoy, 06:15 — 850 colegios, 21 días de julio
             </span>
           }
         />
-        <div className="flex items-start gap-3 border-t border-white/6 pt-4">
+        <div className="flex items-start gap-3 border-t border-border pt-4">
           <span className="mt-0.5 shrink-0 text-state-warning">
             <WarningIcon width="16" height="16" />
           </span>
           <p className="text-[12.5px] leading-relaxed text-text-muted">
-            Elev registra asistencia de <b className="font-semibold text-white/85">alumnos</b>. Para
+            Elev registra asistencia de <b className="font-semibold text-text">alumnos</b>. Para
             asistencia de trabajadores (RRHH), la integración correspondiente es Zentime, que está
-            fuera del alcance de NumerusNexos.
+            fuera del alcance de Numerus Verify.
           </p>
         </div>
       </IntegrationHeader>
@@ -60,7 +60,7 @@ export default function IntegracionElevPage() {
             rule chain and must be versioned with a validity range and frozen
             into the snapshot. The prototype cannot show that history because
             no versioning exists yet — saying so beats implying it is settled. */}
-        <Card className="mt-3 mb-1 border-brand-soft/25 bg-brand-soft/8 px-4 py-3">
+        <Card className="mt-3 mb-1 border-brand bg-brand-wash px-4 py-3">
           <p className="text-[12px] leading-relaxed text-text-muted">
             Estos parámetros afectan el monto calculado, así que forman parte de la cadena de
             reglas: cada cambio va versionado con su rango de vigencia y congelado en el snapshot de
@@ -91,7 +91,7 @@ export default function IntegracionElevPage() {
             hint="Suma como asistencia según Ley 21.719 cuando aplica"
             control={<Toggle label="Justificativos médicos" defaultOn showStatus />}
           />
-          <div className="flex items-center justify-between gap-6 border-b border-white/6 py-4">
+          <div className="flex items-center justify-between gap-6 border-b border-border py-4">
             <div className="min-w-0">
               <label
                 htmlFor="elev-min-days"
@@ -142,7 +142,7 @@ export default function IntegracionElevPage() {
                   <Td>{row.colegio}</Td>
                   <Td
                     numeric
-                    className={row.tone === 'ok' ? 'text-white/70' : 'text-state-warning'}
+                    className={row.tone === 'ok' ? 'text-text-muted' : 'text-state-warning'}
                   >
                     {row.dias}
                   </Td>
@@ -172,7 +172,7 @@ export default function IntegracionElevPage() {
       </Panel>
 
       <SaveBar>
-        <Button className="border-state-error/40 bg-state-error/15 text-state-error-text hover:bg-state-error/25">
+        <Button className="border-state-error/40 bg-state-error-wash text-state-error-ink hover:bg-state-error-wash">
           Desconectar
         </Button>
         <Button variant="primary">Guardar cambios</Button>

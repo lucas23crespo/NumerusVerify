@@ -13,7 +13,7 @@ import {
   VOUCHER_PREVIEW,
 } from '@/lib/demo-data';
 
-export const metadata: Metadata = { title: 'Reportes avanzados — NumerusNexos' };
+export const metadata: Metadata = { title: 'Reportes avanzados — Numerus Verify' };
 
 const SCHEDULE_ICON = {
   ok: CheckIcon,
@@ -22,9 +22,9 @@ const SCHEDULE_ICON = {
 } as const;
 
 const SCHEDULE_TONE = {
-  ok: 'bg-state-ok/14 text-state-ok',
-  warning: 'bg-state-warning/14 text-state-warning',
-  neutral: 'bg-white/5 text-text-muted',
+  ok: 'bg-state-ok-wash text-state-ok',
+  warning: 'bg-state-warning-wash text-state-warning',
+  neutral: 'bg-surface-hover text-text-muted',
 } as const;
 
 export default function ReportesPage() {
@@ -40,7 +40,7 @@ export default function ReportesPage() {
         <Panel
           title="Constructor de reporte"
           subtitle="Configura el contenido antes de generar"
-          className="h-fit border-t-2 border-t-brand-soft/50"
+          className="h-fit border-t-2 border-t-[var(--color-series-1)]"
         >
           <form className="mt-5">
             <Field label="Tipo de reporte">
@@ -114,13 +114,13 @@ export default function ReportesPage() {
           <Panel
             title="Vista previa"
             subtitle="Propuesta de voucher contable · RBD 25393 · Julio 2026"
-            className="border-t-2 border-t-state-pending/50"
+            className="border-t-2 border-t-[var(--color-series-2)]"
           >
-            <Card className="mt-4 bg-canvas/40 p-5">
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/8 pb-4">
+            <Card className="mt-4 bg-surface-sunk p-5">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
                 <div>
                   <p className="font-display text-base font-semibold text-text-strong">
-                    NumerusNexos
+                    Numerus Verify
                   </p>
                   <p className="mt-0.5 text-[11px] text-text-muted">
                     Propuesta de voucher contable
@@ -143,10 +143,10 @@ export default function ReportesPage() {
                 ].map((row) => (
                   <div
                     key={row.label}
-                    className="flex justify-between gap-6 border-b border-white/5 py-2.5 last:border-b-0"
+                    className="flex justify-between gap-6 border-b border-border py-2.5 last:border-b-0"
                   >
                     <dt className="shrink-0 text-text-muted">{row.label}</dt>
-                    <dd className="text-right font-semibold text-white/85">{row.value}</dd>
+                    <dd className="text-right font-semibold text-text">{row.value}</dd>
                   </div>
                 ))}
               </dl>
@@ -177,15 +177,15 @@ export default function ReportesPage() {
               </div>
 
               <p className="mt-3 flex items-center justify-between gap-4 text-[12px]">
-                <span className="font-bold text-white/85">Total cuadrado</span>
-                <span className="flex items-center gap-1.5 font-mono tabular-nums text-state-ok-text">
+                <span className="font-bold text-text">Total cuadrado</span>
+                <span className="flex items-center gap-1.5 font-mono tabular-nums text-state-ok-ink">
                   {VOUCHER_PREVIEW.total}
                   <CheckIcon width="13" height="13" />
                 </span>
               </p>
             </Card>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-white/7 pt-4">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
               <div className="flex items-center gap-2.5">
                 <span
                   aria-hidden="true"
@@ -195,7 +195,7 @@ export default function ReportesPage() {
                 </span>
                 <div>
                   <p className="text-[12.5px] font-bold text-text-strong">Numerus Finanzas</p>
-                  <p className="mt-px flex items-center gap-1.5 font-mono text-[10.5px] text-state-ok-text">
+                  <p className="mt-px flex items-center gap-1.5 font-mono text-[10.5px] text-state-ok-ink">
                     <CheckIcon width="10" height="10" />
                     Conectado
                   </p>
@@ -211,7 +211,7 @@ export default function ReportesPage() {
           <Panel
             title="Reportes generados"
             subtitle="Últimas exportaciones — disponibles por 90 días"
-            className="border-t-2 border-t-[rgb(107_78_158/0.5)]"
+            className="border-t-2 border-t-[var(--color-series-5)]"
           >
             <Table caption="Reportes generados recientemente, con su tipo, fecha y formato.">
               <thead>
@@ -227,7 +227,7 @@ export default function ReportesPage() {
                 {GENERATED_REPORTS.map((report) => (
                   <Tr key={report.nombre}>
                     <Td className="font-bold text-text-strong">{report.nombre}</Td>
-                    <Td className="text-white/60">{report.tipo}</Td>
+                    <Td className="text-text-muted">{report.tipo}</Td>
                     <Td numeric className="text-left text-text-muted">
                       {report.generado}
                     </Td>
@@ -258,7 +258,7 @@ export default function ReportesPage() {
           <Panel
             title="Reportes programados"
             subtitle="Se generan y envían automáticamente por correo"
-            className="border-t-2 border-t-state-warning/50"
+            className="border-t-2 border-t-[var(--color-series-4)]"
           >
             <ul className="mt-2">
               {SCHEDULED_REPORTS.map((schedule) => {
@@ -266,7 +266,7 @@ export default function ReportesPage() {
                 return (
                   <li
                     key={schedule.nombre}
-                    className="flex items-center justify-between gap-4 border-b border-white/6 py-3.5 last:border-b-0"
+                    className="flex items-center justify-between gap-4 border-b border-border py-3.5 last:border-b-0"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <span

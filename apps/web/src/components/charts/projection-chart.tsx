@@ -59,12 +59,12 @@ export function ProjectionChart({
       <svg viewBox="0 0 900 260" width="100%" height="280" role="img" aria-label={caption}>
         <defs>
           <linearGradient id="proj-hist" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#5B7CE8" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="#5B7CE8" stopOpacity="0" />
+            <stop offset="0%" stopColor="var(--color-series-1)" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="var(--color-series-1)" stopOpacity="0" />
           </linearGradient>
           <linearGradient id="proj-band" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#7FA3E8" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#7FA3E8" stopOpacity="0.02" />
+            <stop offset="0%" stopColor="var(--color-series-2)" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="var(--color-series-2)" stopOpacity="0.02" />
           </linearGradient>
         </defs>
 
@@ -75,7 +75,7 @@ export function ProjectionChart({
             y1={gridY}
             x2={WIDTH}
             y2={gridY}
-            stroke={gridY === PLOT_BOTTOM ? 'rgb(255 255 255 / 0.1)' : 'rgb(255 255 255 / 0.06)'}
+            stroke={gridY === PLOT_BOTTOM ? 'var(--color-grid-strong)' : 'var(--color-grid)'}
           />
         ))}
 
@@ -84,7 +84,7 @@ export function ProjectionChart({
           y1="0"
           x2={dividerX}
           y2="220"
-          stroke="rgb(255 255 255 / 0.15)"
+          stroke="var(--color-grid-strong)"
           strokeDasharray="4 4"
         />
         <text
@@ -106,7 +106,7 @@ export function ProjectionChart({
         <path
           d={path(historic, 0)}
           fill="none"
-          stroke="#5B7CE8"
+          stroke="var(--color-series-1)"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -115,7 +115,7 @@ export function ProjectionChart({
         <path
           d={path(base, projectionStart)}
           fill="none"
-          stroke="#7FA3E8"
+          stroke="var(--color-series-2)"
           strokeWidth="2.5"
           strokeDasharray="8 6"
           strokeLinecap="round"
@@ -124,7 +124,7 @@ export function ProjectionChart({
         <path
           d={path(low, projectionStart)}
           fill="none"
-          stroke="#E8935C"
+          stroke="var(--color-series-4)"
           strokeWidth="1.8"
           strokeDasharray="3 5"
           opacity="0.75"
@@ -137,10 +137,15 @@ export function ProjectionChart({
           cy={y(historic.at(-1) ?? 0)}
           r="4.5"
           fill="var(--color-canvas)"
-          stroke="#5B7CE8"
+          stroke="var(--color-series-1)"
           strokeWidth="2"
         />
-        <circle cx={x(labels.length - 1)} cy={y(base.at(-1) ?? 0)} r="4.5" fill="#7FA3E8" />
+        <circle
+          cx={x(labels.length - 1)}
+          cy={y(base.at(-1) ?? 0)}
+          r="4.5"
+          fill="var(--color-series-2)"
+        />
 
         {labels.map((label, index) => (
           <text
@@ -158,13 +163,13 @@ export function ProjectionChart({
       </svg>
 
       <ul className="mt-4 flex flex-wrap gap-5">
-        <LegendItem color="#5B7CE8" kind="solid">
+        <LegendItem color="var(--color-series-1)" kind="solid">
           Histórico real — medido
         </LegendItem>
-        <LegendItem color="#7FA3E8" kind="dashed">
+        <LegendItem color="var(--color-series-2)" kind="dashed">
           Proyección — escenario base
         </LegendItem>
-        <LegendItem color="#E8935C" kind="dotted">
+        <LegendItem color="var(--color-series-4)" kind="dotted">
           Proyección — asistencia -5%
         </LegendItem>
       </ul>

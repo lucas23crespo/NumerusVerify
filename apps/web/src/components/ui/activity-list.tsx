@@ -21,10 +21,10 @@ const ICON = {
 } as const;
 
 const TONE = {
-  error: 'border-state-error/30 bg-state-error/15 text-state-error-text',
-  ok: 'border-state-ok/30 bg-state-ok/14 text-state-ok-text',
-  warning: 'border-state-warning/30 bg-state-warning/15 text-state-warning',
-  neutral: 'border-white/10 bg-white/5 text-text-muted',
+  error: 'bg-state-error-wash text-state-error-ink',
+  ok: 'bg-state-ok-wash text-state-ok-ink',
+  warning: 'bg-state-warning-wash text-state-warning-ink',
+  neutral: 'bg-surface-hover text-text-muted',
 } as const;
 
 export function ActivityList({ entries }: { entries: readonly ActivityEntry[] }) {
@@ -35,15 +35,15 @@ export function ActivityList({ entries }: { entries: readonly ActivityEntry[] })
         return (
           <li
             key={`${entry.strong}-${entry.time}`}
-            className="flex gap-3.5 border-b border-white/5 py-3.5 last:border-b-0"
+            className="flex gap-3.5 border-b border-border py-3.5 last:border-b-0"
           >
             <span
-              className={`flex size-[34px] shrink-0 items-center justify-center rounded-[10px] border ${TONE[entry.tone]}`}
+              className={`flex size-[34px] shrink-0 items-center justify-center rounded-control ${TONE[entry.tone]}`}
             >
               <Icon width="15" height="15" />
             </span>
             <div>
-              <p className="text-[13px] text-white/80">
+              <p className="text-[13px] text-text">
                 <b className="font-bold text-text-strong">{entry.strong}</b>
                 {entry.rest}
               </p>

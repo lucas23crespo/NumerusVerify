@@ -1,37 +1,49 @@
 import type { Metadata } from 'next';
-import { IBM_Plex_Mono, Inter } from 'next/font/google';
+import { Inter, JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { THEME_SCRIPT, ThemeProvider } from '@/components/shell/theme';
 import './globals.css';
 
-// The primary family is Apple's San Francisco, taken from the system stack in
-// globals.css rather than downloaded — see the note on `--font-display` there
-// for why SF is never vendored into this repo.
-//
-// These two are the fallback for everything that is not an Apple device. They
-// are self-hosted by next/font (no request to Google, no layout shift), and a
-// browser only fetches a webfont it actually renders with, so a Mac or iPhone
-// resolves SF first and downloads neither.
+// Inter carries every text role; JetBrains Mono carries every datum. Both are
+// self-hosted by next/font — no request to Google at runtime, no layout shift,
+// and both are freely licensed for web use.
 const inter = Inter({
   subsets: ['latin'],
-  variable: '--font-inter',
+  variable: '--font-ui-face',
+  display: 'swap',
 });
 
-// Plex Mono ships no variable axis: the weights have to be listed.
-const plexMono = IBM_Plex_Mono({
+const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-plex-mono',
+  variable: '--font-mono-face',
+  display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'NumerusNexos',
+  title: 'Numerus Verify',
   description: 'Auditoría y conciliación de subvenciones escolares',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es" className={`${inter.variable} ${plexMono.variable}`}>
-      <body>{children}</body>
+    // `suppressHydrationWarning` is scoped to this one element on purpose: the
+    // pre-paint script below mutates `data-theme` on it, so the server markup
+    // and the hydrated DOM legitimately differ here and nowhere else.
+    <html
+      lang="es"
+      data-theme="dark"
+      suppressHydrationWarning
+      className={`${inter.variable} ${jetbrainsMono.variable}`}
+    >
+      <head>
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a blocking
+            inline script is the only way to set the theme before first paint;
+            the content is a build-time constant with no interpolated input. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body>
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
     </html>
   );
 }

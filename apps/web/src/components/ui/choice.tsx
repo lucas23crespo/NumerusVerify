@@ -45,10 +45,9 @@ export function PillGroup({
             key={option}
             className={cn(
               'cursor-pointer rounded-capsule border px-3.5 py-2 text-[12.5px] font-semibold transition-colors',
-              'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-soft',
               isSelected
-                ? 'border-brand-soft/40 bg-brand-soft/15 text-text-strong'
-                : 'border-border bg-white/3 text-text-muted hover:bg-white/6',
+                ? 'border-brand bg-brand-wash text-text-strong'
+                : 'border-border bg-surface text-text-muted hover:bg-surface-hover hover:text-text',
             )}
           >
             <input
@@ -95,10 +94,9 @@ export function CardChoiceGroup({
             key={option.name}
             className={cn(
               'relative cursor-pointer rounded-control border p-3.5 transition-colors',
-              'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-soft',
               isSelected
-                ? 'border-brand-soft/45 bg-brand-soft/10'
-                : 'border-border bg-white/3 hover:bg-white/6',
+                ? 'border-brand bg-brand-wash'
+                : 'border-border bg-surface hover:bg-surface-hover',
             )}
           >
             <input
@@ -110,7 +108,7 @@ export function CardChoiceGroup({
               className="sr-only"
             />
             {option.badge && (
-              <span className="absolute top-2.5 right-2.5 font-mono text-[8.5px] uppercase tracking-[0.1em] text-state-pending">
+              <span className="absolute top-2.5 right-2.5 font-mono text-[8.5px] uppercase tracking-[0.1em] text-state-pending-ink">
                 {option.badge}
               </span>
             )}
@@ -157,10 +155,7 @@ export function Toggle({
         aria-hidden="true"
         className={cn(
           'flex h-5 w-9 items-center rounded-capsule border p-0.5 transition-colors',
-          'peer-focus-visible:ring-2 peer-focus-visible:ring-brand-soft',
-          on
-            ? 'justify-end border-brand-soft/40 bg-brand'
-            : 'justify-start border-border bg-white/8',
+          on ? 'justify-end border-brand bg-brand' : 'justify-start border-border bg-surface-hover',
         )}
       >
         <span className="size-3.5 rounded-full bg-white shadow-sm" />
@@ -170,7 +165,7 @@ export function Toggle({
           aria-hidden="true"
           className={cn(
             'w-[86px] font-mono text-[10px] tracking-[0.08em]',
-            on ? 'text-state-ok-text' : 'text-text-muted',
+            on ? 'text-state-ok-ink' : 'text-text-muted',
           )}
         >
           {on ? 'ACTIVADO' : 'DESACTIVADO'}

@@ -19,7 +19,7 @@ export function IntegrationHeader({
 }: {
   name: string;
   description: string;
-  /** Two-colour gradient for the mark, e.g. `['#E8935C', '#E8A63D']`. */
+  /** Two-colour gradient for the mark, e.g. `[SERIES.pie, SERIES.warning]`. */
   accent: readonly [string, string];
   mark: ReactNode;
   children?: ReactNode;
@@ -33,10 +33,9 @@ export function IntegrationHeader({
         <div className="flex items-center gap-4">
           <span
             aria-hidden="true"
-            className="flex size-13 shrink-0 items-center justify-center rounded-[14px] text-white"
+            className="flex size-13 shrink-0 items-center justify-center rounded-card text-white"
             style={{
               background: `linear-gradient(135deg, ${accent[0]}, ${accent[1]})`,
-              boxShadow: `0 0 20px ${accent[0]}66`,
             }}
           >
             {mark}
@@ -46,7 +45,7 @@ export function IntegrationHeader({
             <p className="mt-0.5 text-xs text-text-muted">{description}</p>
           </div>
         </div>
-        <p className="inline-flex shrink-0 items-center gap-2 rounded-capsule bg-state-ok/14 px-3.5 py-1.5 font-mono text-[11px] font-semibold text-state-ok-text">
+        <p className="inline-flex shrink-0 items-center gap-2 rounded-capsule bg-state-ok-wash px-3.5 py-1.5 font-mono text-[11px] font-semibold text-state-ok-ink">
           <CheckIcon width="12" height="12" />
           Conectado
         </p>

@@ -9,9 +9,9 @@ import { Toggle } from '@/components/ui/choice';
 import { CardIcon } from '@/components/ui/icons';
 import { Segmented } from '@/components/ui/segmented';
 import { Table, Td, Th, Tr } from '@/components/ui/table';
-import { FINANZAS_ACCOUNT_MAP, FINANZAS_HISTORY } from '@/lib/demo-data';
+import { FINANZAS_ACCOUNT_MAP, FINANZAS_HISTORY, SERIES } from '@/lib/demo-data';
 
-export const metadata: Metadata = { title: 'Integración Finanzas — NumerusNexos' };
+export const metadata: Metadata = { title: 'Integración Finanzas — Numerus Verify' };
 
 export default function IntegracionFinanzasPage() {
   return (
@@ -22,7 +22,7 @@ export default function IntegracionFinanzasPage() {
       <IntegrationHeader
         name="Numerus Finanzas"
         description="Módulo contable y financiero de Grupo Numerus"
-        accent={['#6B4E9E', '#9678C9']}
+        accent={[SERIES.ficom, SERIES.sep]}
         mark={<CardIcon width="24" height="24" />}
       >
         <SettingRow
@@ -34,7 +34,7 @@ export default function IntegracionFinanzasPage() {
           label="Última sincronización"
           hint="Ejecución programada del día"
           control={
-            <span className="font-mono text-[13px] text-white/85">
+            <span className="font-mono text-[13px] text-text">
               Hoy, 08:32 — 847 registros procesados
             </span>
           }
@@ -94,10 +94,10 @@ export default function IntegracionFinanzasPage() {
         subtitle="Cómo se registran las subvenciones conciliadas en el plan de cuentas NIIF para PYMES"
       >
         <div className="mt-2">
-          <Table caption="Mapeo entre cada origen de NumerusNexos y su cuenta contable en Numerus Finanzas.">
+          <Table caption="Mapeo entre cada origen de Numerus Verify y su cuenta contable en Numerus Finanzas.">
             <thead>
               <tr>
-                <Th>Origen NumerusNexos</Th>
+                <Th>Origen Numerus Verify</Th>
                 <Th>Cuenta contable</Th>
                 <Th>Tipo flujo</Th>
                 <Th>Acción</Th>
@@ -128,13 +128,13 @@ export default function IntegracionFinanzasPage() {
 
       <Panel
         title="Historial de sincronización"
-        subtitle="Últimos eventos entre NumerusNexos y Numerus Finanzas"
+        subtitle="Últimos eventos entre Numerus Verify y Numerus Finanzas"
       >
         <ActivityList entries={FINANZAS_HISTORY} />
       </Panel>
 
       <SaveBar>
-        <Button className="border-state-error/40 bg-state-error/15 text-state-error-text hover:bg-state-error/25">
+        <Button className="border-state-error/40 bg-state-error-wash text-state-error-ink hover:bg-state-error-wash">
           Desconectar
         </Button>
         <Button variant="primary">Guardar cambios</Button>
