@@ -33,16 +33,34 @@ export type SearchEntry = {
 };
 
 function destinations(): SearchEntry[] {
-  const fromGroups = NAV_GROUPS.flatMap((group) =>
-    group.items.map((item) => ({
+  // A group either owns a route or owns children, so both shapes have to
+  // reach the index — a single-route group like Simulación has no `items` and
+  // would otherwise be unsearchable.
+  const fromGroups = NAV_GROUPS.flatMap((group) => {
+    if (!group.items) {
+      return group.href
+        ? [
+            {
+              id: `destino:${group.href}`,
+              title: group.label,
+              detail: 'Portal Cliente',
+              href: group.href,
+              kind: 'destino' as const,
+              keywords: group.label,
+            },
+          ]
+        : [];
+    }
+
+    return group.items.map((item) => ({
       id: `destino:${item.href}`,
       title: item.label,
       detail: group.label,
       href: item.href,
       kind: 'destino' as const,
       keywords: `${item.label} ${group.label}`,
-    })),
-  );
+    }));
+  });
 
   const fromSettings = [...SETTINGS_NAV, ...INTEGRATIONS_NAV].map((item) => ({
     id: `destino:${item.href}`,

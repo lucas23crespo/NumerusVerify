@@ -1,6 +1,7 @@
 'use client';
 
 import { isActive, NAV_GROUPS } from '@/lib/navigation';
+import { SidebarAccordion } from './sidebar-accordion';
 import { useSidebar } from './sidebar-context';
 import { SidebarRail } from './sidebar-rail';
 import { TenantSwitcher } from './tenant-switcher';
@@ -9,18 +10,38 @@ import { TenantSwitcher } from './tenant-switcher';
  * The Portal Cliente rail.
  *
  * Everything structural lives in `SidebarRail`, shared with the Consola. What
- * is left here is what actually differs: the tenant switcher above the nav —
- * the Portal is always scoped to one sostenedor, the Consola never is — and the
- * live-sync footer.
+ * is left here is what actually differs: the accordion tree, the tenant
+ * switcher above the nav — the Portal is always scoped to one sostenedor, the
+ * Consola never is — and the live-sync footer.
  */
+
+/**
+ * The accordion flattened to one icon per group, for the collapsed rail.
+ *
+ * A collapsed rail cannot expand anything, so a group has to resolve to a
+ * single destination: its own route if it has one, otherwise its first child —
+ * which is the tree's landing screen for that section in every case
+ * (Asistencia, Mi Financiamiento, Resumen Ejecutivo).
+ */
+const COLLAPSED_GROUPS = [
+  {
+    label: 'Navegación',
+    items: NAV_GROUPS.map((group) => ({
+      label: group.label,
+      href: group.href ?? group.items?.[0]?.href ?? '/',
+      icon: group.icon,
+    })),
+  },
+];
 export function Sidebar() {
   const { collapsed } = useSidebar();
 
   return (
     <SidebarRail
       area="portal"
-      groups={NAV_GROUPS}
+      groups={COLLAPSED_GROUPS}
       isActive={isActive}
+      expandedNav={<SidebarAccordion groups={NAV_GROUPS} />}
       beforeNav={<TenantSwitcher collapsed={collapsed} />}
       footer={
         <div className="rounded-card border border-border bg-surface-sunk px-3 py-2.5">

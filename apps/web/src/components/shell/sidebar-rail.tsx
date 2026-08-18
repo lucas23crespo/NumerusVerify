@@ -43,6 +43,7 @@ export function SidebarRail({
   area,
   groups,
   isActive,
+  expandedNav,
   beforeNav,
   footer,
   user,
@@ -51,6 +52,15 @@ export function SidebarRail({
   groups: readonly RailGroup[];
   /** Each area decides what "current" means; the trees nest differently. */
   isActive: (href: string, pathname: string) => boolean;
+  /**
+   * Replaces the default sections when the rail is expanded. The Portal passes
+   * its accordion here; the Consola passes nothing and keeps the flat sections.
+   *
+   * `groups` is still required either way — it is what the COLLAPSED rail draws,
+   * and that has to stay one icon list regardless of how the expanded tree is
+   * shaped.
+   */
+  expandedNav?: ReactNode;
   beforeNav?: ReactNode;
   footer?: ReactNode;
   user: {
@@ -117,92 +127,95 @@ export function SidebarRail({
         aria-label="Navegación principal"
         className="mt-2 min-h-0 w-full flex-1 overflow-y-auto"
       >
-        {groups.map((group, index) => (
-          <div
-            key={group.label}
-            className={cn(
-              collapsed
-                ? cn('mb-1.5', index > 0 && 'mt-1.5 border-t border-border pt-1.5')
-                : cn('mb-4', index > 0 && 'mt-4'),
-            )}
-          >
-            <h2
+        {!collapsed && expandedNav}
+
+        {(collapsed || !expandedNav) &&
+          groups.map((group, index) => (
+            <div
+              key={group.label}
               className={cn(
                 collapsed
-                  ? 'sr-only'
-                  : 'mb-1.5 px-2.5 text-[10px] font-semibold tracking-[0.13em] text-text-faint uppercase',
+                  ? cn('mb-1.5', index > 0 && 'mt-1.5 border-t border-border pt-1.5')
+                  : cn('mb-4', index > 0 && 'mt-4'),
               )}
             >
-              {group.label}
-            </h2>
-            <ul className={collapsed ? 'flex flex-col items-center gap-1' : undefined}>
-              {group.items.map((item) => {
-                const active = isActive(item.href, pathname);
-                const Icon = item.icon ? NAV_ICON[item.icon] : null;
+              <h2
+                className={cn(
+                  collapsed
+                    ? 'sr-only'
+                    : 'mb-1.5 px-2.5 text-[10px] font-semibold tracking-[0.13em] text-text-faint uppercase',
+                )}
+              >
+                {group.label}
+              </h2>
+              <ul className={collapsed ? 'flex flex-col items-center gap-1' : undefined}>
+                {group.items.map((item) => {
+                  const active = isActive(item.href, pathname);
+                  const Icon = item.icon ? NAV_ICON[item.icon] : null;
 
-                if (collapsed) {
+                  if (collapsed) {
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          aria-current={active ? 'page' : undefined}
+                          title={item.label}
+                          className={cn(
+                            'grid size-11 place-items-center rounded-control transition-colors',
+                            active
+                              ? 'bg-brand text-text-on-brand'
+                              : 'text-text-muted hover:bg-surface-hover hover:text-text-strong',
+                          )}
+                        >
+                          {Icon && <Icon width="19" height="19" aria-hidden="true" />}
+                          {/* The label is hidden, never dropped. */}
+                          <span className="sr-only">{item.label}</span>
+                        </Link>
+                      </li>
+                    );
+                  }
+
                   return (
                     <li key={item.href}>
                       <Link
                         href={item.href}
                         aria-current={active ? 'page' : undefined}
-                        title={item.label}
                         className={cn(
-                          'grid size-11 place-items-center rounded-control transition-colors',
+                          'relative mb-0.5 flex items-center gap-3 rounded-control px-2.5 py-2',
+                          'text-[13.5px] transition-colors',
                           active
-                            ? 'bg-brand text-text-on-brand'
-                            : 'text-text-muted hover:bg-surface-hover hover:text-text-strong',
+                            ? 'bg-brand-wash font-semibold text-text-strong'
+                            : 'font-medium text-text-muted hover:bg-surface-hover hover:text-text-strong',
                         )}
                       >
-                        {Icon && <Icon width="19" height="19" aria-hidden="true" />}
-                        {/* The label is hidden, never dropped. */}
-                        <span className="sr-only">{item.label}</span>
+                        {/* The current page is marked three ways over: this rule,
+                          the brighter glyph, and `aria-current`. Never the fill
+                          alone. */}
+                        {active && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute top-1/2 left-0 h-[18px] w-[3px] -translate-y-1/2 rounded-r-full bg-brand-lift"
+                          />
+                        )}
+                        {Icon && (
+                          <Icon
+                            width="17"
+                            height="17"
+                            aria-hidden="true"
+                            className={cn(
+                              'shrink-0 transition-colors',
+                              active ? 'text-brand-ink' : 'text-text-faint',
+                            )}
+                          />
+                        )}
+                        {item.label}
                       </Link>
                     </li>
                   );
-                }
-
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      aria-current={active ? 'page' : undefined}
-                      className={cn(
-                        'relative mb-0.5 flex items-center gap-3 rounded-control px-2.5 py-2',
-                        'text-[13.5px] transition-colors',
-                        active
-                          ? 'bg-brand-wash font-semibold text-text-strong'
-                          : 'font-medium text-text-muted hover:bg-surface-hover hover:text-text-strong',
-                      )}
-                    >
-                      {/* The current page is marked three ways over: this rule,
-                          the brighter glyph, and `aria-current`. Never the fill
-                          alone. */}
-                      {active && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute top-1/2 left-0 h-[18px] w-[3px] -translate-y-1/2 rounded-r-full bg-brand-lift"
-                        />
-                      )}
-                      {Icon && (
-                        <Icon
-                          width="17"
-                          height="17"
-                          aria-hidden="true"
-                          className={cn(
-                            'shrink-0 transition-colors',
-                            active ? 'text-brand-ink' : 'text-text-faint',
-                          )}
-                        />
-                      )}
-                      {item.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+                })}
+              </ul>
+            </div>
+          ))}
       </nav>
 
       {!collapsed && footer}

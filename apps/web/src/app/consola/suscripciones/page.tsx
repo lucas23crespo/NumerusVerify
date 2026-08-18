@@ -50,7 +50,7 @@ export default function SuscripcionesPage() {
         ))}
       </nav>
 
-      <Panel className="border-t-2 border-t-[var(--color-series-1)]">
+      <Panel>
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <TextInput
             type="search"

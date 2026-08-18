@@ -55,7 +55,7 @@ export default function CarteraPage() {
         ))}
       </Card>
 
-      <Panel className="border-t-2 border-t-[var(--color-series-1)]">
+      <Panel>
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <TextInput
             type="search"

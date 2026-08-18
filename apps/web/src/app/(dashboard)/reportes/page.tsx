@@ -40,7 +40,7 @@ export default function ReportesPage() {
         <Panel
           title="Constructor de reporte"
           subtitle="Configura el contenido antes de generar"
-          className="h-fit border-t-2 border-t-[var(--color-series-1)]"
+          className="h-fit"
         >
           <form className="mt-5">
             <Field label="Tipo de reporte">
@@ -114,7 +114,6 @@ export default function ReportesPage() {
           <Panel
             title="Vista previa"
             subtitle="Propuesta de voucher contable · RBD 25393 · Julio 2026"
-            className="border-t-2 border-t-[var(--color-series-2)]"
           >
             <Card className="mt-4 bg-surface-sunk p-5">
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
@@ -211,7 +210,6 @@ export default function ReportesPage() {
           <Panel
             title="Reportes generados"
             subtitle="Últimas exportaciones — disponibles por 90 días"
-            className="border-t-2 border-t-[var(--color-series-5)]"
           >
             <Table caption="Reportes generados recientemente, con su tipo, fecha y formato.">
               <thead>
@@ -258,7 +256,6 @@ export default function ReportesPage() {
           <Panel
             title="Reportes programados"
             subtitle="Se generan y envían automáticamente por correo"
-            className="border-t-2 border-t-[var(--color-series-4)]"
           >
             <ul className="mt-2">
               {SCHEDULED_REPORTS.map((schedule) => {

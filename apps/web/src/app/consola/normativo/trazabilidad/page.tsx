@@ -40,10 +40,7 @@ export default function TrazabilidadPage() {
         action={<Button variant="primary">+ Nueva consulta</Button>}
       />
 
-      <Panel
-        title="Contexto de la consulta"
-        className="mb-4 border-t-2 border-t-[var(--color-series-1)]"
-      >
+      <Panel title="Contexto de la consulta" className="mb-4">
         <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {[
             ['Colegio', TRACE_QUERY.colegio],
@@ -62,10 +59,7 @@ export default function TrazabilidadPage() {
         </dl>
       </Panel>
 
-      <Panel
-        title="Resultado de la consulta"
-        className="mb-4 border-t-2 border-t-[var(--color-series-6)]"
-      >
+      <Panel title="Resultado de la consulta" className="mb-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <Card className="bg-surface-sunk p-3.5">
             <p className="font-mono text-[9px] text-text-faint uppercase">Resultado Verify</p>
@@ -109,7 +103,7 @@ export default function TrazabilidadPage() {
       <Panel
         title="Flujo de trazabilidad"
         subtitle="Los siete pasos entre la asistencia registrada y el monto pagado."
-        className="mb-4 border-t-2 border-t-[var(--color-series-5)]"
+        className="mb-4"
       >
         <ol className="flex flex-wrap items-start gap-x-2 gap-y-5 overflow-x-auto py-2">
           {TRACE_STEPS.map((step, index) => (
@@ -139,10 +133,7 @@ export default function TrazabilidadPage() {
       </Panel>
 
       <div className="grid gap-4 xl:grid-cols-[1.3fr_1fr]">
-        <Panel
-          title="Vista detallada"
-          className="min-w-0 border-t-2 border-t-[var(--color-series-1)]"
-        >
+        <Panel title="Vista detallada" className="min-w-0">
           <Table caption="Cada paso del cálculo con su valor y su origen.">
             <thead>
               <tr>
@@ -176,7 +167,7 @@ export default function TrazabilidadPage() {
         </Panel>
 
         <div className="flex min-w-0 flex-col gap-4">
-          <Panel title="Fórmula aplicada" className="border-t-2 border-t-[var(--color-series-4)]">
+          <Panel title="Fórmula aplicada">
             <p className="rounded-control border border-border bg-surface-sunk p-3 text-center font-mono text-[14px] font-semibold text-text-strong">
               {TRACE_FORMULA.expression}
             </p>
@@ -198,10 +189,7 @@ export default function TrazabilidadPage() {
             </dl>
           </Panel>
 
-          <Panel
-            title="Validaciones ejecutadas"
-            className="border-t-2 border-t-[var(--color-series-6)]"
-          >
+          <Panel title="Validaciones ejecutadas">
             <ul>
               {TRACE_VALIDATIONS.map((check) => (
                 <li
@@ -226,10 +214,7 @@ export default function TrazabilidadPage() {
       </div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.3fr_1fr]">
-        <Panel
-          title="Comparación de resultados"
-          className="border-t-2 border-t-[var(--color-series-2)]"
-        >
+        <Panel title="Comparación de resultados">
           <Table caption="Verify contra MINEDUC, por concepto.">
             <thead>
               <tr>
@@ -259,10 +244,7 @@ export default function TrazabilidadPage() {
           </Table>
         </Panel>
 
-        <Panel
-          title="Documentación relacionada"
-          className="border-t-2 border-t-[var(--color-series-3)]"
-        >
+        <Panel title="Documentación relacionada">
           {/* Not `<a download>`: nothing generates these files yet. A link that
               downloads nothing is the kind of detail that makes a demo feel
               broken, so they are listed as what they will be. */}

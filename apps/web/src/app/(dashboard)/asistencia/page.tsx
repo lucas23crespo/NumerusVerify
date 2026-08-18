@@ -56,7 +56,7 @@ export default function AsistenciaPage() {
       <Panel
         title="Asistencia Real vs. SIGE"
         subtitle="Verify calcula con Asistencia Real y compara contra SIGE para detectar diferencias."
-        className="mb-4 border-t-2 border-t-[var(--color-series-5)]"
+        className="mb-4"
       >
         <CompareThree
           verify={ATTENDANCE_COMPARE.real}
