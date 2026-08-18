@@ -1,20 +1,29 @@
 /**
- * The single source of truth for the dashboard's navigation tree.
+ * The single source of truth for the Portal Cliente's navigation tree.
  *
- * The mockups repeat the sidebar markup in all nine files, and they disagree
- * with each other (`home.html` has no "Proyecciones" entry, the rest do). This
- * module reconciles them into one tree so the shell renders from data instead
- * of nine hand-maintained copies.
+ * The tree is an accordion of seven groups. Four of them are a single
+ * destination and navigate straight from the header (Resumen, Simulación,
+ * Reportes, Configuración); the other three open to reveal their children.
+ * That shape comes from the mockups, which build it out of `div`s with
+ * `cursor: pointer` and no `href` at all — see `sidebar-rail.tsx` for why this
+ * module carries real routes instead.
  *
  * `hasMockup: false` marks a destination the CEO's mockups never drew. Those
  * routes still exist — a demo that dead-ends on a 404 is worse than one that
  * says plainly which screens are not designed yet.
+ *
+ * Four routes from the previous tree — `/auditorias`, `/discrepancias`,
+ * `/colegios` and `/carga-asistencia` — have no home in this IA. They are
+ * deliberately absent here and still served: reachable by URL and through
+ * search, just not listed. Deleting work because the nav moved is not a
+ * refactor.
  */
 
 /**
  * Which glyph the sidebar draws for an entry. A key rather than a component:
  * this module is plain `.ts` and holds no JSX, so the mapping lives in
- * `sidebar.tsx`. Optional — the settings sub-navigation renders text only.
+ * `nav-icons.tsx`. Optional — accordion children and the settings
+ * sub-navigation render text only.
  */
 export type NavIcon =
   | 'home'
@@ -26,6 +35,8 @@ export type NavIcon =
   | 'schools'
   | 'reports'
   | 'settings'
+  | 'planning'
+  | 'simulation'
   // Added for the Consola rail, which needs a wider vocabulary than the
   // Portal's. Shared here rather than forked so the two rails cannot drift
   // into using different glyphs for the same idea.
@@ -42,46 +53,80 @@ export type NavItem = {
   icon?: NavIcon;
 };
 
+/**
+ * A group in the accordion.
+ *
+ * `href` and `items` are the two shapes, and exactly one of them is set: a
+ * group either *is* a destination or *contains* them. The sidebar branches on
+ * `items` being present, so a group with both would silently render as a
+ * header and lose its own route.
+ */
 export type NavGroup = {
   label: string;
-  items: NavItem[];
+  icon: NavIcon;
+  href?: string;
+  items?: NavItem[];
+  hasMockup?: boolean;
 };
 
 export const NAV_GROUPS: NavGroup[] = [
   {
-    label: 'Panel',
+    label: 'Resumen',
+    icon: 'home',
+    href: '/resumen',
+    hasMockup: true,
+  },
+  {
+    label: 'Asistencia',
+    icon: 'upload',
     items: [
-      { label: 'Home', href: '/dashboard', hasMockup: true, icon: 'home' },
-      { label: 'Auditorías', href: '/auditorias', hasMockup: false, icon: 'audits' },
-      { label: 'Discrepancias', href: '/discrepancias', hasMockup: false, icon: 'discrepancies' },
-      { label: 'Proyecciones', href: '/proyecciones', hasMockup: true, icon: 'projections' },
+      { label: 'Asistencia', href: '/asistencia', hasMockup: true },
+      { label: 'Promedios', href: '/asistencia/promedios', hasMockup: true },
+      { label: 'Proyección', href: '/asistencia/proyeccion', hasMockup: true },
     ],
   },
   {
-    label: 'Subvenciones',
+    label: 'Financiamiento',
+    icon: 'grant',
     items: [
-      { label: 'SEP', href: '/sep', hasMockup: true, icon: 'grant' },
-      { label: 'PIE', href: '/pie', hasMockup: true, icon: 'grant' },
-      { label: 'FICOM', href: '/ficom', hasMockup: false, icon: 'grant' },
-      // Two attendance destinations, deliberately: `/asistencia` is the manager
-      // — what the period holds, Real vs SIGE, what is blocking the close —
-      // and `/carga-asistencia` is the narrower upload flow that feeds it.
-      { label: 'Asistencia', href: '/asistencia', hasMockup: true, icon: 'upload' },
-      { label: 'Carga de asistencia', href: '/carga-asistencia', hasMockup: true, icon: 'upload' },
+      // The ten per-subvención screens hang beneath this route rather than
+      // beside it, so `isActive` keeps "Mi Financiamiento" lit while the user
+      // is inside any one of them. See `SUBVENCION_TABS` for the selector.
+      { label: 'Mi Financiamiento', href: '/financiamiento', hasMockup: true },
+      { label: 'Verify vs MINEDUC', href: '/verify-mineduc', hasMockup: false },
+      { label: 'Proyección Financiera', href: '/proyeccion-financiera', hasMockup: false },
     ],
   },
   {
-    label: 'Sistema',
+    label: 'Simulación',
+    icon: 'simulation',
+    href: '/simulacion',
+    hasMockup: false,
+  },
+  {
+    label: 'Planificación',
+    icon: 'planning',
     items: [
-      { label: 'Colegios', href: '/colegios', hasMockup: false, icon: 'schools' },
-      { label: 'Reportes', href: '/reportes', hasMockup: true, icon: 'reports' },
-      {
-        label: 'Configuración',
-        href: '/configuracion/general',
-        hasMockup: false,
-        icon: 'settings',
-      },
+      { label: 'Resumen Ejecutivo', href: '/planificacion', hasMockup: false },
+      { label: 'Ingresos', href: '/planificacion/ingresos', hasMockup: false },
+      { label: 'Gastos', href: '/planificacion/gastos', hasMockup: false },
+      { label: 'Asistencia', href: '/planificacion/asistencia', hasMockup: false },
+      { label: 'Objetivos y KPI', href: '/planificacion/objetivos', hasMockup: false },
+      { label: 'Plan de Acción', href: '/planificacion/plan-de-accion', hasMockup: false },
+      { label: 'Calendario de Hitos', href: '/planificacion/calendario', hasMockup: false },
     ],
+  },
+  {
+    label: 'Reportes',
+    icon: 'reports',
+    href: '/reportes',
+    hasMockup: true,
+  },
+  {
+    label: 'Configuración',
+    icon: 'settings',
+    href: '/configuracion',
+    hasMockup: false,
   },
 ];
 
@@ -103,12 +148,23 @@ export const INTEGRATIONS_NAV: NavItem[] = [
 
 /**
  * A sidebar entry stays highlighted while the user is anywhere beneath it, so
- * "Configuración" keeps its active state on `/configuracion/seguridad`.
+ * "Mi Financiamiento" keeps its active state on `/financiamiento/sep`.
  *
- * `/` needs no special case any more: it is the sign-in screen, which lives
- * outside the dashboard shell and has no sidebar entry to highlight.
+ * Matching is on full path segments rather than `startsWith` on the raw string,
+ * or `/asistencia` would also claim `/asistencia-historica` — a bug that only
+ * shows up the day someone adds that route.
  */
 export function isActive(href: string, pathname: string): boolean {
-  const section = href.split('/').slice(0, 2).join('/');
-  return pathname === section || pathname.startsWith(`${section}/`);
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/**
+ * Whether an accordion group should be open.
+ *
+ * Open when the current route is inside it, so arriving on a deep link never
+ * leaves the user looking at a rail that does not show where they are.
+ */
+export function isGroupActive(group: NavGroup, pathname: string): boolean {
+  if (group.href) return isActive(group.href, pathname);
+  return (group.items ?? []).some((item) => isActive(item.href, pathname));
 }

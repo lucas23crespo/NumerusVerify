@@ -53,11 +53,7 @@ export default function CentroControlNormativoPage() {
       <KpiStrip entries={NORMATIVO_KPIS} />
 
       <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
-        <Panel
-          title="Versión normativa activa"
-          tag={<NormBadge state={NORMATIVE_VERSION.state} />}
-          className="border-t-2 border-t-[var(--color-series-1)]"
-        >
+        <Panel title="Versión normativa activa" tag={<NormBadge state={NORMATIVE_VERSION.state} />}>
           <p className="mb-2 font-display text-[22px] font-semibold tracking-[-0.02em] text-text-strong">
             {NORMATIVE_VERSION.code}
           </p>
@@ -66,27 +62,21 @@ export default function CentroControlNormativoPage() {
           <PanelLink href="/consola/normativo/versionado">Ver detalle de versión</PanelLink>
         </Panel>
 
-        <Panel
-          title="Estado del modelo normativo"
-          className="border-t-2 border-t-[var(--color-series-5)]"
-        >
+        <Panel title="Estado del modelo normativo">
           {MODEL_STATUS.map((row) => (
             <StatusRow key={row.label} label={row.label} value={row.value} tone={row.tone} />
           ))}
           <PanelLink href="/consola/normativo/factores">Ver estado detallado</PanelLink>
         </Panel>
 
-        <Panel
-          title="Cambios próximos a entrar en vigencia"
-          className="border-t-2 border-t-[var(--color-series-4)]"
-        >
+        <Panel title="Cambios próximos a entrar en vigencia">
           {UPCOMING_CHANGES.map((change) => (
             <VigencyItem key={change.title} {...change} />
           ))}
           <PanelLink href="/consola/normativo/versionado">Ver calendario de vigencias</PanelLink>
         </Panel>
 
-        <Panel title="QA y riesgos" className="border-t-2 border-t-[var(--color-state-error)]">
+        <Panel title="QA y riesgos">
           {QA_RISKS.map((row) => (
             <StatusRow
               key={row.label}
@@ -100,10 +90,7 @@ export default function CentroControlNormativoPage() {
         </Panel>
       </div>
 
-      <Panel
-        title="Cobertura del modelo normativo"
-        className="mt-4 border-t-2 border-t-[var(--color-series-1)]"
-      >
+      <Panel title="Cobertura del modelo normativo" className="mt-4">
         <dl className="mb-5 flex flex-wrap gap-x-8 gap-y-4">
           {MODEL_COVERAGE.map((entry) => (
             <div key={entry.label}>
@@ -129,7 +116,7 @@ export default function CentroControlNormativoPage() {
       </Panel>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.4fr_1fr]">
-        <Panel title="Accesos rápidos" className="border-t-2 border-t-[var(--color-series-2)]">
+        <Panel title="Accesos rápidos">
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {QUICK_ACCESS.map((entry) => (
               <Link key={entry.href} href={entry.href} className="block">
@@ -144,7 +131,6 @@ export default function CentroControlNormativoPage() {
 
         <Panel
           title="Actividad reciente"
-          className="border-t-2 border-t-[var(--color-series-3)]"
           action={<PanelLink href="/consola/normativo/trazabilidad">Ver todo</PanelLink>}
         >
           {NORMATIVO_ACTIVITY.map((entry) => (

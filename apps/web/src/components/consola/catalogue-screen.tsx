@@ -53,7 +53,7 @@ export function CatalogueScreenView({ screen }: { screen: CatalogueScreen }) {
       )}
 
       <div className="grid items-start gap-4 xl:grid-cols-[1fr_320px]">
-        <Panel className="min-w-0 border-t-2 border-t-[var(--color-series-1)]">
+        <Panel className="min-w-0">
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <TextInput
               type="search"
@@ -126,7 +126,7 @@ export function CatalogueScreenView({ screen }: { screen: CatalogueScreen }) {
 
         <Panel
           title={screen.drawer.title}
-          className="border-t-2 border-t-[var(--color-series-5)] xl:sticky xl:top-24"
+          className="xl:sticky xl:top-24"
           tag={<NormBadge state={screen.drawer.state} />}
         >
           <p className="font-mono text-[12px] text-brand-ink">{screen.drawer.code}</p>
@@ -197,7 +197,7 @@ export function CatalogueScreenView({ screen }: { screen: CatalogueScreen }) {
         </Panel>
       </div>
 
-      <Panel title="Acciones rápidas" className="mt-4 border-t-2 border-t-[var(--color-series-2)]">
+      <Panel title="Acciones rápidas" className="mt-4">
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
           {screen.quickActions.map((action) => (
             <Card key={action.label} className="bg-surface-sunk p-3.5">

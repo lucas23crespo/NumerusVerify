@@ -113,16 +113,13 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
       <div className="grid gap-4 xl:grid-cols-3">
         {/* ---- column 1: what state the account is in ---- */}
         <div className="flex min-w-0 flex-col gap-4">
-          <Panel title="Estado del cliente" className="border-t-2 border-t-[var(--color-series-1)]">
+          <Panel title="Estado del cliente">
             {FICHA_STATUS.map((row) => (
               <StatusRow key={row.label} label={row.label} value={row.value} tone={row.tone} />
             ))}
           </Panel>
 
-          <Panel
-            title={`Establecimientos (${FICHA_SCHOOLS.length})`}
-            className="border-t-2 border-t-[var(--color-series-2)]"
-          >
+          <Panel title={`Establecimientos (${FICHA_SCHOOLS.length})`}>
             {FICHA_SCHOOLS.map((school) => (
               <div
                 key={school.name}
@@ -156,7 +153,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
 
         {/* ---- column 2: how healthy, on what plan, with what else ---- */}
         <div className="flex min-w-0 flex-col gap-4">
-          <Panel title="Salud del cliente" className="border-t-2 border-t-[var(--color-series-6)]">
+          <Panel title="Salud del cliente">
             <div className="mb-4 flex items-center gap-4">
               <div className="text-center">
                 <p className="font-display text-[30px] leading-none font-semibold text-text-strong">
@@ -188,7 +185,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
             ))}
           </Panel>
 
-          <Panel title="Suscripción Verify" className="border-t-2 border-t-[var(--color-series-5)]">
+          <Panel title="Suscripción Verify">
             {FICHA_SUBSCRIPTION.map((row) => (
               <DrawerRow key={row.label} label={row.label} value={row.value} />
             ))}
@@ -198,7 +195,6 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
           <Panel
             title="Ecosistema Numerus"
             subtitle={`${FICHA_ECOSYSTEM.activeCount} de ${FICHA_ECOSYSTEM.totalCount} soluciones activas`}
-            className="border-t-2 border-t-[var(--color-series-3)]"
           >
             <p className="mb-2 font-mono text-[9.5px] tracking-[0.06em] text-text-faint uppercase">
               Activas
@@ -248,7 +244,6 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
                 {FICHA_ATTENTION.length}
               </span>
             }
-            className="border-t-2 border-t-[var(--color-series-4)]"
           >
             {FICHA_ATTENTION.map((item) => (
               <div
@@ -269,10 +264,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
             ))}
           </Panel>
 
-          <Panel
-            title="Estado financiero (YTD)"
-            className="border-t-2 border-t-[var(--color-series-6)]"
-          >
+          <Panel title="Estado financiero (YTD)">
             <div className="mb-4 grid grid-cols-3 gap-2">
               {[
                 { label: 'Facturado', value: FICHA_FINANCE.facturado, tone: 'text-text-strong' },

@@ -1,9 +1,12 @@
-import type { Metadata } from 'next';
-import { SubvencionScreenView } from '@/components/subvencion/subvencion-screen';
-import { PIE_SCREEN } from '@/lib/subvenciones';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = { title: 'PIE — Numerus Verify' };
-
-export default function PiePage() {
-  return <SubvencionScreenView screen={PIE_SCREEN} />;
+/**
+ * `/pie` moved to `/financiamiento/pie` when the Portal adopted the accordion IA.
+ *
+ * Left as a redirect rather than deleted: the old path is in bookmarks, in the
+ * search index and in links written before the move, and a 404 teaches people
+ * the app lost their page.
+ */
+export default function PieRedirectPage() {
+  redirect('/financiamiento/pie');
 }

@@ -1,9 +1,12 @@
-import type { Metadata } from 'next';
-import { SubvencionScreenView } from '@/components/subvencion/subvencion-screen';
-import { SEP_SCREEN } from '@/lib/subvenciones';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = { title: 'SEP — Numerus Verify' };
-
-export default function SepPage() {
-  return <SubvencionScreenView screen={SEP_SCREEN} />;
+/**
+ * `/sep` moved to `/financiamiento/sep` when the Portal adopted the accordion IA.
+ *
+ * Left as a redirect rather than deleted: the old path is in bookmarks, in the
+ * search index and in links written before the move, and a 404 teaches people
+ * the app lost their page.
+ */
+export default function SepRedirectPage() {
+  redirect('/financiamiento/sep');
 }

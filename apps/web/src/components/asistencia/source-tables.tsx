@@ -106,7 +106,7 @@ export function AttendanceSourceTables() {
 function RealPanel() {
   return (
     <div className="grid items-start gap-4 xl:grid-cols-[1fr_320px]">
-      <Panel className="min-w-0 border-t-2 border-t-[var(--color-series-1)]">
+      <Panel className="min-w-0">
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <TextInput
             type="search"
@@ -180,7 +180,7 @@ function RealPanel() {
 
       <Panel
         title={`${ATTENDANCE_SELECTED.colegio} — ${ATTENDANCE_SELECTED.curso}`}
-        className="border-t-2 border-t-[var(--color-series-1)] xl:sticky xl:top-24"
+        className="xl:sticky xl:top-24"
         tag={<SourceChip source={ATTENDANCE_SELECTED.fuente} />}
       >
         <p className="mb-3 font-mono text-[10.5px] text-text-faint">
@@ -228,7 +228,7 @@ function RealPanel() {
 
 function SigePanel() {
   return (
-    <Panel className="border-t-2 border-t-[var(--color-series-5)]">
+    <Panel>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <TextInput
           type="search"

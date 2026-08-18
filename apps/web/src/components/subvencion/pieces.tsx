@@ -12,8 +12,8 @@ import { SUBVENCION_TABS } from '@/lib/subvenciones';
  * Financiamiento because their screens do not exist yet. Here the five without
  * a destination render as `<span>`, visibly muted and not focusable: a control
  * that looks clickable and goes nowhere is what teaches people to stop trusting
- * the row. `title` says why, so the affordance is explained rather than just
- * withheld.
+ * the row. All ten now exist, so every pill is a real link and the dead-pill
+ * branch this used to carry is gone.
  */
 export function SubvencionTabs({ current }: { current: string }) {
   return (
@@ -29,18 +29,6 @@ export function SubvencionTabs({ current }: { current: string }) {
               key={tab.label}
               aria-current="page"
               className={cn(base, 'border-brand bg-brand-wash text-brand-ink')}
-            >
-              {tab.label}
-            </span>
-          );
-        }
-
-        if (!tab.href) {
-          return (
-            <span
-              key={tab.label}
-              title="Pantalla no diseñada todavía"
-              className={cn(base, 'cursor-not-allowed border-border text-text-faint')}
             >
               {tab.label}
             </span>
@@ -248,6 +236,9 @@ export function DrawerRow({
 const CELL_BADGE: Record<string, string> = {
   ok: 'bg-state-ok-wash text-state-ok-ink',
   ficom: 'bg-state-warning-wash text-state-warning-ink',
+  // Pro-Retención marks beneficiaries whose asistencia has fallen below the
+  // threshold that keeps them in the programme.
+  error: 'bg-state-error-wash text-state-error-ink',
   off: 'bg-surface-hover text-text-faint',
 };
 

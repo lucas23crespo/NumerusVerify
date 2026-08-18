@@ -53,7 +53,6 @@ export default function VersionadoPage() {
       <Panel
         title="Historial de versiones"
         subtitle="Cada versión fija el catálogo completo con el que se calculó un período."
-        className="border-t-2 border-t-[var(--color-series-1)]"
       >
         <Table caption="Versiones del modelo normativo, sus componentes e impacto.">
           <thead>
@@ -105,11 +104,7 @@ export default function VersionadoPage() {
       </Panel>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
-        <Panel
-          title="Detalle de la versión"
-          tag={<NormBadge state={NORMATIVE_VERSION.state} />}
-          className="border-t-2 border-t-[var(--color-series-5)]"
-        >
+        <Panel title="Detalle de la versión" tag={<NormBadge state={NORMATIVE_VERSION.state} />}>
           <p className="font-display text-[22px] font-semibold tracking-[-0.02em] text-text-strong">
             {NORMATIVE_VERSION.code}
           </p>
@@ -120,10 +115,7 @@ export default function VersionadoPage() {
           </div>
         </Panel>
 
-        <Panel
-          title={`Componentes de la versión vigente ${NORMATIVE_VERSION.code}`}
-          className="border-t-2 border-t-[var(--color-series-2)]"
-        >
+        <Panel title={`Componentes de la versión vigente ${NORMATIVE_VERSION.code}`}>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {CURRENT_VERSION_COMPONENTS.map((component) => (
               <Card key={component.label} className="bg-surface-sunk p-3 text-center">

@@ -1,4 +1,5 @@
 import {
+  CalendarIcon,
   CardIcon,
   ChartIcon,
   ClipboardIcon,
@@ -9,6 +10,7 @@ import {
   SchoolIcon,
   SettingsIcon,
   ShieldIcon,
+  SparkleIcon,
   UploadIcon,
   UsersIcon,
   WarningIcon,
@@ -34,6 +36,8 @@ export const NAV_ICON: Record<NavIcon, typeof HomeIcon> = {
   schools: SchoolIcon,
   reports: DocumentIcon,
   settings: SettingsIcon,
+  planning: CalendarIcon,
+  simulation: SparkleIcon,
   users: UsersIcon,
   card: CardIcon,
   shield: ShieldIcon,

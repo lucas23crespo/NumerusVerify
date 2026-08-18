@@ -272,6 +272,31 @@ export function HomeIcon(props: IconProps) {
   );
 }
 
+/** Planificación: a month grid, for the group that culminates in a calendar of hitos. */
+export function CalendarIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect
+        x="3.5"
+        y="5"
+        width="17"
+        height="15.5"
+        rx="2.2"
+        stroke="currentColor"
+        strokeWidth="1.7"
+      />
+      <path d="M3.5 9.5h17" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M8 3.5v3M16 3.5v3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path
+        d="M7.5 13h3M13.5 13h3M7.5 16.6h3"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+    </Icon>
+  );
+}
+
 export function ClipboardIcon(props: IconProps) {
   return (
     <Icon {...props}>

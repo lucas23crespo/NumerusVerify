@@ -1,21 +1,12 @@
-import type { Metadata } from 'next';
-import { PageHeader } from '@/components/shell/page-header';
-import { NotDesignedYet } from '@/components/ui/empty-state';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = { title: 'FICOM — Numerus Verify' };
-
-export default function FicomPage() {
-  return (
-    <>
-      <PageHeader
-        breadcrumb={['Subvenciones', 'FICOM']}
-        title="FICOM"
-        subtitle="Financiamiento Compartido: copago de las familias y descuento proporcional del Estado."
-      />
-      <NotDesignedYet
-        title="FICOM"
-        what="Financiamiento Compartido: copago de las familias y descuento proporcional del Estado."
-      />
-    </>
-  );
+/**
+ * `/ficom` moved to `/financiamiento/ficom` when the Portal adopted the accordion IA.
+ *
+ * Left as a redirect rather than deleted: the old path is in bookmarks, in the
+ * search index and in links written before the move, and a 404 teaches people
+ * the app lost their page.
+ */
+export default function FicomRedirectPage() {
+  redirect('/financiamiento/ficom');
 }

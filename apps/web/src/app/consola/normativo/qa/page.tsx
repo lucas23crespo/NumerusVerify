@@ -32,7 +32,7 @@ export default function QaPage() {
         <Panel
           title="Ejecuciones"
           subtitle="Última corrida de la suite contra la versión vigente."
-          className="min-w-0 border-t-2 border-t-[var(--color-series-1)]"
+          className="min-w-0"
         >
           <Table caption="Casos de prueba con el valor esperado, el calculado por Verify y su diferencia.">
             <thead>
@@ -84,7 +84,7 @@ export default function QaPage() {
         <Panel
           title={QA_SELECTED.title}
           tag={<NormBadge state={QA_SELECTED.state} />}
-          className="border-t-2 border-t-[var(--color-series-5)] xl:sticky xl:top-24"
+          className="xl:sticky xl:top-24"
         >
           <p className="mb-3 font-mono text-[12px] text-brand-ink">{QA_SELECTED.id}</p>
 
@@ -114,7 +114,6 @@ export default function QaPage() {
         <Panel
           title="Cobertura de pruebas por motor"
           subtitle="Casos aprobados sobre el total de la suite de cada motor."
-          className="border-t-2 border-t-[var(--color-series-2)]"
         >
           {QA_COVERAGE.map((engine) => {
             const pct = Math.round((engine.passed / engine.total) * 100);
@@ -145,7 +144,7 @@ export default function QaPage() {
           })}
         </Panel>
 
-        <Panel title="Resumen de calidad" className="border-t-2 border-t-[var(--color-series-6)]">
+        <Panel title="Resumen de calidad">
           <div className="flex items-center justify-between gap-4 border-b border-border py-2.5 text-[12.5px]">
             <span className="text-text-muted">Casos aprobados</span>
             <span className="font-mono font-semibold text-state-ok-ink">118 / 126</span>
