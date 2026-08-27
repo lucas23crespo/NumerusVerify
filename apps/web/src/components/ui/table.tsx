@@ -52,7 +52,7 @@ export function Td({
         'border-b border-border px-2.5 py-3.5 text-text',
         // Every datum is mono (docs/10-tokens-de-diseno.md); numbers are also
         // tabular so columns line up on the decimal.
-        numeric && 'text-right font-mono tabular-nums',
+        numeric && 'text-right font-data tabular-nums',
         className,
       )}
     >

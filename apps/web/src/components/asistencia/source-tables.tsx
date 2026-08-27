@@ -26,7 +26,7 @@ function SourceChip({ source }: { source: AttendanceSource | 'SIGE' }) {
   return (
     <span
       className={cn(
-        'inline-block rounded-micro px-2 py-0.5 font-mono text-[9.5px] font-semibold',
+        'inline-block rounded-micro px-2 py-0.5 font-data text-[9.5px] font-semibold',
         SOURCE_CHIP[source],
       )}
     >
@@ -39,7 +39,7 @@ function StateChip({ state }: { state: 'VALIDADO' | 'INCOMPLETO' }) {
   return (
     <span
       className={cn(
-        'inline-block rounded-micro px-2 py-0.5 font-mono text-[9.5px] font-semibold',
+        'inline-block rounded-micro px-2 py-0.5 font-data text-[9.5px] font-semibold',
         state === 'VALIDADO'
           ? 'bg-state-ok-wash text-state-ok-ink'
           : 'bg-state-warning-wash text-state-warning-ink',
@@ -158,7 +158,7 @@ function RealPanel() {
           </tbody>
         </Table>
 
-        <p className="mt-4 border-t border-border pt-3 font-mono text-[11px] text-text-faint uppercase">
+        <p className="mt-4 border-t border-border pt-3 font-data text-[11px] text-text-faint uppercase">
           Mostrando {ATTENDANCE_ROWS.length} de {ATTENDANCE_TOTAL_ROWS} registros
         </p>
 
@@ -183,7 +183,7 @@ function RealPanel() {
         className="xl:sticky xl:top-24"
         tag={<SourceChip source={ATTENDANCE_SELECTED.fuente} />}
       >
-        <p className="mb-3 font-mono text-[10.5px] text-text-faint">
+        <p className="mb-3 font-data text-[10.5px] text-text-faint">
           {ATTENDANCE_SELECTED.periodo}
         </p>
 
@@ -195,7 +195,7 @@ function RealPanel() {
             the point of the panel: it is the number the whole financing rests
             on, and a field that looks editable invites someone to "fix" it. */}
         <div className="my-4 rounded-control bg-brand-wash p-3 text-center">
-          <p className="font-mono text-[9px] tracking-[0.06em] text-brand-ink uppercase">
+          <p className="font-data text-[9px] tracking-[0.06em] text-brand-ink uppercase">
             % calculado por Verify
           </p>
           <p className="mt-1 font-display text-[24px] font-semibold tabular-nums text-brand-ink">
@@ -204,7 +204,7 @@ function RealPanel() {
           <p className="mt-1 text-[10px] text-text-muted">{ATTENDANCE_SELECTED.formula}</p>
         </div>
 
-        <p className="mb-2 font-mono text-[10px] tracking-[0.06em] text-text-faint uppercase">
+        <p className="mb-2 font-data text-[10px] tracking-[0.06em] text-text-faint uppercase">
           Historial de cambios
         </p>
         {ATTENDANCE_SELECTED.historial.map((entry) => (
@@ -213,7 +213,7 @@ function RealPanel() {
               <b className="font-semibold text-text-strong">{entry.strong}</b>
               {entry.rest}
             </p>
-            <p className="mt-1 font-mono text-[9.5px] text-text-faint">{entry.meta}</p>
+            <p className="mt-1 font-data text-[9.5px] text-text-faint">{entry.meta}</p>
           </div>
         ))}
 
@@ -236,7 +236,7 @@ function SigePanel() {
           placeholder="Buscar colegio o curso…"
           className="max-w-[240px]"
         />
-        <p className="font-mono text-[10.5px] text-text-muted">
+        <p className="font-data text-[10.5px] text-text-muted">
           Fuente única: SIGE (MINEDUC) — sin edición manual
         </p>
       </div>

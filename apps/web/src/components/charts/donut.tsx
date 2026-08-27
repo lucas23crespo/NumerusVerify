@@ -63,7 +63,7 @@ export function Donut({
         x="70"
         y="84"
         textAnchor="middle"
-        fontFamily="var(--font-mono)"
+        fontFamily="var(--font-data)"
         fontSize="9"
         fill="var(--color-text-muted)"
         letterSpacing="1"

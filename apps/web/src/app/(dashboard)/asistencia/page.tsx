@@ -27,7 +27,7 @@ export default function AsistenciaPage() {
         title="Asistencia"
         subtitle="Administra el dato de asistencia — base de todos los cálculos de financiamiento."
         action={
-          <span className="rounded-capsule bg-state-warning-wash px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.06em] text-state-warning-ink uppercase">
+          <span className="rounded-capsule bg-state-warning-wash px-3 py-1 font-data text-[10px] font-semibold tracking-[0.06em] text-state-warning-ink uppercase">
             Período incompleto
           </span>
         }

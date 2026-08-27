@@ -41,7 +41,7 @@ export function NormBadge({ state }: { state: string }) {
   return (
     <span
       className={cn(
-        'inline-block shrink-0 rounded-capsule px-2.5 py-1 font-mono text-[9.5px] font-semibold tracking-[0.04em]',
+        'inline-block shrink-0 rounded-capsule px-2.5 py-1 font-data text-[9.5px] font-semibold tracking-[0.04em]',
         NORM_STATE[state] ?? 'bg-surface-hover text-text-muted',
       )}
     >
@@ -79,7 +79,7 @@ export function StatusRow({
   const body = (
     <>
       <span className="text-text-muted">{label}</span>
-      <span className={cn('font-mono text-[12px] font-semibold', ROW_TONE[tone])}>{value}</span>
+      <span className={cn('font-data text-[12px] font-semibold', ROW_TONE[tone])}>{value}</span>
     </>
   );
 
@@ -106,7 +106,7 @@ export function PanelLink({ href, children }: { href: string; children: ReactNod
   return (
     <Link
       href={href}
-      className="mt-3 inline-flex items-center gap-1.5 font-mono text-[10.5px] text-brand-ink transition-colors hover:text-text-strong"
+      className="mt-3 inline-flex items-center gap-1.5 font-data text-[10.5px] text-brand-ink transition-colors hover:text-text-strong"
     >
       {children}
       <ArrowRightIcon width="12" height="12" aria-hidden="true" />
@@ -170,7 +170,7 @@ export function VigencyItem({
     <div className="flex items-start gap-3 border-b border-border py-3 last:border-b-0">
       <div className="w-9 shrink-0 text-center">
         <p className="font-display text-[18px] font-bold text-text-strong">{day}</p>
-        <p className="font-mono text-[9px] text-text-faint uppercase">{month}</p>
+        <p className="font-data text-[9px] text-text-faint uppercase">{month}</p>
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-[11.5px] font-semibold text-text-strong">{title}</p>
@@ -186,7 +186,7 @@ export function ActivityItem({ text, meta }: { text: string; meta: string }) {
   return (
     <div className="border-b border-border py-2.5 last:border-b-0">
       <p className="text-[12px] text-text">{text}</p>
-      <p className="mt-1 font-mono text-[10px] text-text-faint">{meta}</p>
+      <p className="mt-1 font-data text-[10px] text-text-faint">{meta}</p>
     </div>
   );
 }

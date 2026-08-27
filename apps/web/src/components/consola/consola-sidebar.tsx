@@ -19,7 +19,7 @@ export function ConsolaSidebar() {
       isActive={isConsolaActive}
       footer={
         <div className="rounded-card border border-border bg-surface-sunk px-3 py-2.5">
-          <p className="font-mono text-[9.5px] leading-relaxed tracking-[0.08em] text-text-faint uppercase">
+          <p className="font-data text-[9.5px] leading-relaxed tracking-[0.08em] text-text-faint uppercase">
             Prototipo · datos de demostración
           </p>
         </div>

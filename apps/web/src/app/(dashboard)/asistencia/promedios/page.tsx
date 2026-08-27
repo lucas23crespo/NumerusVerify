@@ -38,7 +38,7 @@ export default function PromediosPage() {
           {PROMEDIO_CHAIN.map((link, index) => (
             <li key={link.step} className="flex min-w-0 flex-1 items-center gap-2">
               <div className="min-w-0 flex-1 rounded-card border border-border bg-surface-sunk px-3 py-2.5">
-                <p className="font-mono text-[9.5px] tracking-[0.08em] text-text-faint uppercase">
+                <p className="font-data text-[9.5px] tracking-[0.08em] text-text-faint uppercase">
                   {link.step} · {link.label}
                 </p>
                 <p className="mt-1 font-display text-[19px] font-semibold tracking-[-0.02em] text-text-strong">
@@ -122,7 +122,7 @@ function StateBadge({ state, label }: { state: 'final' | 'pending'; label: strin
     <span
       className={cn(
         'inline-flex items-center gap-1.5 rounded-micro px-2 py-0.5',
-        'font-mono text-[9.5px] font-semibold tracking-[0.03em]',
+        'font-data text-[9.5px] font-semibold tracking-[0.03em]',
         final
           ? 'bg-state-ok-wash text-state-ok-ink'
           : 'bg-state-warning-wash text-state-warning-ink',

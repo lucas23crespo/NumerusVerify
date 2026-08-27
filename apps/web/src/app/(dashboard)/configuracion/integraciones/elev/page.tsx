@@ -35,7 +35,7 @@ export default function IntegracionElevPage() {
           label="Última sincronización"
           hint="Corre cada mañana antes del cálculo de promedios"
           control={
-            <span className="font-mono text-[13px] text-text">
+            <span className="font-data text-[13px] text-text">
               Hoy, 06:15 — 850 colegios, 21 días de julio
             </span>
           }
@@ -65,7 +65,7 @@ export default function IntegracionElevPage() {
             Estos parámetros afectan el monto calculado, así que forman parte de la cadena de
             reglas: cada cambio va versionado con su rango de vigencia y congelado en el snapshot de
             la ejecución. El versionado todavía no está implementado — ver{' '}
-            <span className="font-mono text-[11px]">docs/30-decisiones-pendientes.md</span>.
+            <span className="font-data text-[11px]">docs/30-decisiones-pendientes.md</span>.
           </p>
         </Card>
 
@@ -107,7 +107,7 @@ export default function IntegracionElevPage() {
               id="elev-min-days"
               defaultValue="15"
               inputMode="numeric"
-              className="max-w-[120px] shrink-0 font-mono"
+              className="max-w-[120px] shrink-0 font-data"
             />
           </div>
           <SettingRow

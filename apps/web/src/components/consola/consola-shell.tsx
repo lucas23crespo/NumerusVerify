@@ -37,7 +37,7 @@ export function ConsolaShell({ children }: { children: ReactNode }) {
           {/* The area label, repeated at the top of the content column. The rail
               says it too, but the rail is easy to stop seeing; this sits above
               whatever screen you are reading. */}
-          <p className="rounded-capsule bg-state-warning-wash px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-state-warning-ink uppercase">
+          <p className="rounded-capsule bg-state-warning-wash px-3 py-1 font-data text-[10px] font-semibold tracking-[0.08em] text-state-warning-ink uppercase">
             Consola interna
           </p>
           <p className="hidden text-[12.5px] text-text-muted sm:block">

@@ -109,7 +109,7 @@ export default function ProyeccionesPage() {
               >
                 <dt className="text-[12.5px] text-text-muted">{row.label}</dt>
                 <dd
-                  className={`font-mono text-[13px] font-semibold tabular-nums ${
+                  className={`font-data text-[13px] font-semibold tabular-nums ${
                     'tone' in row && row.tone === 'pending'
                       ? 'text-state-pending'
                       : 'text-text-strong'

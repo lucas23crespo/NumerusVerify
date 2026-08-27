@@ -89,7 +89,7 @@ export function CatalogueScreenView({ screen }: { screen: CatalogueScreen }) {
             <tbody>
               {screen.rows.map((row) => (
                 <Tr key={row.code}>
-                  <Td className="font-mono whitespace-nowrap text-text-strong">{row.code}</Td>
+                  <Td className="font-data whitespace-nowrap text-text-strong">{row.code}</Td>
                   <Td>
                     <span className="block font-semibold text-text-strong">{row.name}</span>
                     {row.description && (
@@ -116,7 +116,7 @@ export function CatalogueScreenView({ screen }: { screen: CatalogueScreen }) {
             </tbody>
           </Table>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 font-mono text-[11px] text-text-faint uppercase">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 font-data text-[11px] text-text-faint uppercase">
             <span>
               Mostrando 1 a {screen.rows.length} de {screen.totalRows}
             </span>
@@ -129,8 +129,8 @@ export function CatalogueScreenView({ screen }: { screen: CatalogueScreen }) {
           className="xl:sticky xl:top-24"
           tag={<NormBadge state={screen.drawer.state} />}
         >
-          <p className="font-mono text-[12px] text-brand-ink">{screen.drawer.code}</p>
-          <p className="mt-1 mb-3 font-mono text-[10.5px] text-text-faint">
+          <p className="font-data text-[12px] text-brand-ink">{screen.drawer.code}</p>
+          <p className="mt-1 mb-3 font-data text-[10.5px] text-text-faint">
             {screen.drawer.version}
           </p>
 
@@ -155,7 +155,7 @@ export function CatalogueScreenView({ screen }: { screen: CatalogueScreen }) {
 
           {screen.drawer.values && (
             <>
-              <p className="mb-2 font-mono text-[10px] tracking-[0.05em] text-text-faint uppercase">
+              <p className="mb-2 font-data text-[10px] tracking-[0.05em] text-text-faint uppercase">
                 {screen.drawer.valuesLabel}
               </p>
               <div
@@ -168,7 +168,7 @@ export function CatalogueScreenView({ screen }: { screen: CatalogueScreen }) {
                     key={value.label}
                     className="rounded-control border border-border bg-surface-sunk p-2.5 text-center"
                   >
-                    <p className="font-mono text-[9px] text-text-faint uppercase">{value.label}</p>
+                    <p className="font-data text-[9px] text-text-faint uppercase">{value.label}</p>
                     <p className="mt-1 font-display text-[15px] font-semibold tabular-nums text-text-strong">
                       {value.value}
                     </p>

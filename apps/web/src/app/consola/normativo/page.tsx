@@ -44,7 +44,7 @@ export default function CentroControlNormativoPage() {
         title="Centro de Control Normativo"
         subtitle="Gobernanza del modelo normativo que impulsa los cálculos de Verify."
         action={
-          <p className="font-mono text-[11px] text-text-muted">
+          <p className="font-data text-[11px] text-text-muted">
             Fecha del sistema: {NORMATIVE_VERSION.systemDate}
           </p>
         }
@@ -94,7 +94,7 @@ export default function CentroControlNormativoPage() {
         <dl className="mb-5 flex flex-wrap gap-x-8 gap-y-4">
           {MODEL_COVERAGE.map((entry) => (
             <div key={entry.label}>
-              <dt className="font-mono text-[10px] tracking-[0.05em] text-text-faint uppercase">
+              <dt className="font-data text-[10px] tracking-[0.05em] text-text-faint uppercase">
                 {entry.label}
               </dt>
               <dd className="mt-1 font-display text-[20px] font-semibold tabular-nums text-text-strong">
@@ -109,7 +109,7 @@ export default function CentroControlNormativoPage() {
 
         <p className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3.5 text-[11.5px] text-text-muted">
           <span>Última validación integral: {LAST_INTEGRAL_VALIDATION.when}</span>
-          <span className="font-mono font-semibold text-state-ok-ink">
+          <span className="font-data font-semibold text-state-ok-ink">
             Resultado: {LAST_INTEGRAL_VALIDATION.result}
           </span>
         </p>

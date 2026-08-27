@@ -105,20 +105,33 @@
 
   /* --- typography --------------------------------------------------- */
   /*
-   * Inter carries every text role; JetBrains Mono carries every DATUM — rbd,
-   * montos, fechas, porcentajes, ids. Both are self-hosted by next/font in
-   * `layout.tsx`, which is what injects the `-face` variables below, so there
-   * is no request to Google and no layout shift.
+   * ONE webfont in the whole product: Inter. There is no second family, and
+   * adding one is a decision that has now been made and reverted twice.
    *
-   * ONE sans across the whole product, both areas. Display and UI share the
-   * family — the roles differ by weight, size and tracking — but stay separate
-   * tokens so a display face could be swapped in later without touching body
-   * copy. That swap has been tried once and reverted: the two areas have to
-   * look like one application, and a second family is not what separates them.
+   * What used to be a monospace face is now a ROLE, not a family. A datum —
+   * rbd, montos, fechas, porcentajes, ids — is marked as a datum by TABULAR
+   * FIGURES, weight and tracking, which is the only part of a mono that this
+   * product actually needed. Measured on the served font: proportional Inter
+   * renders `111111` at 97.62px and `000000` at 151.41px, so a money column
+   * does NOT align without `tnum`. With tabular figures both are 155.63px.
+   * That is why `--font-data` is a utility that carries the feature with it,
+   * and not just a family token — a family alone would silently lose the
+   * alignment that the mono was there to provide.
+   *
+   * NOTE: Google Fonts serves Inter with `zero`, `cv01` and `ss02` STRIPPED.
+   * A slashed zero is therefore not available, verified by rendering. Do not
+   * add `font-feature-settings: "zero"` here expecting a slashed zero — it is
+   * silently ignored. Getting one means self-hosting Inter from rsms.me.
+   *
+   * Display and UI share the family — the roles differ by weight, size and
+   * tracking — but stay separate tokens so a display face could be swapped in
+   * later without touching body copy.
    */
   --font-display: var(--font-ui-face), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-ui: var(--font-ui-face), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-data: var(--font-ui-face), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  /* Real code only. The platform's own mono, so it costs zero bytes. */
+  --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 /*
@@ -392,6 +405,18 @@
   }
 }
 
+/*
+ * The DATUM role. Family + tabular figures in one utility, on purpose: the
+ * whole reason a mono was here was column alignment, and a family token alone
+ * would not carry it. Use `font-data` on rbd, montos, fechas, porcentajes and
+ * ids. Do NOT use it on prose.
+ */
+@utility font-data {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
 @layer base {
   /*
    * A flat floor. The theme flip animates the two properties that actually
@@ -412,13 +437,12 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Tabular figures everywhere a number is read in a column. Without this the
-     `1`s in a money column are narrow and the decimal points wander. */
+  /* Real code, file paths, identifiers. The platform mono — no download. */
   code,
   kbd,
   samp,
   pre {
-    font-family: var(--font-mono);
+    font-family: var(--font-code);
     font-variant-numeric: tabular-nums;
   }
 

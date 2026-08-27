@@ -34,7 +34,7 @@ export default function IntegracionSigePage() {
           label="Última consulta a SIGE"
           hint="Consulta programada diaria al servicio web"
           control={
-            <span className="font-mono text-[13px] text-text">
+            <span className="font-data text-[13px] text-text">
               Hoy, 07:45 — 247 RBD consultados
             </span>
           }
@@ -43,7 +43,7 @@ export default function IntegracionSigePage() {
           label="Credenciales de acceso"
           hint="Certificado digital institucional vigente hasta dic 2026"
           control={
-            <Button className="border-border bg-state-pending-wash font-mono text-[11.5px] text-state-pending hover:bg-state-pending-wash">
+            <Button className="border-border bg-state-pending-wash font-data text-[11.5px] text-state-pending hover:bg-state-pending-wash">
               Renovar certificado
             </Button>
           }
@@ -88,7 +88,7 @@ export default function IntegracionSigePage() {
                 id="sige-tolerance"
                 defaultValue="0,50"
                 inputMode="decimal"
-                className="max-w-[120px] font-mono"
+                className="max-w-[120px] font-data"
               />
               <span className="text-[13px] text-text-muted">UF</span>
             </span>

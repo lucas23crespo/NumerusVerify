@@ -30,7 +30,7 @@ export function SubvencionScreenView({ screen }: { screen: SubvencionScreen }) {
         subtitle={screen.subtitle}
         action={
           <div className="flex items-center gap-2">
-            <span className="rounded-capsule bg-brand-wash px-2.5 py-1 font-mono text-[10px] font-semibold text-brand-ink">
+            <span className="rounded-capsule bg-brand-wash px-2.5 py-1 font-data text-[10px] font-semibold text-brand-ink">
               {screen.badge}
             </span>
           </div>
@@ -98,7 +98,7 @@ export function SubvencionScreenView({ screen }: { screen: SubvencionScreen }) {
                 derives the path from the series instead, so the drawing cannot
                 silently disagree with the numbers it claims to plot. */}
               <Sparkline values={screen.evolution} color={SERIES.verify} />
-              <ol className="mt-2 flex justify-between font-mono text-[10px] text-text-faint">
+              <ol className="mt-2 flex justify-between font-data text-[10px] text-text-faint">
                 {EVOLUTION_MONTHS.map((month) => (
                   <li key={month}>{month}</li>
                 ))}

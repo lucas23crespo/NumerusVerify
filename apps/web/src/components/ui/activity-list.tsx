@@ -47,7 +47,7 @@ export function ActivityList({ entries }: { entries: readonly ActivityEntry[] })
                 <b className="font-bold text-text-strong">{entry.strong}</b>
                 {entry.rest}
               </p>
-              <p className="mt-1 font-mono text-[10.5px] text-text-muted">{entry.time}</p>
+              <p className="mt-1 font-data text-[10.5px] text-text-muted">{entry.time}</p>
             </div>
           </li>
         );

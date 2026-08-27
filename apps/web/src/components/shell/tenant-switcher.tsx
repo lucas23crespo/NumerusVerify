@@ -73,7 +73,7 @@ export function TenantSwitcher({ collapsed = false }: { collapsed?: boolean }) {
         <span
           aria-hidden="true"
           className={cn(
-            'flex size-9 shrink-0 items-center justify-center rounded-control font-mono text-[10.5px] font-semibold',
+            'flex size-9 shrink-0 items-center justify-center rounded-control font-data text-[10.5px] font-semibold',
             isAll ? 'bg-surface-hover text-text-muted' : 'bg-brand-wash text-brand-ink',
           )}
         >
@@ -89,7 +89,7 @@ export function TenantSwitcher({ collapsed = false }: { collapsed?: boolean }) {
               <span className="block truncate text-[13px] font-semibold text-text-strong">
                 {scopeLabel(scope)}
               </span>
-              <span className="block truncate font-mono text-[10px] text-text-muted">
+              <span className="block truncate font-data text-[10px] text-text-muted">
                 {scopeDetail(scope)}
               </span>
             </span>
@@ -153,7 +153,7 @@ export function TenantSwitcher({ collapsed = false }: { collapsed?: boolean }) {
         {/* The roster here is whatever the fixtures name. Saying so beats a
             list that looks complete at five entries when the real account has
             847 (CLAUDE.md §6.3). */}
-        <p className="mt-1.5 border-t border-border px-2 pt-2.5 font-mono text-[9.5px] uppercase leading-relaxed tracking-[0.1em] text-text-faint">
+        <p className="mt-1.5 border-t border-border px-2 pt-2.5 font-data text-[9.5px] uppercase leading-relaxed tracking-[0.1em] text-text-faint">
           Prototipo · {ESTABLECIMIENTOS.length} de {TOTAL_ESTABLECIMIENTOS} con datos de
           demostración
         </p>
@@ -186,7 +186,7 @@ function ScopeOption({
     >
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[12.5px] font-semibold text-text-strong">{label}</span>
-        <span className="block truncate font-mono text-[10px] text-text-muted">{detail}</span>
+        <span className="block truncate font-data text-[10px] text-text-muted">{detail}</span>
       </span>
       {/* Selection is marked with a glyph, not only with the highlight —
           colour alone is never a state in this app (CLAUDE.md §6.5). */}

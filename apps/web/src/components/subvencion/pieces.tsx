@@ -107,7 +107,7 @@ export function KpiStrip({ entries }: { entries: readonly KpiStripEntry[] }) {
               {entry.value}
             </p>
             <p className="mt-1 text-[12px] text-text-muted">{entry.label}</p>
-            <p className={cn('mt-1 font-mono text-[10px]', tone.note)}>{entry.note}</p>
+            <p className={cn('mt-1 font-data text-[10px]', tone.note)}>{entry.note}</p>
           </Card>
         );
       })}
@@ -201,7 +201,7 @@ export function CompareThree({
           key={cell.label}
           className={cn('rounded-control border p-3 text-center', cell.className)}
         >
-          <p className="font-mono text-[9px] tracking-[0.06em] uppercase opacity-80">
+          <p className="font-data text-[9px] tracking-[0.06em] uppercase opacity-80">
             {cell.label}
           </p>
           <p className="mt-1.5 font-display text-[18px] font-semibold tabular-nums">{cell.value}</p>
@@ -247,7 +247,7 @@ export function CellBadge({ badge, tone }: { badge: string; tone: string }) {
   return (
     <span
       className={cn(
-        'inline-block rounded-micro px-2 py-0.5 font-mono text-[9.5px] font-semibold tracking-[0.03em]',
+        'inline-block rounded-micro px-2 py-0.5 font-data text-[9.5px] font-semibold tracking-[0.03em]',
         CELL_BADGE[tone] ?? CELL_BADGE['off'],
       )}
     >

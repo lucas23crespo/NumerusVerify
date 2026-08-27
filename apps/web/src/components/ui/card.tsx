@@ -101,7 +101,7 @@ export function Panel({
 /** The small monospace pill in a panel header (`6 MESES`, `PERIODO: JUL 2026`). */
 export function PanelTag({ children }: { children: ReactNode }) {
   return (
-    <span className="shrink-0 rounded-capsule bg-brand-wash px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.04em] text-brand-ink uppercase">
+    <span className="shrink-0 rounded-capsule bg-brand-wash px-2.5 py-1 font-data text-[10px] font-semibold tracking-[0.04em] text-brand-ink uppercase">
       {children}
     </span>
   );

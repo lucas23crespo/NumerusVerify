@@ -81,7 +81,7 @@ export default function HomePage() {
                     />
                     {segment.label}
                   </span>
-                  <span className="font-mono text-[13px] tabular-nums text-text-muted">
+                  <span className="font-data text-[13px] tabular-nums text-text-muted">
                     {segment.percent}%
                   </span>
                 </li>
@@ -97,7 +97,7 @@ export default function HomePage() {
           action={
             <Link
               href="/auditorias"
-              className="shrink-0 rounded-micro border border-brand bg-brand-wash px-3 py-[5px] font-mono text-[10.5px] text-brand-ink transition-colors outline-none hover:bg-brand-wash "
+              className="shrink-0 rounded-micro border border-brand bg-brand-wash px-3 py-[5px] font-data text-[10.5px] text-brand-ink transition-colors outline-none hover:bg-brand-wash "
             >
               VER TODAS →
             </Link>

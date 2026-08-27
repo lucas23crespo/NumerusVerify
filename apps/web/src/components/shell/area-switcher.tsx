@@ -104,7 +104,7 @@ export function AreaSwitcher({ area, collapsed = false }: { area: AreaId; collap
               </span>
               <span
                 className={cn(
-                  'block truncate font-mono text-[9px] tracking-[0.14em] uppercase',
+                  'block truncate font-data text-[9px] tracking-[0.14em] uppercase',
                   current.badgeClass,
                 )}
               >
@@ -165,7 +165,7 @@ export function AreaSwitcher({ area, collapsed = false }: { area: AreaId; collap
 
         {/* Until there is auth, anyone can open either area. Saying so beats a
             switcher that implies a permission check has happened. */}
-        <p className="mt-1.5 border-t border-border px-2 pt-2.5 font-mono text-[9.5px] leading-relaxed tracking-[0.08em] text-text-faint uppercase">
+        <p className="mt-1.5 border-t border-border px-2 pt-2.5 font-data text-[9.5px] leading-relaxed tracking-[0.08em] text-text-faint uppercase">
           Prototipo · sin control de acceso
         </p>
       </div>

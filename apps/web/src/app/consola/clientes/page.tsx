@@ -98,20 +98,20 @@ export default function CarteraPage() {
                       >
                         {row.name}
                       </Link>
-                      <span className="block font-mono text-[10px] text-text-muted">{row.rut}</span>
+                      <span className="block font-data text-[10px] text-text-muted">{row.rut}</span>
                     </span>
                   </span>
                 </Td>
                 <Td className="whitespace-nowrap">{row.tipo}</Td>
                 <Td numeric>
                   <span className="block text-text-strong">{row.colegios}</span>
-                  <span className="block font-mono text-[10px] text-text-muted">
+                  <span className="block font-data text-[10px] text-text-muted">
                     {row.colegiosActivos}
                   </span>
                 </Td>
                 <Td>
                   <span className="block whitespace-nowrap text-text-strong">{row.plan}</span>
-                  <span className="block font-mono text-[10px] whitespace-nowrap text-text-muted">
+                  <span className="block font-data text-[10px] whitespace-nowrap text-text-muted">
                     {row.tarifa}
                   </span>
                 </Td>
@@ -130,7 +130,7 @@ export default function CarteraPage() {
                 <Td>
                   <span className="block whitespace-nowrap text-text-strong">{row.renovacion}</span>
                   {row.renovacionDias && (
-                    <span className="block font-mono text-[10px] text-text-muted">
+                    <span className="block font-data text-[10px] text-text-muted">
                       {row.renovacionDias}
                     </span>
                   )}
@@ -145,7 +145,7 @@ export default function CarteraPage() {
           </tbody>
         </Table>
 
-        <p className="mt-4 border-t border-border pt-3 font-mono text-[11px] text-text-faint uppercase">
+        <p className="mt-4 border-t border-border pt-3 font-data text-[11px] text-text-faint uppercase">
           Mostrando {CLIENT_ROWS.length} de 94 sostenedores
         </p>
       </Panel>

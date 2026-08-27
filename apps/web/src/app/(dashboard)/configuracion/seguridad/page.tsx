@@ -91,7 +91,7 @@ export default function SeguridadPage() {
                           {session.dispositivo}
                         </span>
                         {session.nota && (
-                          <span className="mt-0.5 block font-mono text-[11px] text-text-muted">
+                          <span className="mt-0.5 block font-data text-[11px] text-text-muted">
                             {session.nota}
                           </span>
                         )}

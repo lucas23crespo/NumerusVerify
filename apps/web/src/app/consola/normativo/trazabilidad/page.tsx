@@ -50,7 +50,7 @@ export default function TrazabilidadPage() {
             ['Fecha de consulta', TRACE_QUERY.consultadaEl],
           ].map(([label, value]) => (
             <div key={label}>
-              <dt className="font-mono text-[10px] tracking-[0.05em] text-text-faint uppercase">
+              <dt className="font-data text-[10px] tracking-[0.05em] text-text-faint uppercase">
                 {label}
               </dt>
               <dd className="mt-1 text-[13px] font-semibold text-text-strong">{value}</dd>
@@ -62,31 +62,31 @@ export default function TrazabilidadPage() {
       <Panel title="Resultado de la consulta" className="mb-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <Card className="bg-surface-sunk p-3.5">
-            <p className="font-mono text-[9px] text-text-faint uppercase">Resultado Verify</p>
+            <p className="font-data text-[9px] text-text-faint uppercase">Resultado Verify</p>
             <p className="mt-1.5 font-display text-[18px] font-semibold tabular-nums text-brand-ink">
               {TRACE_RESULT.verify}
             </p>
           </Card>
           <Card className="bg-surface-sunk p-3.5">
-            <p className="font-mono text-[9px] text-text-faint uppercase">Pago MINEDUC</p>
+            <p className="font-data text-[9px] text-text-faint uppercase">Pago MINEDUC</p>
             <p className="mt-1.5 font-display text-[18px] font-semibold tabular-nums text-text-strong">
               {TRACE_RESULT.mineduc}
             </p>
           </Card>
           <Card className="bg-surface-sunk p-3.5">
-            <p className="font-mono text-[9px] text-text-faint uppercase">Diferencia</p>
+            <p className="font-data text-[9px] text-text-faint uppercase">Diferencia</p>
             <p className="mt-1.5 font-display text-[18px] font-semibold tabular-nums text-state-warning-ink">
               {TRACE_RESULT.diff}{' '}
               <span className="text-[11px] font-normal">{TRACE_RESULT.diffPct}</span>
             </p>
           </Card>
           <Card className="bg-surface-sunk p-3.5">
-            <p className="mb-1.5 font-mono text-[9px] text-text-faint uppercase">Estado</p>
+            <p className="mb-1.5 font-data text-[9px] text-text-faint uppercase">Estado</p>
             <NormBadge state={TRACE_RESULT.state} />
             <p className="mt-1.5 text-[10.5px] text-text-muted">{TRACE_RESULT.stateNote}</p>
           </Card>
           <Card className="bg-surface-sunk p-3.5">
-            <p className="font-mono text-[9px] text-text-faint uppercase">Confianza del cálculo</p>
+            <p className="font-data text-[9px] text-text-faint uppercase">Confianza del cálculo</p>
             <p className="mt-1.5 font-display text-[18px] font-semibold tabular-nums text-state-ok-ink">
               {TRACE_RESULT.confidence}%
             </p>
@@ -117,7 +117,7 @@ export default function TrazabilidadPage() {
                   {step.step}
                 </span>
                 <p className="text-[11.5px] font-semibold text-text-strong">{step.title}</p>
-                <p className="mt-1 font-mono text-[12px] font-semibold tabular-nums text-brand-ink">
+                <p className="mt-1 font-data text-[12px] font-semibold tabular-nums text-brand-ink">
                   {step.value}
                 </p>
                 <p className="mt-1 text-[9.5px] leading-snug text-text-muted">{step.sub}</p>
@@ -157,7 +157,7 @@ export default function TrazabilidadPage() {
                   <Td numeric className="font-semibold text-text-strong">
                     {row.value}
                   </Td>
-                  <Td className="font-mono text-[11px] whitespace-nowrap text-text-muted">
+                  <Td className="font-data text-[11px] whitespace-nowrap text-text-muted">
                     {row.origin}
                   </Td>
                 </Tr>
@@ -168,7 +168,7 @@ export default function TrazabilidadPage() {
 
         <div className="flex min-w-0 flex-col gap-4">
           <Panel title="Fórmula aplicada">
-            <p className="rounded-control border border-border bg-surface-sunk p-3 text-center font-mono text-[14px] font-semibold text-text-strong">
+            <p className="rounded-control border border-border bg-surface-sunk p-3 text-center font-data text-[14px] font-semibold text-text-strong">
               {TRACE_FORMULA.expression}
             </p>
             <dl className="mt-3">
@@ -177,11 +177,11 @@ export default function TrazabilidadPage() {
                   key={entry.symbol}
                   className="flex items-baseline gap-2 border-b border-border py-1.5 text-[11.5px] last:border-b-0"
                 >
-                  <dt className="w-7 shrink-0 font-mono font-bold text-brand-ink">
+                  <dt className="w-7 shrink-0 font-data font-bold text-brand-ink">
                     {entry.symbol}
                   </dt>
                   <dd className="flex-1 text-text-muted">{entry.meaning}</dd>
-                  <dd className="font-mono font-semibold tabular-nums text-text-strong">
+                  <dd className="font-data font-semibold tabular-nums text-text-strong">
                     {entry.value}
                   </dd>
                 </div>
@@ -203,7 +203,7 @@ export default function TrazabilidadPage() {
                     className="shrink-0 text-state-ok-ink"
                   />
                   <span className="flex-1">{check}</span>
-                  <span className="font-mono text-[10.5px] font-semibold text-state-ok-ink">
+                  <span className="font-data text-[10.5px] font-semibold text-state-ok-ink">
                     OK
                   </span>
                 </li>
@@ -255,7 +255,7 @@ export default function TrazabilidadPage() {
                 className="flex items-center justify-between gap-3 border-b border-border py-2.5 text-[12px] last:border-b-0"
               >
                 <span className="text-text">{doc}</span>
-                <span className="font-mono text-[10.5px] text-text-faint">Pendiente</span>
+                <span className="font-data text-[10.5px] text-text-faint">Pendiente</span>
               </li>
             ))}
           </ul>

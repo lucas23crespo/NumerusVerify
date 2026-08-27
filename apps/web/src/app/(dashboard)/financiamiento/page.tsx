@@ -134,7 +134,7 @@ function StateBadge({ state, label }: { state: 'ok' | 'review' | 'off'; label: s
     <span
       className={cn(
         'inline-flex items-center gap-1.5 rounded-micro px-2 py-0.5',
-        'font-mono text-[9.5px] font-semibold tracking-[0.03em]',
+        'font-data text-[9.5px] font-semibold tracking-[0.03em]',
         style,
       )}
     >

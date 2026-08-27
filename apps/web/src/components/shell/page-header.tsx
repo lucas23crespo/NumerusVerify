@@ -41,7 +41,7 @@ export function PageHeader({
           <p
             className={
               monoSubtitle
-                ? 'mt-1.5 font-mono text-[13px] text-text-muted'
+                ? 'mt-1.5 font-data text-[13px] text-text-muted'
                 : 'mt-1.5 max-w-2xl text-[13.5px] text-text-muted'
             }
           >

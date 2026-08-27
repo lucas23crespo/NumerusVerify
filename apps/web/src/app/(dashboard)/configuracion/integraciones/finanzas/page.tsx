@@ -34,7 +34,7 @@ export default function IntegracionFinanzasPage() {
           label="Última sincronización"
           hint="Ejecución programada del día"
           control={
-            <span className="font-mono text-[13px] text-text">
+            <span className="font-data text-[13px] text-text">
               Hoy, 08:32 — 847 registros procesados
             </span>
           }
@@ -107,7 +107,7 @@ export default function IntegracionFinanzasPage() {
               {FINANZAS_ACCOUNT_MAP.map((row) => (
                 <Tr key={row.origen}>
                   <Td>{row.origen}</Td>
-                  <Td className="font-mono text-[12px]">{row.cuenta}</Td>
+                  <Td className="font-data text-[12px]">{row.cuenta}</Td>
                   <Td>
                     <Badge tone={row.mapped ? 'ok' : 'warning'}>{row.flujo}</Badge>
                   </Td>

@@ -65,12 +65,12 @@ export default function ReportesPage() {
                 <TextInput
                   aria-label="Fecha de inicio"
                   defaultValue="01-07-2026"
-                  className="font-mono text-xs"
+                  className="font-data text-xs"
                 />
                 <TextInput
                   aria-label="Fecha de término"
                   defaultValue="31-07-2026"
-                  className="font-mono text-xs"
+                  className="font-data text-xs"
                 />
               </div>
             </Field>
@@ -125,7 +125,7 @@ export default function ReportesPage() {
                     Propuesta de voucher contable
                   </p>
                 </div>
-                <p className="text-right font-mono text-[10px] leading-relaxed text-text-muted">
+                <p className="text-right font-data text-[10px] leading-relaxed text-text-muted">
                   N° PROPUESTA: {VOUCHER_PREVIEW.numero}
                   <br />
                   GENERADO: {VOUCHER_PREVIEW.generado}
@@ -162,7 +162,7 @@ export default function ReportesPage() {
                   <tbody>
                     {VOUCHER_PREVIEW.lines.map((line) => (
                       <Tr key={line.cuenta}>
-                        <Td className="font-mono text-[11.5px]">{line.cuenta}</Td>
+                        <Td className="font-data text-[11.5px]">{line.cuenta}</Td>
                         <Td numeric className={line.debe === '—' ? 'text-text-muted' : undefined}>
                           {line.debe}
                         </Td>
@@ -177,7 +177,7 @@ export default function ReportesPage() {
 
               <p className="mt-3 flex items-center justify-between gap-4 text-[12px]">
                 <span className="font-bold text-text">Total cuadrado</span>
-                <span className="flex items-center gap-1.5 font-mono tabular-nums text-state-ok-ink">
+                <span className="flex items-center gap-1.5 font-data tabular-nums text-state-ok-ink">
                   {VOUCHER_PREVIEW.total}
                   <CheckIcon width="13" height="13" />
                 </span>
@@ -194,7 +194,7 @@ export default function ReportesPage() {
                 </span>
                 <div>
                   <p className="text-[12.5px] font-bold text-text-strong">Numerus Finanzas</p>
-                  <p className="mt-px flex items-center gap-1.5 font-mono text-[10.5px] text-state-ok-ink">
+                  <p className="mt-px flex items-center gap-1.5 font-data text-[10.5px] text-state-ok-ink">
                     <CheckIcon width="10" height="10" />
                     Conectado
                   </p>
@@ -231,7 +231,7 @@ export default function ReportesPage() {
                     </Td>
                     <Td>
                       <span
-                        className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold"
+                        className="flex items-center gap-1.5 font-data text-[10.5px] font-semibold"
                         style={{ color: report.color }}
                       >
                         <span
@@ -275,7 +275,7 @@ export default function ReportesPage() {
                         <p className="truncate text-[13px] font-semibold text-text-strong">
                           {schedule.nombre}
                         </p>
-                        <p className="mt-0.5 font-mono text-[10px] tracking-[0.06em] text-text-muted">
+                        <p className="mt-0.5 font-data text-[10px] tracking-[0.06em] text-text-muted">
                           {schedule.frecuencia}
                         </p>
                       </div>

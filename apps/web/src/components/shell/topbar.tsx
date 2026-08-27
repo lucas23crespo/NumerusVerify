@@ -46,7 +46,7 @@ export function Topbar() {
       >
         <SearchIcon width="15" height="15" aria-hidden="true" className="shrink-0" />
         <span className="flex-1 truncate">Buscar RBD, colegio o auditoría…</span>
-        <kbd className="shrink-0 rounded-micro border border-border bg-surface-hover px-1.5 py-0.5 font-mono text-[10px] text-text-faint">
+        <kbd className="shrink-0 rounded-micro border border-border bg-surface-hover px-1.5 py-0.5 font-data text-[10px] text-text-faint">
           ⌘K
         </kbd>
       </button>

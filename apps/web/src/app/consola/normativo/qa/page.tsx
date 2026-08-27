@@ -52,7 +52,7 @@ export default function QaPage() {
                 const clean = row.diff === '0,00';
                 return (
                   <Tr key={row.id}>
-                    <Td className="font-mono whitespace-nowrap text-text-strong">{row.id}</Td>
+                    <Td className="font-data whitespace-nowrap text-text-strong">{row.id}</Td>
                     <Td>
                       <span className="block font-semibold text-text-strong">{row.name}</span>
                       <span className="mt-0.5 block text-[11px] text-text-muted">
@@ -86,7 +86,7 @@ export default function QaPage() {
           tag={<NormBadge state={QA_SELECTED.state} />}
           className="xl:sticky xl:top-24"
         >
-          <p className="mb-3 font-mono text-[12px] text-brand-ink">{QA_SELECTED.id}</p>
+          <p className="mb-3 font-data text-[12px] text-brand-ink">{QA_SELECTED.id}</p>
 
           <CompareThree
             verify={QA_SELECTED.verify}
@@ -133,10 +133,10 @@ export default function QaPage() {
                       : '[&::-webkit-progress-value]:bg-[var(--color-state-warning)]'
                   }`}
                 />
-                <span className="w-[60px] shrink-0 text-right font-mono text-[11px] text-text-muted">
+                <span className="w-[60px] shrink-0 text-right font-data text-[11px] text-text-muted">
                   {engine.passed}/{engine.total}
                 </span>
-                <span className="w-[38px] shrink-0 text-right font-mono text-[11px] text-text-faint">
+                <span className="w-[38px] shrink-0 text-right font-data text-[11px] text-text-faint">
                   {pct}%
                 </span>
               </div>
@@ -147,19 +147,19 @@ export default function QaPage() {
         <Panel title="Resumen de calidad">
           <div className="flex items-center justify-between gap-4 border-b border-border py-2.5 text-[12.5px]">
             <span className="text-text-muted">Casos aprobados</span>
-            <span className="font-mono font-semibold text-state-ok-ink">118 / 126</span>
+            <span className="font-data font-semibold text-state-ok-ink">118 / 126</span>
           </div>
           <div className="flex items-center justify-between gap-4 border-b border-border py-2.5 text-[12.5px]">
             <span className="text-text-muted">En revisión</span>
-            <span className="font-mono font-semibold text-state-warning-ink">6</span>
+            <span className="font-data font-semibold text-state-warning-ink">6</span>
           </div>
           <div className="flex items-center justify-between gap-4 border-b border-border py-2.5 text-[12.5px]">
             <span className="text-text-muted">Reglas sin prueba asociada</span>
-            <span className="font-mono font-semibold text-state-warning-ink">1</span>
+            <span className="font-data font-semibold text-state-warning-ink">1</span>
           </div>
           <div className="flex items-center justify-between gap-4 py-2.5 text-[12.5px]">
             <span className="text-text-muted">Inconsistencias detectadas</span>
-            <span className="font-mono font-semibold text-state-ok-ink">0</span>
+            <span className="font-data font-semibold text-state-ok-ink">0</span>
           </div>
           <p className="mt-3 rounded-control border border-border bg-surface-sunk p-3 text-[11.5px] leading-relaxed text-text-muted">
             Una prueba en revisión no bloquea el cálculo, pero sí la publicación de una nueva

@@ -90,7 +90,7 @@ export function NumiaLauncher() {
             <span className="block font-display text-[14px] leading-tight font-semibold tracking-[0.02em] text-text-strong">
               NUMIA
             </span>
-            <span className="block font-mono text-[9px] tracking-[0.12em] text-[var(--color-series-5)] uppercase">
+            <span className="block font-data text-[9px] tracking-[0.12em] text-[var(--color-series-5)] uppercase">
               Asistente IA
             </span>
           </span>
@@ -115,7 +115,7 @@ export function NumiaLauncher() {
 
           {/* NUMIA is not wired to anything yet. Saying so beats a button that
               opens nothing and makes the whole demo feel broken. */}
-          <p className="mt-2.5 text-center font-mono text-[9.5px] tracking-[0.06em] text-text-faint uppercase">
+          <p className="mt-2.5 text-center font-data text-[9.5px] tracking-[0.06em] text-text-faint uppercase">
             Prototipo · asistente no conectado
           </p>
         </div>

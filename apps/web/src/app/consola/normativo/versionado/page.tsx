@@ -72,7 +72,7 @@ export default function VersionadoPage() {
           <tbody>
             {VERSION_ROWS.map((row) => (
               <Tr key={row.code}>
-                <Td className="font-mono font-semibold whitespace-nowrap text-text-strong">
+                <Td className="font-data font-semibold whitespace-nowrap text-text-strong">
                   {row.code}
                 </Td>
                 <Td>
@@ -92,7 +92,7 @@ export default function VersionadoPage() {
                 ))}
                 <Td>
                   <span className="block text-[12px] text-text-strong">{row.impacto}</span>
-                  <span className="block font-mono text-[10.5px] text-text-muted">
+                  <span className="block font-data text-[10.5px] text-text-muted">
                     {row.colegios}
                   </span>
                 </Td>

@@ -70,7 +70,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
         action={<NormBadge state={FICHA.state} />}
       />
 
-      <div className="mb-4 flex flex-wrap gap-x-5 gap-y-1.5 font-mono text-[11px] text-text-muted">
+      <div className="mb-4 flex flex-wrap gap-x-5 gap-y-1.5 font-data text-[11px] text-text-muted">
         {FICHA.meta.map((entry) => (
           <span key={entry}>{entry}</span>
         ))}
@@ -136,13 +136,13 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
                     {school.name}
                     <NormBadge state={school.state} />
                   </p>
-                  <p className="mt-0.5 font-mono text-[10px] text-text-muted">{school.rbd}</p>
+                  <p className="mt-0.5 font-data text-[10px] text-text-muted">{school.rbd}</p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <p className="font-mono text-[12px] font-semibold text-text-strong">
+                  <p className="font-data text-[12px] font-semibold text-text-strong">
                     {school.metric}
                   </p>
-                  <p className={`font-mono text-[10px] ${DELTA_TONE[school.deltaTone]}`}>
+                  <p className={`font-data text-[10px] ${DELTA_TONE[school.deltaTone]}`}>
                     {school.delta}
                   </p>
                 </div>
@@ -159,7 +159,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
                 <p className="font-display text-[30px] leading-none font-semibold text-text-strong">
                   {FICHA_HEALTH.score}
                 </p>
-                <p className="font-mono text-[10px] text-text-muted">/100</p>
+                <p className="font-data text-[10px] text-text-muted">/100</p>
               </div>
               <div className="min-w-0">
                 <p className="text-[13px] font-semibold text-state-ok-ink">
@@ -173,7 +173,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
               <div key={bar.label} className="mb-2.5">
                 <div className="mb-1 flex items-center justify-between text-[11.5px]">
                   <span className="text-text-muted">{bar.label}</span>
-                  <span className="font-mono font-semibold text-text-strong">{bar.value}%</span>
+                  <span className="font-data font-semibold text-text-strong">{bar.value}%</span>
                 </div>
                 <progress
                   value={bar.value}
@@ -196,7 +196,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
             title="Ecosistema Numerus"
             subtitle={`${FICHA_ECOSYSTEM.activeCount} de ${FICHA_ECOSYSTEM.totalCount} soluciones activas`}
           >
-            <p className="mb-2 font-mono text-[9.5px] tracking-[0.06em] text-text-faint uppercase">
+            <p className="mb-2 font-data text-[9.5px] tracking-[0.06em] text-text-faint uppercase">
               Activas
             </p>
             <ul className="mb-4">
@@ -215,7 +215,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
                 </li>
               ))}
             </ul>
-            <p className="mb-2 font-mono text-[9.5px] tracking-[0.06em] text-text-faint uppercase">
+            <p className="mb-2 font-data text-[9.5px] tracking-[0.06em] text-text-faint uppercase">
               Oportunidades
             </p>
             <ul>
@@ -240,7 +240,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
           <Panel
             title="Atención requerida"
             tag={
-              <span className="rounded-capsule bg-state-warning-wash px-2.5 py-1 font-mono text-[10px] font-semibold text-state-warning-ink">
+              <span className="rounded-capsule bg-state-warning-wash px-2.5 py-1 font-data text-[10px] font-semibold text-state-warning-ink">
                 {FICHA_ATTENTION.length}
               </span>
             }
@@ -272,7 +272,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
                 { label: 'Pendiente', value: FICHA_FINANCE.pendiente, tone: 'text-state-ok-ink' },
               ].map((cell) => (
                 <Card key={cell.label} className="bg-surface-sunk p-2.5 text-center">
-                  <p className="font-mono text-[9px] text-text-faint uppercase">{cell.label}</p>
+                  <p className="font-data text-[9px] text-text-faint uppercase">{cell.label}</p>
                   <p className={`mt-1 font-display text-[15px] font-semibold ${cell.tone}`}>
                     {cell.value}
                   </p>
@@ -280,12 +280,12 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
               ))}
             </div>
 
-            <p className="mb-1.5 font-mono text-[9.5px] tracking-[0.06em] text-text-faint uppercase">
+            <p className="mb-1.5 font-data text-[9.5px] tracking-[0.06em] text-text-faint uppercase">
               Próxima facturación
             </p>
             <div className="flex items-center justify-between gap-3 rounded-control border border-border bg-surface-sunk p-3 text-[12px]">
               <span className="text-text-strong">{FICHA_FINANCE.nextDate}</span>
-              <span className="font-mono text-text-muted">{FICHA_FINANCE.nextAmount}</span>
+              <span className="font-data text-text-muted">{FICHA_FINANCE.nextAmount}</span>
             </div>
           </Panel>
         </div>

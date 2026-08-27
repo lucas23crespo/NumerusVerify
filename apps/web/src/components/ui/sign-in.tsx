@@ -173,7 +173,7 @@ export function SignInPage({
             className="animate-element relative my-6 flex items-center justify-center"
           >
             <span className="w-full border-t border-border" />
-            <span className="absolute bg-canvas px-3 font-mono text-[10.5px] tracking-[0.08em] text-text-muted uppercase">
+            <span className="absolute bg-canvas px-3 font-data text-[10.5px] tracking-[0.08em] text-text-muted uppercase">
               o continuar con
             </span>
           </div>
@@ -192,7 +192,7 @@ export function SignInPage({
               than a client believing the prototype checked a credential. */}
           <p
             style={{ animationDelay: '720ms' }}
-            className="animate-element mt-6 rounded-control bg-state-pending-wash px-3.5 py-2.5 text-center font-mono text-[10.5px] leading-relaxed tracking-[0.06em] text-state-pending-ink uppercase"
+            className="animate-element mt-6 rounded-control bg-state-pending-wash px-3.5 py-2.5 text-center font-data text-[10.5px] leading-relaxed tracking-[0.06em] text-state-pending-ink uppercase"
           >
             Prototipo · sin autenticación — cualquier acceso entra a la demo
           </p>

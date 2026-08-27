@@ -84,17 +84,17 @@ export default function SuscripcionesPage() {
                   >
                     {row.name}
                   </Link>
-                  <span className="block font-mono text-[10px] text-text-muted">{row.rut}</span>
+                  <span className="block font-data text-[10px] text-text-muted">{row.rut}</span>
                 </Td>
                 <Td className="whitespace-nowrap">{row.plan}</Td>
-                <Td className="font-mono text-[11px] whitespace-nowrap">{row.tarifa}</Td>
+                <Td className="font-data text-[11px] whitespace-nowrap">{row.tarifa}</Td>
                 <Td className="whitespace-nowrap">{row.colegios}</Td>
                 <Td>
-                  <span className="block font-mono font-semibold text-text-strong">
+                  <span className="block font-data font-semibold text-text-strong">
                     {row.licencias}
                   </span>
                   <span
-                    className={`block font-mono text-[10px] ${
+                    className={`block font-data text-[10px] ${
                       row.licenciasEstado === 'Asignadas'
                         ? 'text-text-muted'
                         : 'text-state-warning-ink'
@@ -110,7 +110,7 @@ export default function SuscripcionesPage() {
                 <Td>
                   <span className="block whitespace-nowrap text-text-strong">{row.renovacion}</span>
                   {row.renovacionDias && (
-                    <span className="block font-mono text-[10px] text-text-muted">
+                    <span className="block font-data text-[10px] text-text-muted">
                       {row.renovacionDias}
                     </span>
                   )}
@@ -123,7 +123,7 @@ export default function SuscripcionesPage() {
           </tbody>
         </Table>
 
-        <p className="mt-4 border-t border-border pt-3 font-mono text-[11px] text-text-faint uppercase">
+        <p className="mt-4 border-t border-border pt-3 font-data text-[11px] text-text-faint uppercase">
           Mostrando {SUBSCRIPTION_ROWS.length} de 155 suscripciones
         </p>
       </Panel>

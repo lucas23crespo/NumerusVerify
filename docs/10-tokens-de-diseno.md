@@ -87,14 +87,15 @@ property. Al portar hay que promoverlos a tokens de la escala categórica.
 ## 2. Tipografía
 
 La familia principal es **San Francisco**, de Apple, tomada del *system stack* — no se
-descarga. Inter e IBM Plex Mono quedan como respaldo para todo lo que no sea un
-dispositivo Apple.
+descarga. Inter queda como respaldo para todo lo que no sea un dispositivo Apple, y
+es **la única webfont del producto**: no hay una segunda familia.
 
 | Familia | Token | Rol | Pesos usados |
 |---|---|---|---|
 | **SF Pro** → Inter | `--font-display` | Display: marca, título de página, título de panel, valor KPI, avatar | 600, 700 |
 | **SF Pro** → Inter | `--font-ui` | UI: cuerpo y celdas de tabla (400), botones y labels (500), énfasis (600) | 400, 500, 600 |
-| **SF Mono** → IBM Plex Mono | `--font-mono` | Datos: cifras, RBD, montos, timestamps, labels en versalita, badges, tags | 400, 500, 600 |
+| **SF Pro** → Inter | `--font-data` | Datos: cifras, RBD, montos, timestamps, labels en versalita, badges, tags. **Utility, no solo familia** — arrastra `tabular-nums` | 400, 600 |
+| *(sistema)* | `--font-code` | Código real: `code`, `kbd`, `samp`, `pre`. Mono del sistema, cero descarga | — |
 
 ### Por qué SF no se auto-hospeda
 
@@ -110,14 +111,31 @@ elige **solo** el tamaño óptico correcto — SF Pro Display para texto grande,
 para cuerpo — algo que una copia auto-hospedada solo podría imitar cargando dos familias
 y conmutando por breakpoint.
 
-Fuera de Apple la cadena cae en Inter (variable, un archivo cubre 400–600) e IBM Plex
-Mono, que es lo más cercano a SF disponible con licencia abierta. El navegador solo
-descarga una webfont que efectivamente usa para pintar, así que un Mac o un iPhone
-resuelven SF primero y no pagan por ninguna de las dos.
+Fuera de Apple la cadena cae en Inter (variable, un archivo cubre 400–600), que es lo
+más cercano a SF disponible con licencia abierta. El navegador solo descarga una
+webfont que efectivamente usa para pintar, así que un Mac o un iPhone resuelven SF
+primero y no pagan por ella.
 
-**La regla implícita más importante del sistema:** *todo dato es monoespaciado*. RBD,
-montos UF, fechas, porcentajes, nombres de archivo, números de voucher. Esto no está
-escrito en ningún lado del mockup pero se cumple en las 9 pantallas.
+**La regla implícita más importante del sistema:** *todo dato se distingue del texto*.
+RBD, montos UF, fechas, porcentajes, nombres de archivo, números de voucher. Esto no
+está escrito en ningún lado del mockup pero se cumple en las 9 pantallas.
+
+Lo que **cambió** es cómo se distingue. Antes por familia — una monoespaciada. Ahora
+por **cifras tabulares**, peso y tracking, dentro de la misma familia. El motivo es que
+de una mono este producto solo usaba una cosa: que la columna de montos cuadre. Medido
+sobre la fuente servida, Inter proporcional pinta `111111` en 97,62px y `000000` en
+151,41px — una columna de dinero **no** alinea. Con `tabular-nums` ambas miden 155,63px.
+
+> Por eso `font-data` está declarado con `@utility` y no como un token de familia
+> suelto: la feature viaja **con** la familia. Un `--font-data` que solo fijara
+> `font-family` perdería en silencio la alineación, que era justamente lo que la mono
+> estaba aportando.
+
+> **Cero rasgado: no disponible.** Google Fonts sirve Inter con `zero`, `cv01` y `ss02`
+> **removidos** — verificado renderizando las tres variantes, salen idénticas. No sirve
+> agregar `font-feature-settings: "zero"`; se ignora. Conseguir un `0` rasgado exigiría
+> auto-hospedar Inter desde rsms.me. Queda como decisión abierta si la ambigüedad
+> `0`/`O` en un RBD llega a doler.
 
 Display y UI comparten familia: la jerarquía la dan **el peso y el tamaño**, no el
 contraste entre dos tipografías. Aun así los tokens siguen separados — `--font-display`
@@ -126,7 +144,8 @@ tocar cada componente.
 
 > **Nota histórica:** los mockups de `docs/mockups/` usan **Bricolage Grotesque** para
 > display y **Sora** para UI, y cargan IBM Plex Mono como fuente de datos. Ninguna de
-> las tres es ya la familia principal. Los mockups no se regeneraron: **para tipografía
+> las tres se usa. Tampoco hay ya ninguna mono descargada: se probó JetBrains Mono y
+> después Geist Mono, y ambas se revirtieron a favor de una sola familia. Los mockups no se regeneraron: **para tipografía
 > manda este documento**.
 
 ### Escala tipográfica observada

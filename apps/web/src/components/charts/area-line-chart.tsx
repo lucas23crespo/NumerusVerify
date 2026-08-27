@@ -214,7 +214,7 @@ export function AreaLineChart({
               y="212"
               fontSize="11"
               fill={index === active ? 'var(--color-text-strong)' : 'var(--color-text-muted)'}
-              fontFamily="var(--font-mono)"
+              fontFamily="var(--font-data)"
               textAnchor={index === 0 ? 'start' : index === labels.length - 1 ? 'end' : 'middle'}
             >
               {label}
@@ -241,7 +241,7 @@ export function AreaLineChart({
                   : 'translateX(14px)',
             }}
           >
-            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-text-muted">
+            <p className="font-data text-[10px] uppercase tracking-[0.12em] text-text-muted">
               {activeLabel}
             </p>
             <ul className="mt-1.5 flex flex-col gap-1">
@@ -252,14 +252,14 @@ export function AreaLineChart({
                     className="size-2 shrink-0 rounded-full"
                     style={{ background: line.color }}
                   />
-                  <span className="flex-1 font-mono text-[10.5px] text-text-muted">{line.key}</span>
-                  <span className="font-mono text-[12px] font-semibold tabular-nums text-text-strong">
+                  <span className="flex-1 font-data text-[10.5px] text-text-muted">{line.key}</span>
+                  <span className="font-data text-[12px] font-semibold tabular-nums text-text-strong">
                     {NUMBER.format(line.values[active] ?? 0)}
                   </span>
                 </li>
               ))}
             </ul>
-            <p className="mt-1.5 border-t border-border pt-1.5 text-right font-mono text-[9.5px] uppercase tracking-[0.1em] text-text-faint">
+            <p className="mt-1.5 border-t border-border pt-1.5 text-right font-data text-[9.5px] uppercase tracking-[0.1em] text-text-faint">
               {unit}
             </p>
           </div>
@@ -277,7 +277,7 @@ export function AreaLineChart({
 
       <ul className="mt-4 flex flex-wrap items-center gap-5">
         {lines.map((line) => (
-          <li key={line.key} className="flex items-center gap-2 font-mono text-xs text-text-muted">
+          <li key={line.key} className="flex items-center gap-2 font-data text-xs text-text-muted">
             <span
               aria-hidden="true"
               className="size-2 rounded-full"
@@ -286,7 +286,7 @@ export function AreaLineChart({
             {line.key}
           </li>
         ))}
-        <li className="ml-auto font-mono text-[10px] uppercase tracking-[0.1em] text-text-faint">
+        <li className="ml-auto font-data text-[10px] uppercase tracking-[0.1em] text-text-faint">
           ← → para recorrer
         </li>
       </ul>

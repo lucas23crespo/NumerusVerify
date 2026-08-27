@@ -46,7 +46,7 @@ export default function CargaAsistenciaPage() {
               <Button variant="primary" className="mt-3">
                 Seleccionar archivo
               </Button>
-              <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.1em] text-text-faint">
+              <p className="mt-2 font-data text-[10px] uppercase tracking-[0.1em] text-text-faint">
                 Formatos aceptados: .xlsx · .csv · .xml (SIGE)
               </p>
             </div>
@@ -70,7 +70,7 @@ export default function CargaAsistenciaPage() {
                     <p className="truncate text-[13px] font-semibold text-text-strong">
                       {file.name}
                     </p>
-                    <p className="mt-0.5 font-mono text-[10.5px] uppercase tracking-[0.06em] text-text-muted">
+                    <p className="mt-0.5 font-data text-[10.5px] uppercase tracking-[0.06em] text-text-muted">
                       {file.meta}
                     </p>
                     {file.progress !== undefined && (
@@ -163,7 +163,7 @@ export default function CargaAsistenciaPage() {
                 >
                   <span className="text-[13px] text-text-muted">{row.label}</span>
                   <span
-                    className={`font-mono text-[15px] font-semibold tabular-nums ${SUMMARY_TONE[row.tone]}`}
+                    className={`font-data text-[15px] font-semibold tabular-nums ${SUMMARY_TONE[row.tone]}`}
                   >
                     {row.value}
                   </span>
