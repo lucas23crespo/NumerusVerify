@@ -1,0 +1,1550 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planos Numerus Verify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ============ TOKENS ============
+     La paleta de este deck son los tokens reales de Numerus Verify.
+     Tema oscuro: --blue-black #0A0F1F, --blue-grey #7A88B8, --blue-primary #1E3FD4.
+     Tema claro: derivado semántico (superficie + texto), como manda el contrato de temas. */
+  :root{
+    --bg:#F5F6FA;
+    --surface:#FFFFFF;
+    --surface-2:#ECEFF6;
+    --ink:#0A1650;              /* --blue-dark */
+    --ink-muted:#4A5578;
+    --line:rgba(30,63,212,0.16);
+    --accent:#1E3FD4;           /* --blue-primary */
+    --accent-ink:#FFFFFF;
+    --accent-soft:#E7EBFB;      /* --blue-tint */
+    --warn:#C94E2E;             /* --ember-red */
+    --warn-bg:#FBEAE8;
+    --warn-ink:#7A1F17;
+
+    /* Siete slots de color. En este deck significan capas del sistema. */
+    --layer-layout:#1E3FD4;    --layer-layout-bg:#E7EBFB;    --layer-layout-ink:#0A1650;   /* web    */
+    --layer-page:#C2410C;      --layer-page-bg:#FDEAD8;      --layer-page-ink:#7C2D12;     /* api    */
+    --layer-container:#6B4E9E; --layer-container-bg:#EDE7F7; --layer-container-ink:#3B2A5C;/* engine */
+    --layer-component:#0F766E; --layer-component-bg:#CCFBF1; --layer-component-ink:#134E4A;/* datos  */
+    --layer-data:#B45309;      --layer-data-bg:#FEF3C7;      --layer-data-ink:#78350F;     /* reglas */
+    --layer-core:#334155;      --layer-core-bg:#E2E8F0;      --layer-core-ink:#1E293B;     /* infra  */
+    --layer-shared:#4F46E5;    --layer-shared-bg:#E7E9FD;    --layer-shared-ink:#2A2585;   /* shared */
+
+    /* Tipografía: SF Pro del sistema, Inter de respaldo. Una sola familia.
+       El mono existe solo para código real (--font-code), nunca para datos. */
+    --font-display:-apple-system, BlinkMacSystemFont, 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-body:-apple-system, BlinkMacSystemFont, 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-data:-apple-system, BlinkMacSystemFont, 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-code:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0A0F1F; --surface:#10152B; --surface-2:#0D1226;
+      --ink:#FFFFFF; --ink-muted:#7A88B8;
+      --line:rgba(255,255,255,0.10);
+      --accent:#8FB1FF; --accent-ink:#0A0F1F; --accent-soft:rgba(30,63,212,0.22);
+      --warn:#E88168; --warn-bg:rgba(201,78,46,0.18); --warn-ink:#FFD9D4;
+
+      --layer-layout:#8FB1FF;    --layer-layout-bg:rgba(143,177,255,0.16);    --layer-layout-ink:#DCE7FF;
+      --layer-page:#E8935C;      --layer-page-bg:rgba(232,147,92,0.16);       --layer-page-ink:#FFE3CC;
+      --layer-container:#9678C9; --layer-container-bg:rgba(150,120,201,0.20); --layer-container-ink:#EADFFB;
+      --layer-component:#5FD8CB; --layer-component-bg:rgba(95,216,203,0.16);  --layer-component-ink:#DAF7F2;
+      --layer-data:#E8A63D;      --layer-data-bg:rgba(232,166,61,0.16);       --layer-data-ink:#FFEBC7;
+      --layer-core:#B7C1D1;      --layer-core-bg:rgba(183,193,209,0.16);      --layer-core-ink:#E7EAEF;
+      --layer-shared:#8FA6F0;    --layer-shared-bg:rgba(143,166,240,0.16);    --layer-shared-ink:#E0E7FF;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0A0F1F; --surface:#10152B; --surface-2:#0D1226;
+    --ink:#FFFFFF; --ink-muted:#7A88B8;
+    --line:rgba(255,255,255,0.10);
+    --accent:#8FB1FF; --accent-ink:#0A0F1F; --accent-soft:rgba(30,63,212,0.22);
+    --warn:#E88168; --warn-bg:rgba(201,78,46,0.18); --warn-ink:#FFD9D4;
+
+    --layer-layout:#8FB1FF;    --layer-layout-bg:rgba(143,177,255,0.16);    --layer-layout-ink:#DCE7FF;
+    --layer-page:#E8935C;      --layer-page-bg:rgba(232,147,92,0.16);       --layer-page-ink:#FFE3CC;
+    --layer-container:#9678C9; --layer-container-bg:rgba(150,120,201,0.20); --layer-container-ink:#EADFFB;
+    --layer-component:#5FD8CB; --layer-component-bg:rgba(95,216,203,0.16);  --layer-component-ink:#DAF7F2;
+    --layer-data:#E8A63D;      --layer-data-bg:rgba(232,166,61,0.16);       --layer-data-ink:#FFEBC7;
+    --layer-core:#B7C1D1;      --layer-core-bg:rgba(183,193,209,0.16);      --layer-core-ink:#E7EAEF;
+    --layer-shared:#8FA6F0;    --layer-shared-bg:rgba(143,166,240,0.16);    --layer-shared-ink:#E0E7FF;
+  }
+  /* ============ BASE ============ */
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg); color:var(--ink); font-family:var(--font-body); -webkit-font-smoothing:antialiased;}
+  h1,h2,h3{font-family:var(--font-display); margin:0; text-wrap:balance; letter-spacing:-0.01em;}
+  p{margin:0;}
+  a{color:var(--accent);}
+  ::selection{background:var(--accent-soft);}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:2px;}
+  code, .mono{font-family:var(--font-code);}
+
+  .kicker{
+    font-family:var(--font-data); text-transform:uppercase; letter-spacing:0.12em;
+    font-size:0.72rem; color:var(--accent); font-weight:500; margin:0 0 0.5rem;
+  }
+  .slide-title{font-size:clamp(1.6rem, 3vw, 2.5rem); font-weight:700; line-height:1.12;}
+  .rule{border:none; border-top:1px solid var(--line); margin:1rem 0;}
+
+  .chip{
+    display:inline-flex; align-items:center; gap:0.4em;
+    font-family:var(--font-data); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.06em;
+    padding:0.22rem 0.55rem; border-radius:3px;
+    background:var(--layer-bg); color:var(--layer-ink); border:1px solid var(--layer);
+    font-weight:500; white-space:nowrap;
+  }
+  .chip::before{content:""; width:0.5rem; height:0.5rem; border-radius:1px; background:var(--layer); display:inline-block;}
+  .pill-list{display:flex; flex-wrap:wrap; gap:0.5rem; justify-content:center;}
+
+  .mono-block{
+    font-family:var(--font-code); font-size:0.8rem; line-height:1.6;
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    padding:0.9rem 1.1rem; overflow-x:auto; white-space:pre; color:var(--ink); text-align:left;
+  }
+  .mono-block .cm{color:var(--ink-muted);}
+
+  /* ============ DECK CHROME ============ */
+  .deck{position:relative; height:100dvh; width:100vw; overflow:hidden;}
+  .viewport{height:100%; width:100%; overflow:hidden;}
+  .track{display:flex; height:100%; transition:transform 0.55s cubic-bezier(.4,0,.2,1);}
+  @media (prefers-reduced-motion: reduce){ .track{transition:none;} }
+  .slide{flex:0 0 100vw; height:100%; overflow-y:auto; position:relative; display:flex; flex-direction:column;}
+
+  .slide-inner{
+    flex:1; width:100%; max-width:1360px; margin:0 auto;
+    padding:clamp(2.4rem,7vw,3.6rem) clamp(1.4rem,6vw,4.6rem) clamp(1.2rem,3vw,2rem);
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+  }
+  .slide-inner .head{width:100%; flex:none;}
+  .stage{
+    flex:1; width:100%; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:1.1rem; min-height:0;
+  }
+
+  .sheet-tag{
+    position:absolute; top:clamp(1.1rem,3vw,1.8rem); left:clamp(1.4rem,6vw,4.6rem);
+    font-family:var(--font-data); font-size:0.78rem; letter-spacing:0.08em; color:var(--ink-muted);
+  }
+  .title-block{
+    display:flex; justify-content:space-between; gap:1rem;
+    padding:0.7rem clamp(1.4rem,6vw,4.6rem);
+    border-top:1px solid var(--line);
+    font-family:var(--font-data); font-size:0.7rem; color:var(--ink-muted);
+    letter-spacing:0.04em; flex-wrap:wrap;
+  }
+  .title-block b{color:var(--ink); font-weight:500;}
+
+  .chrome-top{position:fixed; top:0; left:0; width:100%; height:3px; z-index:30; background:var(--line);}
+  .chrome-top .fill{height:100%; width:0%; background:var(--accent); transition:width 0.4s ease;}
+
+  .chrome-bottom{
+    position:fixed; bottom:0; left:0; width:100%; z-index:30;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0.7rem 1.1rem; background:linear-gradient(to top, var(--bg) 55%, transparent);
+    pointer-events:none;
+  }
+  .chrome-bottom > *{pointer-events:auto;}
+  .nav-btns{display:flex; gap:0.5rem;}
+  .nav-btn{
+    font-family:var(--font-data); font-size:0.85rem; background:var(--surface); color:var(--ink);
+    border:1px solid var(--line); border-radius:3px; padding:0.45rem 0.8rem; cursor:pointer;
+  }
+  .nav-btn:hover{border-color:var(--accent); color:var(--accent);}
+  .nav-btn:disabled{opacity:0.35; cursor:default;}
+  .counter{font-family:var(--font-data); font-size:0.78rem; color:var(--ink-muted);}
+  .menu-btn{
+    font-family:var(--font-data); font-size:0.78rem; background:transparent; color:var(--ink-muted);
+    border:1px solid var(--line); border-radius:3px; padding:0.45rem 0.8rem; cursor:pointer;
+  }
+  .menu-btn:hover{color:var(--accent); border-color:var(--accent);}
+
+  .menu-overlay{
+    position:fixed; inset:0; z-index:40;
+    background:color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter:blur(6px); display:none; overflow-y:auto; padding:clamp(2rem,6vw,5rem);
+  }
+  .menu-overlay.open{display:block;}
+  .menu-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1.6rem;}
+  .menu-grid{display:grid; grid-template-columns:1fr; gap:2.4rem; text-align:left;}
+  @media (min-width:800px){.menu-grid{grid-template-columns:1fr 1fr;}}
+  .menu-part-title{font-family:var(--font-data); text-transform:uppercase; letter-spacing:0.1em; font-size:0.78rem; color:var(--accent); margin-bottom:0.8rem;}
+  .menu-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column;}
+  .menu-list button{
+    all:unset; display:flex; gap:0.8rem; align-items:baseline;
+    padding:0.5rem 0.3rem; width:100%; cursor:pointer; border-radius:3px;
+    font-family:var(--font-body); font-size:0.94rem; color:var(--ink);
+  }
+  .menu-list button:hover, .menu-list button:focus-visible{background:var(--accent-soft); color:var(--accent);}
+  .menu-list .tag{font-family:var(--font-data); font-size:0.72rem; color:var(--ink-muted); min-width:2.6em;}
+
+  /* ============ DIAGRAM PARTS ============ */
+  .stack-flow{display:flex; flex-direction:column; align-items:stretch; gap:0; width:100%; max-width:480px;}
+  .stack-node{
+    border:1px solid var(--layer); background:var(--layer-bg); color:var(--layer-ink);
+    border-radius:3px; padding:0.75rem 1rem; font-family:var(--font-data); font-size:0.85rem; text-align:center;
+  }
+  .stack-node > b{font-family:var(--font-display); font-size:1.02rem; display:block; margin-bottom:0.1rem;}
+  .stack-node small{font-family:var(--font-body); color:inherit; opacity:0.85; display:block;}
+  .stack-node .path{font-family:var(--font-data); font-size:0.68rem; opacity:0.7; display:block; margin-top:0.15rem;}
+  .stack-arrow{align-self:center; font-family:var(--font-data); color:var(--ink-muted); font-size:0.75rem; padding:0.3rem 0;}
+  .stack-row{display:flex; gap:0.6rem;}
+  .stack-row > .stack-node{flex:1;}
+
+  .tree{font-family:var(--font-code); font-size:0.84rem; line-height:1.8; color:var(--ink); text-align:left; display:inline-block;}
+  .tree .dot{display:inline-block; width:0.55rem; height:0.55rem; border-radius:1px; margin-right:0.5rem; background:var(--layer);}
+  .tree .dim{color:var(--ink-muted);}
+
+  .cascade{
+    font-family:var(--font-code); font-size:0.82rem; line-height:1.85; text-align:left;
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    padding:1rem 1.2rem; overflow-x:auto; white-space:pre; max-width:100%;
+  }
+  .cascade .yes{color:var(--layer-component);}
+  .cascade .no{color:var(--warn);}
+  .cascade .res{font-weight:600;}
+  .cascade .extra{color:var(--ink-muted);}
+
+  .anatomy{display:flex; align-items:baseline; justify-content:center; font-family:var(--font-code); font-size:clamp(1.3rem,3.4vw,2.1rem);}
+  .anatomy span{padding:0.1em 0.06em;}
+  .b{color:var(--layer-layout); font-weight:600;}
+  .e{color:var(--layer-component); font-weight:600;}
+  .m{color:var(--layer-page); font-weight:600;}
+  .anatomy .b{background:var(--layer-layout-bg);}
+  .anatomy .e{background:var(--layer-component-bg);}
+  .anatomy .m{background:var(--layer-page-bg);}
+
+  .swatch-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:0.7rem; width:100%; max-width:640px;}
+  .swatch{border:1px solid var(--line); border-radius:3px; overflow:hidden; background:var(--surface); text-align:left;}
+  .swatch-color{height:2.2rem;}
+  .swatch-label{padding:0.4rem 0.6rem; font-family:var(--font-data); font-size:0.72rem; color:var(--ink-muted);}
+  .swatch-label b{color:var(--ink); font-weight:500; font-size:0.76rem; display:block;}
+
+  .space-scale{display:flex; flex-direction:column; gap:0.45rem; width:100%; max-width:380px;}
+  .space-row{display:grid; grid-template-columns:5.4em 1fr 3.2em; align-items:center; gap:0.6rem; font-family:var(--font-data); font-size:0.74rem; color:var(--ink-muted); text-align:left;}
+  .space-bar{height:0.85rem; background:var(--accent); border-radius:2px;}
+
+  .flow-steps{display:flex; flex-wrap:wrap; gap:0; align-items:stretch; justify-content:center;}
+  .flow-step{
+    border:1px solid var(--layer); background:var(--layer-bg); color:var(--layer-ink);
+    border-radius:3px; padding:0.75rem 0.95rem; min-width:140px; flex:1; text-align:center;
+  }
+  .flow-step > b{display:block; font-family:var(--font-display); font-size:0.98rem; margin-bottom:0.15rem;}
+  .flow-step small{font-family:var(--font-body); opacity:0.85; display:block;}
+  .flow-sep{display:flex; align-items:center; padding:0 0.4rem; color:var(--ink-muted); font-family:var(--font-data);}
+
+  .compare-grid{display:grid; grid-template-columns:1fr; gap:0.8rem; width:100%; max-width:760px;}
+  @media (min-width:640px){.compare-grid{grid-template-columns:1fr 1fr;}}
+  .compare-col{border-radius:3px; padding:0.85rem 1rem; border:1px solid var(--line); text-align:left;}
+  .compare-col.bad{border-color:var(--warn); background:var(--warn-bg);}
+  .compare-col.good{border-color:var(--layer-component); background:var(--layer-component-bg);}
+  .compare-col .tag{font-family:var(--font-data); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.08em; display:block; margin-bottom:0.4rem;}
+  .compare-col.bad .tag{color:var(--warn);}
+  .compare-col.good .tag{color:var(--layer-component-ink);}
+  .compare-col code{font-size:0.78rem; display:block; word-break:break-word;}
+  .compare-col .note{font-size:0.74rem; color:var(--ink-muted); font-family:var(--font-data); display:block; margin-top:0.3rem;}
+
+  .kv{display:flex; flex-direction:column; text-align:left;}
+  .kv-row{display:flex; justify-content:space-between; align-items:baseline; gap:0.8rem; padding:0.35rem 0; font-size:0.82rem; border-top:1px solid rgba(120,120,120,0.15);}
+  .kv-row:first-child{border-top:none; padding-top:0;}
+  .kv-row .k{font-family:var(--font-data); font-size:0.64rem; text-transform:uppercase; letter-spacing:0.05em; opacity:0.75;}
+  .kv-row .v{text-align:right; font-weight:600; font-size:0.82rem;}
+
+  .mini-grid{display:grid; grid-template-columns:1fr; gap:1rem; width:100%; max-width:820px;}
+  @media (min-width:700px){.mini-grid{grid-template-columns:1fr 1fr;}}
+  .mini-grid > div{display:flex; flex-direction:column; align-items:center; gap:0.7rem;}
+
+  .mini-page{border:1.5px dashed var(--line); border-radius:4px; padding:0.85rem; display:flex; flex-direction:column; gap:0.5rem; align-items:center; width:100%;}
+  .mini-page .row{display:flex; gap:0.5rem; width:100%;}
+  .mini-page .blk{
+    flex:1; border-radius:2px; padding:0.55rem 0.6rem; text-align:center;
+    font-family:var(--font-data); font-size:0.72rem; font-weight:500;
+    border:1px solid var(--layer); background:var(--layer-bg); color:var(--layer-ink);
+  }
+
+  .growth{display:flex; flex-direction:column; gap:0.35rem; width:100%; max-width:460px;}
+  .growth-row{display:grid; grid-template-columns:4.6em 1fr 3.4em; align-items:center; gap:0.5rem; font-family:var(--font-data); font-size:0.7rem; color:var(--ink-muted); text-align:left;}
+  .growth-bar{height:1rem; border-radius:2px; background:var(--accent); opacity:0.5;}
+  .growth-row.hot{color:var(--warn-ink); font-weight:600;}
+  .growth-row.hot .growth-bar{background:var(--warn); opacity:1;}
+
+  .xbreak{font-family:var(--font-data); font-size:1.3rem; color:var(--warn); font-weight:600;}
+
+  /* ============ EXAMPLE PANELS: código + css + preview ============ */
+  .example-grid{display:grid; grid-template-columns:1fr; gap:1.1rem; width:100%; max-width:920px; text-align:left; align-items:start;}
+  @media (min-width:760px){ .example-grid{grid-template-columns:0.85fr 1.15fr; align-items:center;} }
+  .example-code{display:flex; flex-direction:column; gap:0.6rem;}
+  .code-label{font-family:var(--font-data); font-size:0.62rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-muted); margin-bottom:0.25rem; display:block;}
+  .example-preview{display:flex; align-items:center; justify-content:center; flex-direction:column; gap:0.7rem;}
+
+  .demo-frame{position:relative; border-radius:4px; margin-top:1rem;}
+  .demo-frame.is-block{border:1.5px solid var(--line); padding:1.1rem 0.9rem 0.8rem; background:var(--surface);}
+  .demo-frame.is-element{border:1.5px dashed var(--line); padding:0.6rem 0.6rem 0.5rem;}
+  .demo-frame.is-mix{border:1.5px solid var(--layer-container); padding:0.5rem 0.6rem 0.45rem;}
+  .demo-tag{
+    position:absolute; top:-0.62rem; left:0.5rem;
+    background:var(--surface); border:1px solid var(--line); color:var(--ink-muted);
+    font-family:var(--font-data); font-size:0.6rem; padding:0.08rem 0.4rem; border-radius:2px;
+    white-space:nowrap; line-height:1.3; z-index:1;
+  }
+
+  .demo-btn{font-family:var(--font-body); font-weight:500; font-size:0.82rem; padding:0.45rem 1rem; border-radius:4px; border:1px solid transparent; display:inline-block;}
+  .demo-btn.primary{background:#3f51b5; color:#fff;}
+  .demo-btn.secondary{background:transparent; color:#3f51b5; border-color:#3f51b5;}
+  .demo-btn.danger{background:#d32f2f; color:#fff;}
+
+  .toc-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:0.35rem;}
+  .toc-list button{
+    all:unset; display:flex; gap:0.9rem; width:100%; cursor:pointer; padding:0.35rem 0.4rem; border-radius:3px; align-items:baseline;
+  }
+  .toc-list button:hover, .toc-list button:focus-visible{background:var(--accent-soft);}
+  .toc-list .tag{font-family:var(--font-data); font-size:0.75rem; color:var(--accent); min-width:2.4em;}
+
+  @media (max-width:640px){ .sheet-tag{display:none;} }
+
+  /* ============ EXTRAS DE ESTE DECK ============ */
+  .kicker{font-weight:600;}
+  .chip{font-weight:600;}
+  .kicker,.chip,.counter,.sheet-tag,.title-block,.space-row,.growth-row,.swatch-label,
+  .code-label,.tag,.kv-row,.stack-node,.flow-step,.mono-block,.cascade,.tree,.tbl td.n{
+    font-variant-numeric:tabular-nums;
+  }
+
+  .rules-grid{display:grid; grid-template-columns:1fr; gap:0.55rem; width:100%; max-width:1000px; text-align:left;}
+  @media(min-width:620px){.rules-grid{grid-template-columns:1fr 1fr;}}
+  @media(min-width:1000px){.rules-grid{grid-template-columns:repeat(4,1fr);}}
+  .rule-card{border:1px solid var(--line); border-top:2px solid var(--layer,var(--accent)); border-radius:8px; background:var(--surface); padding:0.6rem 0.75rem;}
+  .rule-card .n{font-family:var(--font-data); font-size:0.63rem; letter-spacing:0.09em; text-transform:uppercase; color:var(--layer,var(--accent)); font-weight:600; display:block;}
+  .rule-card > b{font-family:var(--font-display); font-size:0.94rem; display:block; margin:0.12rem 0 0.18rem;}
+  .rule-card small{color:var(--ink-muted); font-size:0.75rem; line-height:1.45; display:block;}
+
+  .stat-row{display:flex; flex-wrap:wrap; gap:0.7rem; justify-content:center; width:100%; max-width:900px;}
+  .stat{border:1px solid var(--line); border-top:2px solid var(--layer,var(--accent)); border-radius:8px; background:var(--surface); padding:0.85rem 1rem; min-width:8.5rem; text-align:center; flex:1;}
+  .stat > b{display:block; font-family:var(--font-display); font-size:clamp(1.4rem,3.8vw,2.2rem); font-weight:600; line-height:1; color:var(--layer,var(--ink)); font-variant-numeric:tabular-nums;}
+  .stat span{display:block; font-family:var(--font-data); font-size:0.63rem; text-transform:uppercase; letter-spacing:0.09em; color:var(--ink-muted); margin-top:0.35rem; font-weight:600;}
+  .stat small{display:block; font-size:0.71rem; color:var(--ink-muted); margin-top:0.25rem; line-height:1.4;}
+
+  .trace{width:100%; max-width:840px; display:flex; flex-direction:column; gap:0.3rem; text-align:left;}
+  .trace-step{display:grid; grid-template-columns:1.7rem 1fr auto; gap:0.6rem; align-items:center;
+    border:1px solid var(--line); border-left:3px solid var(--layer-data); border-radius:6px;
+    background:var(--surface); padding:0.45rem 0.7rem;}
+  .trace-step .ord{font-family:var(--font-data); font-weight:600; font-size:0.72rem; color:var(--layer-data);}
+  .trace-step .op{font-size:0.81rem;}
+  .trace-step .op em{font-style:normal; color:var(--ink-muted); font-size:0.7rem; display:block; font-family:var(--font-code);}
+  .trace-step .out{font-family:var(--font-data); font-weight:600; font-size:0.82rem; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .trace-step.pend{border-left-color:var(--warn); background:var(--warn-bg);}
+  .trace-step.pend .ord, .trace-step.pend .out{color:var(--warn);}
+
+  .state-list{display:flex; flex-direction:column; gap:0.45rem; width:100%; max-width:420px;}
+  .state-item{display:flex; align-items:center; gap:0.55rem; border:1px solid var(--layer);
+    background:var(--layer-bg); color:var(--layer-ink); border-radius:20px; padding:0.32rem 0.85rem; font-size:0.82rem; font-weight:500;}
+  .state-item .ic{font-size:0.95rem; line-height:1;}
+  .state-item.dotonly{color:var(--ink-muted); border-style:dashed;}
+
+  .dec-list{display:flex; flex-direction:column; gap:0.45rem; width:100%; max-width:860px; text-align:left;}
+  .dec{display:grid; grid-template-columns:3.4rem 1fr; gap:0.7rem; border:1px solid var(--line);
+    border-left:3px solid var(--warn); border-radius:6px; background:var(--surface); padding:0.55rem 0.75rem;}
+  .dec.soft{border-left-color:var(--layer-data);}
+  .dec .id{font-family:var(--font-data); font-weight:600; font-size:0.74rem; color:var(--warn);}
+  .dec.soft .id{color:var(--layer-data);}
+  .dec > div > b{font-family:var(--font-display); font-size:0.88rem; display:block; margin-bottom:0.1rem;}
+  .dec small{color:var(--ink-muted); font-size:0.76rem; display:block; line-height:1.45;}
+
+  .glass-demo{border-radius:18px; padding:1rem 1.2rem; max-width:340px; text-align:left;
+    background:linear-gradient(160deg, rgba(30,63,212,0.10), rgba(30,63,212,0.02));
+    border:1px solid var(--line); backdrop-filter:blur(6px);}
+
+  .tbl-wrap{width:100%; overflow-x:auto; max-width:900px;}
+  .tbl{width:100%; border-collapse:collapse; font-size:0.8rem; text-align:left;}
+  .tbl th{font-family:var(--font-data); font-size:0.63rem; text-transform:uppercase; letter-spacing:0.08em;
+    color:var(--ink-muted); font-weight:600; padding:0.4rem 0.6rem; border-bottom:1px solid var(--line); white-space:nowrap;}
+  .tbl td{padding:0.42rem 0.6rem; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.45;}
+  .tbl td.n{font-family:var(--font-data); font-weight:600; white-space:nowrap;}
+  .tbl .miss{color:var(--warn); font-weight:600;}
+  .tbl .ok{color:var(--layer-component); font-weight:600;}
+
+  .lede{font-size:clamp(0.92rem,1.6vw,1.06rem); color:var(--ink-muted); max-width:56ch; line-height:1.55;}
+  .lede b{color:var(--ink); font-weight:600;}
+</style>
+
+<div class="deck" id="deck">
+  <div class="chrome-top"><div class="fill" id="progressFill"></div></div>
+
+  <div class="viewport">
+    <div class="track" id="track">
+
+      <!-- ============ PORTADA ============ -->
+      <section class="slide" data-title="Portada">
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Numerus Verify · Grupo Numerus</p>
+            <h1 class="slide-title" style="font-size:clamp(2rem,5.5vw,3.6rem);">Planos de arquitectura y UI/UX</h1>
+          </div>
+          <div class="stage">
+            <p class="lede" style="text-align:center;">
+              Auditoría y conciliación de subvenciones escolares chilenas.<br>
+              <b>El valor no está en el número: está en poder defender el número.</b>
+            </p>
+            <p class="mono" style="font-size:0.72rem; color:var(--ink-muted);">← → · swipe · M</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ÍNDICE ============ -->
+      <section class="slide" data-title="Índice">
+        <div class="slide-inner">
+          <div class="head"><h2 class="slide-title">Índice</h2></div>
+          <div class="stage" style="justify-content:flex-start; padding-top:0.6rem;">
+            <div class="menu-grid">
+              <div>
+                <p class="menu-part-title" style="color:var(--layer-layout);">Parte I — Arquitectura</p>
+                <ul class="toc-list" data-jump>
+                  <li><button data-goto="a-01"><span class="tag">A·01</span><span>Qué construimos</span></button></li>
+                  <li><button data-goto="a-02"><span class="tag">A·02</span><span>Dos productos, un presupuesto</span></button></li>
+                  <li><button data-goto="a-03"><span class="tag">A·03</span><span>Las ocho reglas inviolables</span></button></li>
+                  <li><button data-goto="a-04"><span class="tag">A·04</span><span>El monorepo</span></button></li>
+                  <li><button data-goto="a-05"><span class="tag">A·05</span><span>Topología de despliegue</span></button></li>
+                  <li><button data-goto="a-06"><span class="tag">A·06</span><span>El camino del dato</span></button></li>
+                  <li><button data-goto="a-07"><span class="tag">A·07</span><span>Reproducibilidad</span></button></li>
+                  <li><button data-goto="a-08"><span class="tag">A·08</span><span>¿Por qué este monto?</span></button></li>
+                  <li><button data-goto="a-09"><span class="tag">A·09</span><span>Los siete schemas</span></button></li>
+                  <li><button data-goto="a-10"><span class="tag">A·10</span><span>Append-only</span></button></li>
+                  <li><button data-goto="a-11"><span class="tag">A·11</span><span>Aislamiento por tenant</span></button></li>
+                  <li><button data-goto="a-12"><span class="tag">A·12</span><span>Sin veredicto automático</span></button></li>
+                  <li><button data-goto="a-13"><span class="tag">A·13</span><span>Lo que bloquea</span></button></li>
+                </ul>
+              </div>
+              <div>
+                <p class="menu-part-title" style="color:var(--layer-container);">Parte II — UI / UX</p>
+                <ul class="toc-list" data-jump>
+                  <li><button data-goto="u-01"><span class="tag">U·01</span><span>Referencia, no fuente</span></button></li>
+                  <li><button data-goto="u-02"><span class="tag">U·02</span><span>Dos áreas, dos shells</span></button></li>
+                  <li><button data-goto="u-03"><span class="tag">U·03</span><span>Mapa de navegación</span></button></li>
+                  <li><button data-goto="u-04"><span class="tag">U·04</span><span>De pintura a rol</span></button></li>
+                  <li><button data-goto="u-05"><span class="tag">U·05</span><span>La receta de estado</span></button></li>
+                  <li><button data-goto="u-06"><span class="tag">U·06</span><span>El contrato de temas</span></button></li>
+                  <li><button data-goto="u-07"><span class="tag">U·07</span><span>Una familia, cifras tabulares</span></button></li>
+                  <li><button data-goto="u-08"><span class="tag">U·08</span><span>Superficie y radios</span></button></li>
+                  <li><button data-goto="u-09"><span class="tag">U·09</span><span>Nunca solo color</span></button></li>
+                  <li><button data-goto="u-10"><span class="tag">U·10</span><span>Nueve presentaciones, tres primitivas</span></button></li>
+                  <li><button data-goto="u-11"><span class="tag">U·11</span><span>Vacío, carga y error</span></button></li>
+                  <li><button data-goto="u-12"><span class="tag">U·12</span><span>La pantalla que falta</span></button></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ DIVIDER I ============ -->
+      <section class="slide" data-title="Parte I — Arquitectura">
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Parte I</p>
+            <h1 class="slide-title" style="font-size:clamp(2.2rem,6vw,4rem);">Arquitectura</h1>
+          </div>
+          <div class="stage">
+            <div class="pill-list">
+              <span class="chip" style="--layer:var(--layer-layout);--layer-bg:var(--layer-layout-bg);--layer-ink:var(--layer-layout-ink);">web · Next.js</span>
+              <span class="chip" style="--layer:var(--layer-page);--layer-bg:var(--layer-page-bg);--layer-ink:var(--layer-page-ink);">api · NestJS</span>
+              <span class="chip" style="--layer:var(--layer-container);--layer-bg:var(--layer-container-bg);--layer-ink:var(--layer-container-ink);">engine · Python</span>
+              <span class="chip" style="--layer:var(--layer-component);--layer-bg:var(--layer-component-bg);--layer-ink:var(--layer-component-ink);">datos · Postgres</span>
+              <span class="chip" style="--layer:var(--layer-data);--layer-bg:var(--layer-data-bg);--layer-ink:var(--layer-data-ink);">reglas · vigencias</span>
+              <span class="chip" style="--layer:var(--layer-core);--layer-bg:var(--layer-core-bg);--layer-ink:var(--layer-core-ink);">infra · GCP</span>
+              <span class="chip" style="--layer:var(--layer-shared);--layer-bg:var(--layer-shared-bg);--layer-ink:var(--layer-shared-ink);">shared · contracts</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ A-01 ============ -->
+      <section class="slide" data-title="Qué construimos" id="a-01">
+        <div class="sheet-tag">A·01 / 13</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">El problema</p>
+            <h2 class="slide-title">El Estado paga. ¿Pagó lo que corresponde?</h2>
+          </div>
+          <div class="stage">
+            <p class="lede" style="text-align:center;">
+              Los colegios chilenos reciben SEP, PIE, FICOM y subvención regular, calculadas sobre
+              factores <b>USE</b> y asistencia media. Nadie los recalcula de forma independiente.
+            </p>
+            <div class="flow-steps" style="max-width:900px;">
+              <div class="flow-step" style="--layer:var(--layer-component);--layer-bg:var(--layer-component-bg);--layer-ink:var(--layer-component-ink);"><b>Calcula</b><small>lo que corresponde</small></div>
+              <div class="flow-sep">→</div>
+              <div class="flow-step" style="--layer:var(--layer-data);--layer-bg:var(--layer-data-bg);--layer-ink:var(--layer-data-ink);"><b>Clasifica</b><small>dentro / fuera de tolerancia</small></div>
+              <div class="flow-sep">→</div>
+              <div class="flow-step" style="--layer:var(--layer-layout);--layer-bg:var(--layer-layout-bg);--layer-ink:var(--layer-layout-ink);"><b>Evidencia</b><small>la cadena completa</small></div>
+              <div class="flow-sep">→</div>
+              <div class="flow-step" style="--layer:var(--layer-page);--layer-bg:var(--layer-page-bg);--layer-ink:var(--layer-page-ink);"><b>Decide</b><small>una persona, no el sistema</small></div>
+            </div>
+            <div class="stat-row" style="max-width:760px;">
+              <div class="stat" style="--layer:var(--layer-layout);"><b>850</b><span>colegios hoy</span></div>
+              <div class="stat" style="--layer:var(--layer-layout);"><b>1.200</b><span>pico trimestral</span></div>
+              <div class="stat" style="--layer:var(--layer-container);"><b>30–50</b><span>cálculos concurrentes</span></div>
+              <div class="stat" style="--layer:var(--layer-component);"><b>UF</b><span>moneda de presentación</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte I · Arquitectura</span><span>A·01</span></div>
+      </section>
+
+      <!-- ============ A-02 ============ -->
+      <section class="slide" data-title="Dos productos, un presupuesto" id="a-02">
+        <div class="sheet-tag">A·02 / 13</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Alcance</p>
+            <h2 class="slide-title">Dos productos de tamaño distinto</h2>
+          </div>
+          <div class="stage">
+            <div class="compare-grid">
+              <div class="compare-col bad">
+                <span class="tag">El presupuesto cotiza</span>
+                <b style="font-family:var(--font-display); font-size:1rem;">Un motor de cálculo</b>
+                <span class="note">USE Art. 9 + Art. 7 · SEP · ingesta · validación · orquestación</span>
+                <span class="note">Etapa 1 (infra) y Etapa 4 (frontend) = <b>0 h</b>, delegadas</span>
+              </div>
+              <div class="compare-col good">
+                <span class="tag">Los mockups muestran</span>
+                <b style="font-family:var(--font-display); font-size:1rem;">Una plataforma de auditoría</b>
+                <span class="note">+ PIE, FICOM, regular · auditorías · discrepancias · proyecciones</span>
+                <span class="note">+ voucher contable · 2 integraciones · notificaciones · <b>todo el frontend</b></span>
+              </div>
+            </div>
+            <div class="stat-row" style="max-width:700px;">
+              <div class="stat" style="--layer:var(--layer-core);"><b>761 h</b><span>cotizado</span><small>≈ 5 meses</small></div>
+              <div class="stat" style="--layer:var(--warn);"><b>1.996 h</b><span>tamaño real</span><small>≈ 13 meses</small></div>
+              <div class="stat" style="--layer:var(--layer-data);"><b>38 %</b><span>del producto</span><small>es lo que estaba cotizado</small></div>
+            </div>
+            <p class="lede" style="text-align:center; max-width:60ch;">
+              No es una queja: es el punto de partida de la arquitectura.
+              <b>Se diseña para el producto de los mockups, se construye por fases.</b>
+            </p>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte I · Arquitectura</span><span>A·02</span></div>
+      </section>
+
+      <!-- ============ A-03 ============ -->
+      <section class="slide" data-title="Las ocho reglas inviolables" id="a-03">
+        <div class="sheet-tag">A·03 / 13</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">El contrato del proyecto</p>
+            <h2 class="slide-title">Las ocho reglas inviolables</h2>
+          </div>
+          <div class="stage">
+            <div class="rules-grid">
+              <div class="rule-card" style="--layer:var(--warn);"><span class="n">Regla 1</span><b>Bloqueo estricto</b><small>Cero tolerancia a errores. Ningún <code>--force</code>, ningún <code>skipValidation</code>.</small></div>
+              <div class="rule-card" style="--layer:var(--layer-data);"><span class="n">Regla 2</span><b>Factores append-only</b><small>Nunca se sobrescribe un valor ya usado. Sin <code>UPDATE</code>, sin <code>DELETE</code>.</small></div>
+              <div class="rule-card" style="--layer:var(--layer-container);"><span class="n">Regla 3</span><b>Reproducibilidad total</b><small>El mismo cálculo, años después, da exactamente el mismo resultado.</small></div>
+              <div class="rule-card" style="--layer:var(--layer-component);"><span class="n">Regla 4</span><b>Trazabilidad del dato</b><small>Origen o corrección manual, con quién y cuándo.</small></div>
+              <div class="rule-card" style="--layer:var(--layer-layout);"><span class="n">Regla 5</span><b>Trazabilidad del cálculo</b><small><b>El corazón del producto.</b> Un paso sin traza es un bug.</small></div>
+              <div class="rule-card" style="--layer:var(--layer-page);"><span class="n">Regla 6</span><b>Sin veredicto automático</b><small>Clasifica y evidencia. La firma es de un humano con rol Auditor.</small></div>
+              <div class="rule-card" style="--layer:var(--layer-shared);"><span class="n">Regla 7</span><b>Aislamiento por tenant</b><small>JWT <b>más</b> Row-Level Security. Defensa en profundidad.</small></div>
+              <div class="rule-card" style="--layer:var(--layer-core);"><span class="n">Regla 8</span><b>Log inmutable</b><small>Append-only y encadenado por hash. Un log editable invalida el producto.</small></div>
+            </div>
+            <p class="lede" style="text-align:center;">Cada regla deja una marca concreta en el esquema. <b>Si una tabla no la sostiene, la regla es decorativa.</b></p>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte I · Arquitectura</span><span>A·03</span></div>
+      </section>
+
+      <!-- ============ A-04 ============ -->
+      <section class="slide" data-title="El monorepo" id="a-04">
+        <div class="sheet-tag">A·04 / 13</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Estructura</p>
+            <h2 class="slide-title">Tres aplicaciones, un contrato</h2>
+          </div>
+          <div class="stage">
+            <div class="mini-grid" style="max-width:900px; align-items:start;">
+              <div>
+                <div class="tree">
+                  <span class="dim">numerusverify/</span><br>
+                  ├── <b>apps/</b><br>
+                  │   ├── <span class="dot" style="--layer:var(--layer-layout);"></span><b>web/</b> <span class="dim">Next.js 16 · Tailwind · shadcn/ui</span><br>
+                  │   ├── <span class="dot" style="--layer:var(--layer-page);"></span><b>api/</b> <span class="dim">NestJS · Drizzle · GrantCoreService</span><br>
+                  │   └── <span class="dot" style="--layer:var(--layer-container);"></span><b>engine/</b> <span class="dim">Python 3.12 · Polars · Pydantic</span><br>
+                  ├── <b>packages/</b><br>
+                  │   ├── <span class="dot" style="--layer:var(--layer-shared);"></span><b>shared/</b> <span class="dim">tipos + schemas Zod</span><br>
+                  │   └── <span class="dot" style="--layer:var(--layer-shared);"></span><b>contracts/</b> <span class="dim">OpenAPI generado</span><br>
+                  ├── <span class="dot" style="--layer:var(--layer-core);"></span><b>infra/</b> <span class="dim">Terraform</span><br>
+                  └── <span class="dot" style="--layer:var(--layer-data);"></span><b>docs/</b> <span class="dim">decisiones y modelo</span>
+                </div>
+              </div>
+              <div>
+                <div class="kv" style="width:100%;">
+                  <div class="kv-row"><span class="k">Por qué Drizzle y no Prisma</span></div>
+                  <div class="kv-row"><span class="v" style="text-align:left; font-weight:400; font-size:0.8rem;">El modelo exige particionado por <code>tenant_id</code> y RLS. Drizzle deja escribir SQL crudo donde importa; Prisma pelea con ambas.</span></div>
+                  <div class="kv-row"><span class="k">Por qué Python para el motor</span></div>
+                  <div class="kv-row"><span class="v" style="text-align:left; font-weight:400; font-size:0.8rem;">Polars para el pico trimestral. Y <b>Hypothesis</b>: en fórmulas con consecuencia legal, miles de combinaciones valen más que diez ejemplos.</span></div>
+                  <div class="kv-row"><span class="k">Por qué un monorepo</span></div>
+                  <div class="kv-row"><span class="v" style="text-align:left; font-weight:400; font-size:0.8rem;">Los schemas Zod viven <b>una sola vez</b> en <code>packages/shared</code>. Web y API no pueden desincronizarse.</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte I · Arquitectura</span><span>A·04</span></div>
+      </section>
+
+      <!-- ============ A-05 ============ -->
+      <section class="slide" data-title="Topología de despliegue" id="a-05">
+        <div class="sheet-tag">A·05 / 13</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Infraestructura · GCP</p>
+            <h2 class="slide-title">Monolito modular + job aparte</h2>
+          </div>
+          <div class="stage">
+            <div class="stack-flow" style="max-width:560px;">
+              <div class="stack-node" style="--layer:var(--layer-layout);--layer-bg:var(--layer-layout-bg);--layer-ink:var(--layer-layout-ink);"><b>web</b><small>Next.js en Vercel o Cloud Run</small></div>
+              <div class="stack-arrow">↓ HTTPS · JWT con claim de tenant</div>
+              <div class="stack-node" style="--layer:var(--layer-page);--layer-bg:var(--layer-page-bg);--layer-ink:var(--layer-page-ink);"><b>numerusverify-core</b><small>Cloud Run service · NestJS</small><span class="path">identidad · ingesta · validación · factores · reportería · orquestación</span></div>
+              <div class="stack-arrow">↓ Cloud Tasks (asíncrono, 30–50 concurrentes)</div>
+              <div class="stack-node" style="--layer:var(--layer-container);--layer-bg:var(--layer-container-bg);--layer-ink:var(--layer-container-ink);"><b>numerusverify-calc-engine</b><small>Cloud Run Job · Python + Polars</small><span class="path">DatasetBuildingEngine → GrantEngine</span></div>
+              <div class="stack-arrow">↓</div>
+              <div class="stack-row">
+                <div class="stack-node" style="--layer:var(--layer-component);--layer-bg:var(--layer-component-bg);--layer-ink:var(--layer-component-ink);"><b>Cloud SQL</b><small>PostgreSQL 16</small><span class="path">particionado · RLS · nunca público</span></div>
+                <div class="stack-node" style="--layer:var(--layer-core);--layer-bg:var(--layer-core-bg);--layer-ink:var(--layer-core-ink);"><b>Cloud Storage</b><small>raw/ · datasets/</small><span class="path">archivos originales · snapshots</span></div>
+              </div>
+            </div>
+            <p class="lede" style="text-align:center;">
+              VPC + Serverless VPC Access · Secret Manager · Cloud Scheduler · Artifact Registry.
+              <b>Todo con Terraform, CI/CD con GitHub Actions.</b>
+            </p>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte I · Arquitectura</span><span>A·05</span></div>
+      </section>
+
+      <!-- ============ A-06 ============ -->
+      <section class="slide" data-title="El camino del dato" id="a-06">
+        <div class="sheet-tag">A·06 / 13</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Pipeline</p>
+            <h2 class="slide-title">De un .xlsx a una conciliación firmada</h2>
+          </div>
+          <div class="stage">
+            <div class="stack-flow" style="max-width:620px;">
+              <div class="stack-node" style="--layer:var(--layer-layout);--layer-bg:var(--layer-layout-bg);--layer-ink:var(--layer-layout-ink);"><b>1 · Ingesta</b><small>manual · API propia · SIGE · Elev</small><span class="path">hash del contenido ⇒ idempotente</span></div>
+              <div class="stack-arrow">↓</div>
+              <div class="stack-node" style="--layer:var(--warn);--layer-bg:var(--warn-bg);--layer-ink:var(--warn-ink);"><b>2 · Validación</b><small>bloqueo estricto · corrección fila a fila</small><span class="path">con errores bloqueantes NO se calcula</span></div>
+              <div class="stack-arrow">↓</div>
+              <div class="stack-node" style="--layer:var(--layer-container);--layer-bg:var(--layer-container-bg);--layer-ink:var(--layer-container-ink);"><b>3 · Snapshot</b><small>DatasetBuildingEngine</small><span class="path">Parquet inmutable + SHA-256</span></div>
+              <div class="stack-arrow">↓</div>
+              <div class="stack-node" style="--layer:var(--layer-data);--layer-bg:var(--layer-data-bg);--layer-ink:var(--layer-data-ink);"><b>4 · Cálculo</b><small>GrantEngine · cadena de reglas</small><span class="path">asistencia → base → SEP → USE Art. 9 + 7</span></div>
+              <div class="stack-arrow">↓</div>
+              <div class="stack-node" style="--layer:var(--layer-component);--layer-bg:var(--layer-component-bg);--layer-ink:var(--layer-component-ink);"><b>5 · Conciliación</b><small>calculado vs. pagado</small><span class="path">clasifica · evidencia · <b>firma un humano</b></span></div>
+            </div>
+            <p class="lede" style="text-align:center;">
+              <b>PENDING → PENDING_VALIDATION → COMPLETED | FAILED.</b>
+              Y siempre distinguir <i>error de datos</i> —culpa del archivo, lo arregla el usuario— de
+              <i>falla del sistema</i> —culpa nuestra, va a observabilidad—.
+            </p>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte I · Arquitectura</span><span>A·06</span></div>
+      </section>
+
+      <!-- ============ A-07 ============ -->
+      <section class="slide" data-title="Reproducibilidad" id="a-07">
+        <div class="sheet-tag">A·07 / 13</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Regla 3</p>
+            <h2 class="slide-title">Congelar para poder repetir</h2>
+          </div>
+          <div class="stage">
+            <div class="example-grid">
+              <div class="example-code">
+                <div>
+                  <span class="code-label">Lo que se congela en cada ejecución</span>
+                  <div class="mono-block"><span class="cm"># execution_snapshot</span>
+gcs_uri   datasets/2026-07/exec-8f3a.parquet
+sha256    9c1e…a742
+
+<span class="cm"># execution_ruleset_binding</span>
+ruleset_version_id      rs-2026.07
+engine_config_version   ec-004
+engine_runtime          python 3.12.4 / polars 1.9</div>
+                </div>
+              </div>
+              <div class="example-preview" style="align-items:flex-start;">
+                <div class="kv" style="width:100%;">
+                  <div class="kv-row"><span class="k">Prohibido dentro del motor</span><span class="v" style="color:var(--warn);">NOW() · Date.now() · random()</span></div>
+                  <div class="kv-row"><span class="k">Orden</span><span class="v">determinista, siempre</span></div>
+                  <div class="kv-row"><span class="k">Aritmética monetaria</span><span class="v">decimal exacta</span></div>
+                  <div class="kv-row"><span class="k">TypeScript</span><span class="v">Money, nunca number</span></div>
+                  <div class="kv-row"><span class="k">Python</span><span class="v">Decimal, nunca float</span></div>
+                  <div class="kv-row"><span class="k">PostgreSQL</span><span class="v">NUMERIC, nunca DOUBLE</span></div>
+                  <div class="kv-row"><span class="k">Redondeo</span><span class="v">declarado y trazado</span></div>
+                </div>
+                <p class="lede" style="font-size:0.82rem;">
+                  El test de reproducibilidad es explícito: <b>misma entrada + mismos factores ⇒ mismo hash de salida.</b>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte I · Arquitectura</span><span>A·07</span></div>
+      </section>
+
+      <!-- ============ A-08 ============ -->
+      <section class="slide" data-title="¿Por qué este monto?" id="a-08">
+        <div class="sheet-tag">A·08 / 13</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Regla 5 · el corazón del producto</p>
+            <h2 class="slide-title">Un auditor no reclama con un número suelto</h2>
+          </div>
+          <div class="stage">
+            <div class="compare-grid" style="max-width:620px;">
+              <div class="compare-col bad">
+                <span class="tag">Hoy, en el mockup</span>
+                <code style="font-size:1.4rem; font-weight:600;">1.284,50 UF</code>
+                <span class="note">Y nada más.</span>
+              </div>
+              <div class="compare-col good">
+                <span class="tag">Lo que hace falta</span>
+                <code style="font-size:0.95rem;">result_trace_step</code>
+                <span class="note">La cadena completa, paso a paso, con la versión exacta de cada factor.</span>
+              </div>
+            </div>
+            <div class="trace">
+              <div class="trace-step"><span class="ord">1</span><span class="op">Asistencia media del periodo<em>origen: SIGE · 21/21 días · corregido_manualmente: no</em></span><span class="out">94,2 %</span></div>
+              <div class="trace-step"><span class="ord">2</span><span class="op">Subvención base por nivel<em>factor use.art9.basica · versión vig. 2026-01-01 → …</em></span><span class="out">pendiente</span></div>
+              <div class="trace-step"><span class="ord">3</span><span class="op">Factor SEP por tramo<em>factor sep.tramo.prioritario · decreto pendiente</em></span><span class="out">pendiente</span></div>
+              <div class="trace-step"><span class="ord">4</span><span class="op">Reajuste USE Art. 7<em>factor use.art7 · versión vig. 2026-04-01 → …</em></span><span class="out">pendiente</span></div>
+              <div class="trace-step pend"><span class="ord">!</span><span class="op">PendingLegalRuleError<em>Catálogo oficial de fórmulas no disponible — ver D-05</em></span><span class="out">no se inventa</span></div>
+            </div>
+            <p class="lede" style="text-align:center;">
+              La arquitectura ya lo permite: snapshot con hash y <code>rules_versions</code> append-only
+              existen exactamente para esto. <b>Solo falta exponerlo.</b>
+            </p>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte I · Arquitectura</span><span>A·08</span></div>
+      </section>
+
+      <!-- ============ A-09 ============ -->
+      <section class="slide" data-title="Los siete schemas" id="a-09">
+        <div class="sheet-tag">A·09 / 13</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Modelo de datos</p>
+            <h2 class="slide-title">Siete schemas, una regla cada uno</h2>
+          </div>
+          <div class="stage">
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>Schema</th><th>Tablas principales</th><th>Qué regla sostiene</th></tr></thead>
+                <tbody>
+                  <tr><td class="n">identity</td><td><code>tenant · tenant_establecimiento · usuario · rol · sesion</code></td><td>#7 aislamiento</td></tr>
+                  <tr><td class="n">normalized</td><td><code>ingest_file · normalized_attendance · normalized_value · data_correction</code></td><td>#4 trazabilidad del dato</td></tr>
+                  <tr><td class="n">rules_versions</td><td><code>factor_catalog · factor_version · ruleset_version</code></td><td>#2 append-only</td></tr>
+                  <tr><td class="n">executions</td><td><code>calculation_execution · execution_snapshot · execution_ruleset_binding</code></td><td>#3 reproducibilidad</td></tr>
+                  <tr><td class="n">validation_reports</td><td><code>validation_report · validation_issue</code></td><td>#1 bloqueo estricto</td></tr>
+                  <tr><td class="n">results</td><td><code>calculation_result · <b>result_trace_step</b> · reconciliation · discrepancy · accounting_voucher</code></td><td>#5 y #6</td></tr>
+                  <tr><td class="n">audit</td><td><code>audit_log_entry</code></td><td>#8 log inmutable</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="lede" style="text-align:center;">
+              <b>Todo referencia <code>tenant_id</code>, jamás <code>rbd</code> directo.</b>
+              <code>uuid</code> v7 para llaves, <code>NUMERIC</code> para dinero, <code>daterange</code> para vigencias,
+              <code>text</code>+<code>CHECK</code> en vez de <code>ENUM</code>.
+            </p>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte I · Arquitectura</span><span>A·09</span></div>
+      </section>
+
+      <!-- ============ A-10 ============ -->
+      <section class="slide" data-title="Append-only" id="a-10">
+        <div class="sheet-tag">A·10 / 13</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Reglas 2 y 8</p>
+            <h2 class="slide-title">Nada se edita. Todo se agrega.</h2>
+          </div>
+          <div class="stage">
+            <div class="mini-grid" style="max-width:900px; align-items:start;">
+              <div>
+                <span class="code-label">Cerrar una vigencia · factor_version</span>
+                <div class="mono-block"><span class="cm">-- ❌ jamás</span>
+UPDATE factor_version
+   SET vigencia = ... WHERE id = ...;
+
+<span class="cm">-- ✅ siempre: una fila nueva</span>
+INSERT INTO factor_version
+  (factor_id, valor, vigencia, decreto)
+VALUES
+  ('use.art9.basica', ..., '[2026-04-01,)', 'DS N° …');</div>
+                <p class="lede" style="font-size:0.8rem;">Constraint <code>EXCLUDE</code> impide vigencias solapadas. Un trigger rechaza <code>UPDATE</code> y <code>DELETE</code>.</p>
+              </div>
+              <div>
+                <span class="code-label">Log encadenado · audit_log_entry</span>
+                <div class="mono-block">seq  prev_hash   entry_hash  action
+101  ——          a91f…3c    factor.crear
+102  a91f…3c     7d20…8e    dato.corregir
+103  7d20…8e     4b6c…11    conciliacion.aprobar
+
+entry_hash = sha256(
+  canonical(payload) || prev_hash || seq || tenant_id )</div>
+                <p class="lede" style="font-size:0.8rem;">
+                  El rol de la aplicación solo tiene <code>INSERT</code> y <code>SELECT</code>.
+                  <b>Que dependa de la disciplina del código no es garantía.</b>
+                  Y toda escritura ocurre en la misma transacción que la mutación que registra.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte I · Arquitectura</span><span>A·10</span></div>
+      </section>
+
+      <!-- ============ A-11 ============ -->
+      <section class="slide" data-title="Aislamiento por tenant" id="a-11">
+        <div class="sheet-tag">A·11 / 13</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Regla 7</p>
+            <h2 class="slide-title">Tres capas, no una</h2>
+          </div>
+          <div class="stage">
+            <div class="stack-flow" style="max-width:480px;">
+              <div class="stack-node" style="--layer:var(--layer-layout);--layer-bg:var(--layer-layout-bg);--layer-ink:var(--layer-layout-ink);"><b>1 · JWT</b><small>claim de tenant en cada request</small></div>
+              <div class="stack-arrow">↓ si esto falla…</div>
+              <div class="stack-node" style="--layer:var(--layer-component);--layer-bg:var(--layer-component-bg);--layer-ink:var(--layer-component-ink);"><b>2 · Row-Level Security</b><small>política en Postgres, por sesión</small></div>
+              <div class="stack-arrow">↓ y además…</div>
+              <div class="stack-node" style="--layer:var(--layer-core);--layer-bg:var(--layer-core-bg);--layer-ink:var(--layer-core-ink);"><b>3 · Particionado</b><small>hash de tenant_id, 32–64 particiones</small></div>
+            </div>
+            <div class="compare-grid" style="max-width:700px;">
+              <div class="compare-col bad">
+                <span class="tag">Por qué no basta el JWT</span>
+                <span class="note">Un <code>WHERE tenant_id = ?</code> olvidado en una query filtra datos de otro colegio. Y va a pasar: son cientos de queries.</span>
+              </div>
+              <div class="compare-col good">
+                <span class="tag">Qué da RLS</span>
+                <span class="note">La base se niega a devolver la fila aunque la query esté mal escrita. <b>Un bug de query deja de ser una filtración.</b></span>
+              </div>
+            </div>
+            <p class="lede" style="text-align:center;">
+              Lista por <code>tenant_id</code> daría 1.200 particiones y degrada el planner.
+              Hash en 32–64 escala sin DDL por alta. <b>Pero hay que medirlo antes de congelarlo.</b>
+            </p>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte I · Arquitectura</span><span>A·11</span></div>
+      </section>
+
+      <!-- ============ A-12 ============ -->
+      <section class="slide" data-title="Sin veredicto automático" id="a-12">
+        <div class="sheet-tag">A·12 / 13</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Regla 6 · postura legal</p>
+            <h2 class="slide-title">El sistema no dictamina</h2>
+          </div>
+          <div class="stage">
+            <div class="compare-grid" style="max-width:760px;">
+              <div class="compare-col bad">
+                <span class="tag">Lo que dice el mockup</span>
+                <code>27 colegios conciliados automáticamente</code>
+                <span class="note">Un estado «Discrepancia» asignado por el sistema.</span>
+              </div>
+              <div class="compare-col good">
+                <span class="tag">Lo que se escribe</span>
+                <code>Clasificado dentro de tolerancia — pendiente de aprobación</code>
+                <span class="note"><code>classification</code>: DENTRO_TOLERANCIA / FUERA_TOLERANCIA. <code>approved_by</code> obligatorio.</span>
+              </div>
+            </div>
+            <div class="flow-steps" style="max-width:820px;">
+              <div class="flow-step" style="--layer:var(--layer-component);--layer-bg:var(--layer-component-bg);--layer-ink:var(--layer-component-ink);"><b>Calcula</b><small>el motor</small></div>
+              <div class="flow-sep">→</div>
+              <div class="flow-step" style="--layer:var(--layer-data);--layer-bg:var(--layer-data-bg);--layer-ink:var(--layer-data-ink);"><b>Clasifica</b><small>contra tolerancia versionada</small></div>
+              <div class="flow-sep">→</div>
+              <div class="flow-step" style="--layer:var(--layer-layout);--layer-bg:var(--layer-layout-bg);--layer-ink:var(--layer-layout-ink);"><b>Evidencia</b><small>la cadena de reglas</small></div>
+              <div class="flow-sep">→</div>
+              <div class="flow-step" style="--layer:var(--layer-page);--layer-bg:var(--layer-page-bg);--layer-ink:var(--layer-page-ink);"><b>Aprueba</b><small>un Auditor, y queda en el log</small></div>
+            </div>
+            <p class="lede" style="text-align:center;">
+              No es un matiz de redacción: es <b>quién asume la responsabilidad legal</b> de afirmar que
+              el Estado pagó mal. El sistema no puede firmar eso.
+            </p>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte I · Arquitectura</span><span>A·12</span></div>
+      </section>
+
+      <!-- ============ A-13 ============ -->
+      <section class="slide" data-title="Lo que bloquea" id="a-13">
+        <div class="sheet-tag">A·13 / 13</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Decisiones pendientes</p>
+            <h2 class="slide-title">Tres cosas bloquean todo lo demás</h2>
+          </div>
+          <div class="stage">
+            <div class="dec-list">
+              <div class="dec"><span class="id">D-05</span><div><b>El catálogo oficial de fórmulas legales</b><small>USE Art. 9 y Art. 7, SEP por tramo, PIE, FICOM, regular — con fuente, vigencia y reajustes históricos. <b>Sin esto no hay motor, y por lo tanto no hay producto.</b> En la planilla esta actividad está delegada con 0 horas: nadie la tiene asignada.</small></div></div>
+              <div class="dec"><span class="id">D-01</span><div><b>¿Quién es el tenant: el sostenedor o el establecimiento?</b><small>Cambia el modelo de permisos, el particionado, la política de RLS y el modelo comercial. Barato ahora; migrar 850 tenants en producción es un proyecto. <b>Mientras tanto el modelo soporta las dos lecturas</b> con <code>tenant.scope</code> y una tabla puente.</small></div></div>
+              <div class="dec"><span class="id">D-03</span><div><b>«Conciliación automática» vs. «sin veredicto automático»</b><small>El presupuesto y los mockups toman posturas opuestas. La propuesta —clasificar y evidenciar, nunca dictaminar— ya está incorporada como regla #6, pero <b>la confirma el CEO, no yo</b>: condiciona el dominio entero.</small></div></div>
+              <div class="dec soft"><span class="id">D-04</span><div><b>Moneda de cálculo y política de conversión a UF</b><small>Mockups en UF, presupuesto en CLP, ley en USE. Propuesta: calcular en CLP, convertir a UF solo para presentación <b>congelando valor y fecha</b>. Un dashboard cuyo número cambia según el día en que se abre es indefendible en una auditoría.</small></div></div>
+              <div class="dec soft"><span class="id">D-09</span><div><b>Proyecciones: ¿modelo predictivo o simulador determinista?</b><small>El «91 % de confianza» del mockup no existe y nadie sabe calcularlo. Un simulador que reusa el GrantEngine con factores versionados es reproducible, explicable y auditable — <b>y ahorra construir un módulo entero</b>.</small></div></div>
+            </div>
+            <p class="lede" style="text-align:center;">
+              Regla mientras tanto: <b>no se inventa ningún valor</b>, ni «de ejemplo», ni en un test.
+              Se define la interfaz y se lanza <code>PendingLegalRuleError</code>.
+            </p>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte I · Arquitectura</span><span>A·13</span></div>
+      </section>
+
+      <!-- ============ DIVIDER II ============ -->
+      <section class="slide" data-title="Parte II — UI / UX">
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Parte II</p>
+            <h1 class="slide-title" style="font-size:clamp(2.2rem,6vw,4rem);">UI / UX</h1>
+          </div>
+          <div class="stage">
+            <div class="pill-list">
+              <span class="chip" style="--layer:var(--layer-layout);--layer-bg:var(--layer-layout-bg);--layer-ink:var(--layer-layout-ink);">Tokens semánticos</span>
+              <span class="chip" style="--layer:var(--layer-component);--layer-bg:var(--layer-component-bg);--layer-ink:var(--layer-component-ink);">shadcn/ui + Radix</span>
+              <span class="chip" style="--layer:var(--layer-data);--layer-bg:var(--layer-data-bg);--layer-ink:var(--layer-data-ink);">Estados con ícono</span>
+              <span class="chip" style="--layer:var(--layer-container);--layer-bg:var(--layer-container-bg);--layer-ink:var(--layer-container-ink);">Cifras tabulares</span>
+              <span class="chip" style="--layer:var(--layer-page);--layer-bg:var(--layer-page-bg);--layer-ink:var(--layer-page-ink);">Vacío · carga · error</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ U-01 ============ -->
+      <section class="slide" data-title="Referencia, no fuente" id="u-01">
+        <div class="sheet-tag">U·01 / 12</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Punto de partida</p>
+            <h2 class="slide-title">Los mockups son referencia visual, no código a portar</h2>
+          </div>
+          <div class="stage">
+            <div class="compare-grid" style="max-width:780px;">
+              <div class="compare-col bad">
+                <span class="tag">Portar el markup</span>
+                <code>&lt;div class="nav-item" onclick="…"&gt;</code>
+                <span class="note">Sin <code>role</code>, sin <code>aria-current</code>, sin foco de teclado, sin orden de tabulación.</span>
+                <span class="note"><b>Un div con <code>cursor: pointer</code> no es un botón.</b></span>
+              </div>
+              <div class="compare-col good">
+                <span class="tag">Reconstruir sobre Radix</span>
+                <code>&lt;NavItem asChild aria-current="page"&gt;</code>
+                <span class="note">La semántica y el foco vienen gratis. El look se conserva con tokens.</span>
+                <span class="note"><b>Copiar el HTML pierde justo lo que hay que ganar.</b></span>
+              </div>
+            </div>
+            <div class="stat-row" style="max-width:760px;">
+              <div class="stat" style="--layer:var(--layer-layout);"><b>9</b><span>mockups HTML</span><small>del CEO</small></div>
+              <div class="stat" style="--layer:var(--layer-data);"><b>18</b><span>custom properties</span><small>idénticas en las 9</small></div>
+              <div class="stat" style="--layer:var(--warn);"><b>5</b><span>tokens sin uso</span><small>no se portan: un token sin uso es deuda</small></div>
+              <div class="stat" style="--layer:var(--layer-container);"><b>0</b><span>media queries</span><small>ni un solo breakpoint</small></div>
+            </div>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte II · UI/UX</span><span>U·01</span></div>
+      </section>
+
+      <!-- ============ U-02 ============ -->
+      <section class="slide" data-title="Dos áreas, dos shells" id="u-02">
+        <div class="sheet-tag">U·02 / 12</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Arquitectura de información</p>
+            <h2 class="slide-title">Dos áreas separadas, no una con secciones</h2>
+          </div>
+          <div class="stage">
+            <div class="mini-grid" style="max-width:880px;">
+              <div>
+                <div class="mini-page">
+                  <div class="row"><div class="blk" style="--layer:var(--layer-layout);--layer-bg:var(--layer-layout-bg);--layer-ink:var(--layer-layout-ink);">PORTAL CLIENTE</div></div>
+                  <div class="row">
+                    <div class="blk" style="--layer:var(--layer-core);--layer-bg:var(--layer-core-bg);--layer-ink:var(--layer-core-ink); flex:0 0 34%;">Sidebar propio</div>
+                    <div class="blk" style="--layer:var(--layer-component);--layer-bg:var(--layer-component-bg);--layer-ink:var(--layer-component-ink);">TenantProvider</div>
+                  </div>
+                </div>
+                <p class="lede" style="font-size:0.82rem;"><b>app/(dashboard)</b> — lo usa el sostenedor. Ámbito de lectura de un solo tenant.</p>
+              </div>
+              <div>
+                <div class="mini-page">
+                  <div class="row"><div class="blk" style="--layer:var(--layer-page);--layer-bg:var(--layer-page-bg);--layer-ink:var(--layer-page-ink);">CONSOLA NUMERUS VERIFY</div></div>
+                  <div class="row">
+                    <div class="blk" style="--layer:var(--layer-core);--layer-bg:var(--layer-core-bg);--layer-ink:var(--layer-core-ink); flex:0 0 34%;">ConsolaShell</div>
+                    <div class="blk" style="--layer:var(--layer-data);--layer-bg:var(--layer-data-bg);--layer-ink:var(--layer-data-ink);">Toda la cartera</div>
+                  </div>
+                </div>
+                <p class="lede" style="font-size:0.82rem;"><b>app/consola</b> — la usa el equipo Numerus. Sin <code>TenantProvider</code>: lee toda la cartera por definición.</p>
+              </div>
+            </div>
+            <p class="lede" style="text-align:center;">
+              <b>No mezclar los árboles de navegación.</b> «Factores Maestros» no puede quedar
+              a un click de un usuario de colegio. El gate de rol va en un solo lugar:
+              <code>app/consola/layout.tsx</code>.
+            </p>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte II · UI/UX</span><span>U·02</span></div>
+      </section>
+
+      <!-- ============ U-03 ============ -->
+      <section class="slide" data-title="Mapa de navegación" id="u-03">
+        <div class="sheet-tag">U·03 / 12</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Inventario</p>
+            <h2 class="slide-title">De 15 destinos, hay mockup de 9</h2>
+          </div>
+          <div class="stage">
+            <div class="mini-grid" style="max-width:900px; align-items:start;">
+              <div>
+                <span class="code-label">Navegación canónica (variante B)</span>
+                <div class="mono-block">Panel         Home · Auditorías · Discrepancias
+              Proyecciones
+Subvenciones  SEP · PIE · FICOM
+              Carga de asistencia
+Sistema       Colegios · Reportes · Configuración
+
+Configuración General · Notificaciones
+              Usuarios y roles · Integraciones
+              Seguridad · Facturación</div>
+                <p class="lede" style="font-size:0.8rem;">Los mockups tienen dos variantes de sidebar. <b>La B es la buena</b>: es la única que da destino a las dos pantallas que sí existen.</p>
+              </div>
+              <div>
+                <div class="tbl-wrap">
+                  <table class="tbl">
+                    <thead><tr><th>Destino sin mockup</th><th>Qué es</th></tr></thead>
+                    <tbody>
+                      <tr><td class="n miss">Auditorías</td><td>Un módulo completo</td></tr>
+                      <tr><td class="n miss">Discrepancias</td><td>Flujo con estados, SLA, evidencia</td></tr>
+                      <tr><td class="n miss">SEP · PIE · FICOM</td><td>Una vista por subvención</td></tr>
+                      <tr><td class="n miss">Colegios</td><td>850–1.200 con filtros</td></tr>
+                      <tr><td class="n miss">Usuarios y roles</td><td>Depende de D-01</td></tr>
+                      <tr><td class="n miss">Login / 2FA</td><td>La pantalla de Seguridad lo asume resuelto</td></tr>
+                      <tr><td class="n miss">Detalle de un cálculo</td><td><b>La pantalla más importante del producto</b></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="lede" style="font-size:0.8rem;">Falta además todo el chrome: menú de usuario, selector de tenant, centro de notificaciones, búsqueda global.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte II · UI/UX</span><span>U·03</span></div>
+      </section>
+
+      <!-- ============ U-04 ============ -->
+      <section class="slide" data-title="De pintura a rol" id="u-04">
+        <div class="sheet-tag">U·04 / 12</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Design tokens</p>
+            <h2 class="slide-title">Los tokens nombran roles, no pintura</h2>
+          </div>
+          <div class="stage">
+            <div class="compare-grid" style="max-width:760px;">
+              <div class="compare-col bad">
+                <span class="tag">Token de pintura</span>
+                <code>--blue-black · --celeste · --durazno</code>
+                <span class="note">Describe el color. Un tema claro obliga a reescribir cada componente que lo usa.</span>
+              </div>
+              <div class="compare-col good">
+                <span class="tag">Token de rol</span>
+                <code>--color-surface · --color-state-error</code>
+                <span class="note">Describe la intención. El tema cambia el valor; el componente no se toca.</span>
+              </div>
+            </div>
+            <div class="swatch-grid">
+              <div class="swatch"><div class="swatch-color" style="background:#1E3FD4;"></div><div class="swatch-label"><b>brand / primary</b>#1E3FD4</div></div>
+              <div class="swatch"><div class="swatch-color" style="background:#7FA3E8;"></div><div class="swatch-label"><b>state / ok</b>#7FA3E8</div></div>
+              <div class="swatch"><div class="swatch-color" style="background:#E8A63D;"></div><div class="swatch-label"><b>state / warning</b>#E8A63D</div></div>
+              <div class="swatch"><div class="swatch-color" style="background:#C94E2E;"></div><div class="swatch-label"><b>state / error</b>#C94E2E</div></div>
+              <div class="swatch"><div class="swatch-color" style="background:#E8935C;"></div><div class="swatch-label"><b>state / pending</b>#E8935C</div></div>
+              <div class="swatch"><div class="swatch-color" style="background:#9678C9;"></div><div class="swatch-label"><b>chart / categórico</b>#9678C9</div></div>
+              <div class="swatch"><div class="swatch-color" style="background:#7A88B8;"></div><div class="swatch-label"><b>text / muted</b>#7A88B8</div></div>
+              <div class="swatch"><div class="swatch-color" style="background:#0A0F1F;"></div><div class="swatch-label"><b>surface / base</b>#0A0F1F</div></div>
+            </div>
+            <p class="lede" style="text-align:center;">
+              Van en <code>@theme</code> de Tailwind v4. shadcn/ui se inicializa sobre ellos.
+              <b>La receta <code>.glass</code> vive una sola vez</b>, en la variante base de <code>Card</code>.
+            </p>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte II · UI/UX</span><span>U·04</span></div>
+      </section>
+
+      <!-- ============ U-05 ============ -->
+      <section class="slide" data-title="La receta de estado" id="u-05">
+        <div class="sheet-tag">U·05 / 12</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Composición</p>
+            <h2 class="slide-title">Una receta con tres alfas, no 18 colores sueltos</h2>
+          </div>
+          <div class="stage">
+            <div class="example-grid">
+              <div class="example-code">
+                <span class="code-label">El patrón que ya cumplen las 9 pantallas</span>
+                <div class="mono-block">color       = <span class="cm">token</span>
+background  = rgba(<span class="cm">token</span>, 0.14–0.18)
+border      = rgba(<span class="cm">token</span>, 0.25–0.40)</div>
+                <p class="lede" style="font-size:0.8rem;">
+                  Nadie lo escribió, pero se cumple en las nueve. Se modela como
+                  <b>una sola receta parametrizada por token</b>, no como una clase por estado.
+                </p>
+              </div>
+              <div class="example-preview">
+                <div class="state-list">
+                  <span class="state-item" style="--layer:var(--layer-component);--layer-bg:var(--layer-component-bg);--layer-ink:var(--layer-component-ink);"><span class="ic">✓</span> Conciliado</span>
+                  <span class="state-item" style="--layer:var(--layer-data);--layer-bg:var(--layer-data-bg);--layer-ink:var(--layer-data-ink);"><span class="ic">△</span> En revisión</span>
+                  <span class="state-item" style="--layer:var(--warn);--layer-bg:var(--warn-bg);--layer-ink:var(--warn-ink);"><span class="ic">✕</span> Fuera de tolerancia</span>
+                  <span class="state-item" style="--layer:var(--layer-page);--layer-bg:var(--layer-page-bg);--layer-ink:var(--layer-page-ink);"><span class="ic">◔</span> En curso</span>
+                  <span class="state-item dotonly" style="--layer:var(--line);--layer-bg:transparent;"><span class="ic">—</span> Sin dato</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte II · UI/UX</span><span>U·05</span></div>
+      </section>
+
+      <!-- ============ U-06 ============ -->
+      <section class="slide" data-title="El contrato de temas" id="u-06">
+        <div class="sheet-tag">U·06 / 12</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Claro y oscuro</p>
+            <h2 class="slide-title">Solo dos familias de token cambian de tema</h2>
+          </div>
+          <div class="stage">
+            <div class="compare-grid" style="max-width:780px;">
+              <div class="compare-col" style="border-color:var(--layer-layout); background:var(--layer-layout-bg);">
+                <span class="tag" style="color:var(--layer-layout-ink);">Cambian entre claro y oscuro</span>
+                <code>superficie · texto</code>
+                <span class="note">Y nada más.</span>
+              </div>
+              <div class="compare-col bad" style="border-color:var(--layer-component); background:var(--layer-component-bg);">
+                <span class="tag" style="color:var(--layer-component-ink);">Idénticos en ambos temas</span>
+                <code>marca · series de gráficos · estados</code>
+                <span class="note">Un verde «conforme» tiene que ser <b>el mismo verde</b> en los dos temas, o dos personas leyendo la misma cifra no están leyendo la misma cifra.</span>
+              </div>
+            </div>
+            <div class="compare-grid" style="max-width:700px;">
+              <div class="compare-col bad">
+                <span class="tag">Nunca</span>
+                <code>text-white/40 · bg-white/6</code>
+                <span class="note">Valores que solo existen en el tema oscuro. En el claro desaparecen.</span>
+              </div>
+              <div class="compare-col good">
+                <span class="tag">Siempre</span>
+                <code>text-muted · bg-surface-subtle</code>
+                <span class="note">Un token de rol resuelve los dos temas de una vez.</span>
+              </div>
+            </div>
+            <p class="lede" style="text-align:center;">
+              El mockup no tiene modo claro. <b>Un director que imprime un reporte lo va a pedir</b> —
+              y con tokens semánticos eso es cambiar valores, no reescribir componentes.
+            </p>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte II · UI/UX</span><span>U·06</span></div>
+      </section>
+
+      <!-- ============ U-07 ============ -->
+      <section class="slide" data-title="Una familia, cifras tabulares" id="u-07">
+        <div class="sheet-tag">U·07 / 12</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Tipografía</p>
+            <h2 class="slide-title">Todo dato se distingue del texto</h2>
+          </div>
+          <div class="stage">
+            <div class="example-grid">
+              <div class="example-code">
+                <div class="kv" style="width:100%;">
+                  <div class="kv-row"><span class="k">--font-display</span><span class="v">SF Pro → Inter · 600, 700</span></div>
+                  <div class="kv-row"><span class="k">--font-ui</span><span class="v">SF Pro → Inter · 400, 500, 600</span></div>
+                  <div class="kv-row"><span class="k">--font-data</span><span class="v">SF Pro → Inter + tabular-nums</span></div>
+                  <div class="kv-row"><span class="k">--font-code</span><span class="v">mono del sistema · cero descarga</span></div>
+                </div>
+                <p class="lede" style="font-size:0.8rem;">
+                  Una sola familia. La jerarquía la dan <b>el peso y el tamaño</b>, no el contraste
+                  entre dos tipografías. SF no se auto-hospeda: <b>la licencia de Apple no lo permite</b>,
+                  y el <i>system stack</i> la entrega gratis en Mac y iPhone.
+                </p>
+              </div>
+              <div class="example-preview">
+                <div class="demo-frame is-block" style="width:100%; max-width:280px;">
+                  <span class="demo-tag">proporcional — no alinea</span>
+                  <div style="font-family:'Inter',sans-serif; font-variant-numeric:proportional-nums; text-align:right; font-size:1.05rem; line-height:1.6;">
+                    111.111,11<br>000.000,00<br>184.312,45
+                  </div>
+                </div>
+                <div class="demo-frame is-block" style="width:100%; max-width:280px; border-color:var(--layer-component);">
+                  <span class="demo-tag" style="border-color:var(--layer-component); color:var(--layer-component);">tabular-nums — alinea</span>
+                  <div style="font-family:'Inter',sans-serif; font-variant-numeric:tabular-nums; text-align:right; font-size:1.05rem; line-height:1.6;">
+                    111.111,11<br>000.000,00<br>184.312,45
+                  </div>
+                </div>
+                <p class="lede" style="font-size:0.78rem;">
+                  De una monoespaciada este producto usaba una sola cosa: <b>que la columna de montos cuadre</b>.
+                  Eso lo da <code>tabular-nums</code> sin descargar una segunda familia.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte II · UI/UX</span><span>U·07</span></div>
+      </section>
+
+      <!-- ============ U-08 ============ -->
+      <section class="slide" data-title="Superficie y radios" id="u-08">
+        <div class="sheet-tag">U·08 / 12</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Forma</p>
+            <h2 class="slide-title">Una superficie, cuatro radios, cero elevación</h2>
+          </div>
+          <div class="stage">
+            <div class="example-grid">
+              <div class="example-code">
+                <span class="code-label">.glass — la superficie canónica</span>
+                <div class="mono-block">background: linear-gradient(160deg,
+    rgba(255,255,255,0.05),
+    rgba(255,255,255,0.015));
+border: 1px solid rgba(255,255,255,0.08);
+border-radius: 18px;
+backdrop-filter: blur(6px);</div>
+                <p class="lede" style="font-size:0.8rem;">
+                  Una sola definición para KPI cards, paneles, sub-nav y dropzone.
+                  <b>Es el token de superficie del sistema.</b>
+                  No hay elevación clásica: solo <i>glow</i> de color,
+                  <code>0 0 Npx rgba(token, .35–.55)</code>.
+                </p>
+              </div>
+              <div class="example-preview">
+                <div class="glass-demo">
+                  <p class="kicker" style="margin-bottom:0.3rem;">Monto conciliado</p>
+                  <p style="font-family:var(--font-display); font-size:2rem; font-weight:600; font-variant-numeric:tabular-nums; line-height:1;">184,3<span style="font-size:1rem; color:var(--ink-muted);">K UF</span></p>
+                  <p style="font-size:0.78rem; color:var(--ink-muted); margin-top:0.4rem;">847 de 850 colegios</p>
+                </div>
+                <div class="space-scale" style="max-width:300px;">
+                  <div class="space-row"><span>cápsula</span><div class="space-bar" style="width:100%; border-radius:20px;"></div><span>20px</span></div>
+                  <div class="space-row"><span>tarjeta</span><div class="space-bar" style="width:80%; border-radius:18px;"></div><span>18px</span></div>
+                  <div class="space-row"><span>control</span><div class="space-bar" style="width:56%; border-radius:10px;"></div><span>10px</span></div>
+                  <div class="space-row"><span>micro</span><div class="space-bar" style="width:34%; border-radius:7px;"></div><span>7px</span></div>
+                </div>
+                <p class="lede" style="font-size:0.78rem;">
+                  El mockup usa nueve radios distintos. <b>Son cuatro escalones reales.</b>
+                  Lo mismo con la escala tipográfica: los 13,5 · 12,5 · 11,5 son ruido de maqueta a mano.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte II · UI/UX</span><span>U·08</span></div>
+      </section>
+
+      <!-- ============ U-09 ============ -->
+      <section class="slide" data-title="Nunca solo color" id="u-09">
+        <div class="sheet-tag">U·09 / 12</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Accesibilidad</p>
+            <h2 class="slide-title">Cada estado: ícono + texto + color</h2>
+          </div>
+          <div class="stage">
+            <div class="compare-grid" style="max-width:700px;">
+              <div class="compare-col bad">
+                <span class="tag">Mockup — solo tono y un punto de 6px</span>
+                <div style="display:flex; flex-direction:column; gap:0.35rem; margin-top:0.3rem;">
+                  <span style="font-size:0.85rem;"><span style="display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:#7FA3E8;margin-right:.45rem;"></span>Conciliado</span>
+                  <span style="font-size:0.85rem;"><span style="display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:#C94E2E;margin-right:.45rem;"></span>Discrepancia</span>
+                </div>
+                <span class="note">Con deuteranopía, estas dos filas son la misma fila.</span>
+              </div>
+              <div class="compare-col good">
+                <span class="tag">Sistema — ícono propio por estado</span>
+                <div style="display:flex; flex-direction:column; gap:0.35rem; margin-top:0.3rem;">
+                  <span style="font-size:0.85rem;">✓&nbsp; Conciliado</span>
+                  <span style="font-size:0.85rem;">✕&nbsp; Fuera de tolerancia</span>
+                </div>
+                <span class="note">El texto ya estaba. <b>El ícono es lo que falta.</b></span>
+              </div>
+            </div>
+            <div class="tbl-wrap" style="max-width:760px;">
+              <table class="tbl">
+                <thead><tr><th>Deuda de accesibilidad</th><th>Estado en el mockup</th><th>Qué hay que hacer</th></tr></thead>
+                <tbody>
+                  <tr><td>Estado solo por color</td><td class="n miss">sí</td><td>Definir cada estado como <code>{ícono, etiqueta, color}</code></td></tr>
+                  <tr><td>Contraste WCAG 2.2 AA</td><td class="n miss">sin verificar</td><td><code>rgba(255,255,255,.28)</code> a 10px está muy por debajo</td></tr>
+                  <tr><td>Foco visible de teclado</td><td class="n miss">solo en inputs</td><td>Nav, botones, toggles, pills, filas de tabla</td></tr>
+                  <tr><td>Semántica ARIA</td><td class="n miss">ninguna</td><td>Radix la da; no copiar el markup</td></tr>
+                  <tr><td><code>prefers-reduced-motion</code></td><td class="n miss">no contemplado</td><td>Apagar <code>pulse</code> infinito y <code>drawLine</code></td></tr>
+                  <tr><td>Responsive</td><td class="n miss">0 media queries</td><td>Mínimo tablet: el director revisa en reunión</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte II · UI/UX</span><span>U·09</span></div>
+      </section>
+
+      <!-- ============ U-10 ============ -->
+      <section class="slide" data-title="Nueve presentaciones, tres primitivas" id="u-10">
+        <div class="sheet-tag">U·10 / 12</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Sistema de componentes</p>
+            <h2 class="slide-title">Colapsar antes de construir</h2>
+          </div>
+          <div class="stage">
+            <div class="stack-flow" style="max-width:560px;">
+              <div class="stack-node" style="--layer:var(--warn);--layer-bg:var(--warn-bg);--layer-ink:var(--warn-ink);"><b>ScenarioPill · Pill · FormatButton · ReportTypeCard · Segmented · PeriodToggle</b><small>seis presentaciones del mockup</small></div>
+              <div class="stack-arrow">↓ son lo mismo</div>
+              <div class="stack-node" style="--layer:var(--layer-component);--layer-bg:var(--layer-component-bg);--layer-ink:var(--layer-component-ink);"><b>SelectableGroup</b><small>shadcn ToggleGroup con variantes</small></div>
+            </div>
+            <div class="tbl-wrap" style="max-width:820px;">
+              <table class="tbl">
+                <thead><tr><th>Primitiva real</th><th>Se construye con</th><th>Colapsa</th></tr></thead>
+                <tbody>
+                  <tr><td class="n">Seleccionable</td><td>shadcn <code>ToggleGroup</code></td><td>Pill · Segmented · PeriodToggle · FormatButton · ReportTypeCard</td></tr>
+                  <tr><td class="n">Superficie</td><td>shadcn <code>Card</code> con <code>.glass</code></td><td>GlassPanel · KpiCard · SubNav · Dropzone</td></tr>
+                  <tr><td class="n">Fila label/valor</td><td>a medida, una vez</td><td>SummaryList · AssumptionList · FieldRow</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="lede" style="text-align:center;">
+              Lo que <b>no</b> se colapsa y sí hay que construir: <code>DataTable</code> con TanStack Table
+              (850–1.200 filas no las aguanta una <code>&lt;table&gt;</code> a mano),
+              <code>Dropzone</code> con Uppy + tus (50 MB reanudables: un colegio con mal internet
+              no puede perder 18 MB al 64 %), y el <code>ProjectionChart</code> con banda de escenario,
+              que Recharts no hace cómodo.
+            </p>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte II · UI/UX</span><span>U·10</span></div>
+      </section>
+
+      <!-- ============ U-11 ============ -->
+      <section class="slide" data-title="Vacío, carga y error" id="u-11">
+        <div class="sheet-tag">U·11 / 12</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">El trabajo real</p>
+            <h2 class="slide-title">Los mockups muestran solo el camino feliz</h2>
+          </div>
+          <div class="stage">
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>Pantalla</th><th>Vacío</th><th>Carga</th><th>Error</th></tr></thead>
+                <tbody>
+                  <tr><td class="n">Home</td><td>Colegio nuevo sin historia · cero discrepancias</td><td>Skeleton de KPIs</td><td>Datos rancios · fuente caída</td></tr>
+                  <tr><td class="n">Carga</td><td>Sin cargas este periodo</td><td>Subiendo / validando</td><td>Corrupto · &gt;50 MB · duplicado · interrumpido</td></tr>
+                  <tr><td class="n">Proyecciones</td><td>Datos insuficientes</td><td>Recalculando escenario</td><td>Factores desactualizados</td></tr>
+                  <tr><td class="n">Reportes</td><td>Sin exportaciones</td><td>Generando (850 colegios)</td><td>Finanzas rechazó el asiento</td></tr>
+                  <tr><td class="n">SIGE</td><td>Nunca conectado</td><td>Consultando</td><td><b>Certificado vencido</b> · timeout</td></tr>
+                  <tr><td class="n">Elev</td><td>Sin datos del periodo</td><td>Sincronizando</td><td>Contrato de API cambiado</td></tr>
+                  <tr><td class="n">Finanzas</td><td>Sin reglas de mapeo</td><td>Sincronizando</td><td>Cuentas sin mapear bloquean el envío</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="lede" style="text-align:center;">
+              Transversales: sin permiso · tenant sin acceso · sesión expirada a mitad de un formulario · offline · 500.
+              <b>Esto es la mayor parte del trabajo real de frontend</b>, y en la planilla la Etapa 4 está en 0 horas.
+            </p>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte II · UI/UX</span><span>U·11</span></div>
+      </section>
+
+      <!-- ============ U-12 ============ -->
+      <section class="slide" data-title="La pantalla que falta" id="u-12">
+        <div class="sheet-tag">U·12 / 12</div>
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Lo que falta y es el producto</p>
+            <h2 class="slide-title">La pantalla más importante no existe todavía</h2>
+          </div>
+          <div class="stage">
+            <div class="dec-list" style="max-width:820px;">
+              <div class="dec"><span class="id">1</span><div><b>Detalle de un cálculo — «¿por qué este monto?»</b><small>Reglas aplicadas y en qué orden · factor y versión de vigencia · valor de entrada y si fue corregido a mano · resultado intermedio de cada paso · hash del snapshot. Sin mockup y sin destino de navegación.</small></div></div>
+              <div class="dec"><span class="id">2</span><div><b>Flujo real de discrepancias</b><small>Hoy son etiquetas de color. Necesita asignación, estados, SLA, comentarios, evidencia adjunta, resolución con motivo — y el cierre natural: <b>generar el paquete de reclamo a MINEDUC</b>. Ahí está el ROI que se le vende al colegio.</small></div></div>
+              <div class="dec soft"><span class="id">3</span><div><b>Time-travel y diff de ejecuciones</b><small>Reejecutar cualquier periodo con sus factores exactos y comparar dos ejecuciones lado a lado. Es la prueba viva de la reproducibilidad que promete la regla #3.</small></div></div>
+              <div class="dec soft"><span class="id">4</span><div><b>Mantenedor de factores</b><small>Donde vive la regla #2. Está presupuestado (18 h) y no tiene mockup. Tiene que mostrar <b>qué ejecuciones usaron cada versión</b>.</small></div></div>
+              <div class="dec soft"><span class="id">5</span><div><b>Frescura de datos real</b><small>El «SYNC EN VIVO» del sidebar es decorativo. Debe ser un indicador por fuente con antigüedad. <b>Un dashboard que miente sobre su frescura es peor que no tenerlo.</b></small></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · Planos</span><span>Parte II · UI/UX</span><span>U·12</span></div>
+      </section>
+
+      <!-- ============ CIERRE ============ -->
+      <section class="slide" data-title="Siguiente paso">
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Cierre</p>
+            <h2 class="slide-title">El siguiente paso</h2>
+          </div>
+          <div class="stage">
+            <div class="flow-steps" style="max-width:900px;">
+              <div class="flow-step" style="--layer:var(--warn);--layer-bg:var(--warn-bg);--layer-ink:var(--warn-ink);"><b>1</b><small>Zanjar D-03 con el CEO</small></div>
+              <div class="flow-sep">→</div>
+              <div class="flow-step" style="--layer:var(--layer-data);--layer-bg:var(--layer-data-bg);--layer-ink:var(--layer-data-ink);"><b>2</b><small>Definir el alcance contratado</small></div>
+              <div class="flow-sep">→</div>
+              <div class="flow-step" style="--layer:var(--layer-container);--layer-bg:var(--layer-container-bg);--layer-ink:var(--layer-container-ink);"><b>3</b><small>Conseguir el catálogo legal (D-05)</small></div>
+              <div class="flow-sep">→</div>
+              <div class="flow-step" style="--layer:var(--layer-component);--layer-bg:var(--layer-component-bg);--layer-ink:var(--layer-component-ink);"><b>4</b><small>Cerrar D-01 y D-04</small></div>
+              <div class="flow-sep">→</div>
+              <div class="flow-step" style="--layer:var(--layer-layout);--layer-bg:var(--layer-layout-bg);--layer-ink:var(--layer-layout-ink);"><b>5</b><small>Primera migración Drizzle</small></div>
+            </div>
+            <p class="lede" style="text-align:center;">
+              <b>Recién ahí se escribe la primera migración.</b> Todo lo anterior es diseño,
+              y el diseño es lo barato de cambiar.
+            </p>
+            <hr class="rule" style="width:60%;">
+            <p class="mono" style="font-size:0.85rem; color:var(--accent); text-align:center; line-height:1.9;">
+              CLAUDE.md · el contrato del proyecto<br>
+              docs/20-modelo-de-datos.md<br>
+              docs/30-decisiones-pendientes.md<br>
+              docs/10-tokens-de-diseno.md
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="chrome-bottom">
+    <button class="menu-btn" id="menuToggle" aria-haspopup="true" aria-expanded="false">Índice (M)</button>
+    <div class="nav-btns">
+      <button class="nav-btn" id="prevBtn" aria-label="Lámina anterior">← Anterior</button>
+      <span class="counter" id="counter"></span>
+      <button class="nav-btn" id="nextBtn" aria-label="Lámina siguiente">Siguiente →</button>
+    </div>
+  </div>
+
+  <div class="menu-overlay" id="menuOverlay">
+    <div class="menu-head">
+      <h2 class="slide-title" style="font-size:1.4rem;">Índice</h2>
+      <button class="menu-btn" id="menuClose">Cerrar (Esc)</button>
+    </div>
+    <div class="menu-grid" id="menuBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var track = document.getElementById('track');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var idx = 0;
+
+  try {
+    var saved = window.localStorage.getItem('numerus-verify-deck-slide');
+    if (saved !== null) {
+      var n = parseInt(saved, 10);
+      if (!isNaN(n) && n >= 0 && n < total) idx = n;
+    }
+  } catch (e) {}
+
+  function render(){
+    track.style.transform = 'translateX(-' + (idx * 100) + 'vw)';
+    document.getElementById('progressFill').style.width = ((idx + 1) / total * 100) + '%';
+    document.getElementById('counter').textContent = (idx + 1) + ' / ' + total;
+    document.getElementById('prevBtn').disabled = idx === 0;
+    document.getElementById('nextBtn').disabled = idx === total - 1;
+    try { window.localStorage.setItem('numerus-verify-deck-slide', String(idx)); } catch (e) {}
+  }
+
+  function goTo(i){
+    idx = Math.max(0, Math.min(total - 1, i));
+    render();
+  }
+
+  function goToId(id){
+    var i = slides.findIndex(function(s){ return s.id === id; });
+    if (i >= 0) { goTo(i); closeMenu(); }
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', function(){ goTo(idx - 1); });
+  document.getElementById('nextBtn').addEventListener('click', function(){ goTo(idx + 1); });
+
+  document.querySelectorAll('[data-goto]').forEach(function(btn){
+    btn.addEventListener('click', function(){ goToId(btn.getAttribute('data-goto')); });
+  });
+
+  var menuOverlay = document.getElementById('menuOverlay');
+  var menuToggle = document.getElementById('menuToggle');
+  var menuClose = document.getElementById('menuClose');
+  var menuBody = document.getElementById('menuBody');
+
+  function buildMenu(){
+    var archSlides = slides.filter(function(s){ return s.id && s.id.indexOf('a-') === 0; });
+    var uxSlides = slides.filter(function(s){ return s.id && s.id.indexOf('u-') === 0; });
+    function col(list, color){
+      var html = '<ul class="menu-list">';
+      list.forEach(function(s){
+        html += '<li><button data-jumpid="' + s.id + '"><span class="tag" style="color:' + color + ';">' + s.id.toUpperCase().replace('-', '·') + '</span><span>' + s.getAttribute('data-title') + '</span></button></li>';
+      });
+      html += '</ul>';
+      return html;
+    }
+    menuBody.innerHTML =
+      '<div><p class="menu-part-title" style="color:var(--layer-layout);">Parte I — Arquitectura</p>' + col(archSlides, 'var(--layer-layout)') + '</div>' +
+      '<div><p class="menu-part-title" style="color:var(--layer-container);">Parte II — UI / UX</p>' + col(uxSlides, 'var(--layer-container)') + '</div>';
+    menuBody.querySelectorAll('[data-jumpid]').forEach(function(btn){
+      btn.addEventListener('click', function(){ goToId(btn.getAttribute('data-jumpid')); });
+    });
+  }
+  buildMenu();
+
+  function openMenu(){ menuOverlay.classList.add('open'); menuToggle.setAttribute('aria-expanded','true'); }
+  function closeMenu(){ menuOverlay.classList.remove('open'); menuToggle.setAttribute('aria-expanded','false'); }
+  function toggleMenu(){ menuOverlay.classList.contains('open') ? closeMenu() : openMenu(); }
+
+  menuToggle.addEventListener('click', toggleMenu);
+  menuClose.addEventListener('click', closeMenu);
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') { closeMenu(); return; }
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); goTo(idx + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); goTo(idx - 1); }
+    else if (e.key === 'Home') { goTo(0); }
+    else if (e.key === 'End') { goTo(total - 1); }
+    else if (e.key.toLowerCase() === 'm') { toggleMenu(); }
+  });
+
+  var touchStartX = null;
+  document.addEventListener('touchstart', function(e){ touchStartX = e.touches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if (touchStartX === null) return;
+    var dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 60) { dx < 0 ? goTo(idx + 1) : goTo(idx - 1); }
+    touchStartX = null;
+  }, {passive:true});
+
+  render();
+})();
+</script>

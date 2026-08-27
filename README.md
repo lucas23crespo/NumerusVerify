@@ -62,3 +62,9 @@ make -C apps/engine test
 | `docs/20-modelo-de-datos.md` | Modelo entidad-relación (propuesta, con diagramas) |
 | `docs/30-decisiones-pendientes.md` | **Consultar antes de asumir nada** |
 | `docs/mockups/` | Los 9 HTML del CEO — referencia visual, no código a portar |
+| `docs/PRESENTACION-ARQUITECTURA.html` | **Presentación navegable** de arquitectura y UI/UX — abrir en el navegador (← → · M) |
+| `docs/SPEECH-PRESENTACION.md` | Guion para presentarla: idea por lámina, tiempos y preguntas previstas |
+| `docs/PRESENTACION-UI-UX.html` | **Planos de UI/UX**: proceso, sistema visual, composición, componentes resueltos y estados |
+| `docs/SPEECH-UI-UX.md` | Guion de esa presentación |
+| `docs/PRESENTACION-CSS.html` | **CSS del dashboard**: BEM + SCSS + design tokens en Angular |
+| `docs/SPEECH-CSS.md` | Guion de esa presentación |
