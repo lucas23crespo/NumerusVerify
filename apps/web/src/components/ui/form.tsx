@@ -20,14 +20,14 @@ export function Field({
   return (
     <div className="mb-5">
       {htmlFor ? (
-        <label htmlFor={htmlFor} className="mb-2 block text-[12.5px] font-medium text-text">
+        <label htmlFor={htmlFor} className="mb-2 block text-[14px] font-medium text-text">
           {label}
         </label>
       ) : (
-        <p className="mb-2 text-[12.5px] font-medium text-text">{label}</p>
+        <p className="mb-2 text-[14px] font-medium text-text">{label}</p>
       )}
       {children}
-      {hint && <p className="mt-2 text-[11.5px] leading-relaxed text-text-faint">{hint}</p>}
+      {hint && <p className="mt-2 text-[13px] leading-relaxed text-text-muted">{hint}</p>}
     </div>
   );
 }
@@ -36,7 +36,7 @@ export function Field({
 // grow and shift the fields below it. The global `:focus-visible` outline in
 // globals.css still applies on top for keyboard users.
 const CONTROL =
-  'w-full rounded-control border border-border bg-surface-sunk px-3.5 py-2.5 text-[13px] text-text ' +
+  'w-full min-h-10 rounded-control border border-border bg-surface px-3 py-2 text-[14px] text-text ' +
   'transition-colors placeholder:text-text-faint focus:border-border-focus';
 
 export function TextInput({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {

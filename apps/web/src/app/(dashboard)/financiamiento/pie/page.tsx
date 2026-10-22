@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
-import { SubvencionScreenView } from '@/components/subvencion/subvencion-screen';
-import { PIE_SCREEN } from '@/lib/subvenciones';
+import { ScopedSubvencion } from '@/components/subvencion/scoped-subvencion';
 
 export const metadata: Metadata = { title: 'PIE — Numerus Verify' };
 
-export default function PiePage() {
-  return <SubvencionScreenView screen={PIE_SCREEN} />;
+export default function Page() {
+  return <ScopedSubvencion slug="pie" />;
 }

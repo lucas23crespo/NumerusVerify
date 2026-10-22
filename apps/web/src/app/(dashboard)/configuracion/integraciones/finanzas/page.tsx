@@ -34,8 +34,8 @@ export default function IntegracionFinanzasPage() {
           label="Última sincronización"
           hint="Ejecución programada del día"
           control={
-            <span className="font-mono text-[13px] text-text">
-              Hoy, 08:32 — 847 registros procesados
+            <span className="font-data text-[14px] text-text">
+              Hoy, 08:32 — conciliaciones de julio procesadas
             </span>
           }
         />
@@ -67,7 +67,7 @@ export default function IntegracionFinanzasPage() {
             // The mockup reads "Genera asiento contable automático al conciliar".
             // Rule #6: only an Auditor's approval closes a conciliation, and the
             // voucher is a *proposal* until then. Wording follows the rule.
-            hint="Genera la propuesta de asiento una vez que un Auditor aprueba la conciliación"
+            hint="Genera la propuesta de asiento cuando la conciliación del periodo queda cerrada"
             control={<Toggle label="Conciliaciones aprobadas" defaultOn showStatus />}
           />
           <SettingRow
@@ -107,13 +107,13 @@ export default function IntegracionFinanzasPage() {
               {FINANZAS_ACCOUNT_MAP.map((row) => (
                 <Tr key={row.origen}>
                   <Td>{row.origen}</Td>
-                  <Td className="font-mono text-[12px]">{row.cuenta}</Td>
+                  <Td className="font-data text-[13px]">{row.cuenta}</Td>
                   <Td>
                     <Badge tone={row.mapped ? 'ok' : 'warning'}>{row.flujo}</Badge>
                   </Td>
                   <Td>
                     <Button
-                      className="px-3 py-1.5 text-[11px]"
+                      className="px-3 py-1.5 text-[12.5px]"
                       aria-label={`${row.mapped ? 'Editar' : 'Configurar'} el mapeo de ${row.origen}`}
                     >
                       {row.mapped ? 'Editar' : 'Configurar'}

@@ -1,0 +1,1170 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS y SCSS — Numerus Verify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ============ TOKENS ============
+     La paleta de este deck son los tokens reales de Numerus Verify.
+     Tema oscuro: --blue-black #0A0F1F, --blue-grey #7A88B8, --blue-primary #1E3FD4.
+     Tema claro: derivado semántico (superficie + texto), como manda el contrato de temas. */
+  :root{
+    --bg:#F5F6FA;
+    --surface:#FFFFFF;
+    --surface-2:#ECEFF6;
+    --ink:#0A1650;              /* --blue-dark */
+    --ink-muted:#4A5578;
+    --line:rgba(30,63,212,0.16);
+    --accent:#1E3FD4;           /* --blue-primary */
+    --accent-ink:#FFFFFF;
+    --accent-soft:#E7EBFB;      /* --blue-tint */
+    --warn:#C94E2E;             /* --ember-red */
+    --warn-bg:#FBEAE8;
+    --warn-ink:#7A1F17;
+
+    /* Siete slots de color. En este deck significan capas del sistema. */
+    --layer-layout:#1E3FD4;    --layer-layout-bg:#E7EBFB;    --layer-layout-ink:#0A1650;   /* web    */
+    --layer-page:#C2410C;      --layer-page-bg:#FDEAD8;      --layer-page-ink:#7C2D12;     /* api    */
+    --layer-container:#6B4E9E; --layer-container-bg:#EDE7F7; --layer-container-ink:#3B2A5C;/* engine */
+    --layer-component:#0F766E; --layer-component-bg:#CCFBF1; --layer-component-ink:#134E4A;/* datos  */
+    --layer-data:#B45309;      --layer-data-bg:#FEF3C7;      --layer-data-ink:#78350F;     /* reglas */
+    --layer-core:#334155;      --layer-core-bg:#E2E8F0;      --layer-core-ink:#1E293B;     /* infra  */
+    --layer-shared:#4F46E5;    --layer-shared-bg:#E7E9FD;    --layer-shared-ink:#2A2585;   /* shared */
+
+    /* Tipografía: SF Pro del sistema, Inter de respaldo. Una sola familia.
+       El mono existe solo para código real (--font-code), nunca para datos. */
+    --font-display:-apple-system, BlinkMacSystemFont, 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-body:-apple-system, BlinkMacSystemFont, 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-data:-apple-system, BlinkMacSystemFont, 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-code:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0A0F1F; --surface:#10152B; --surface-2:#0D1226;
+      --ink:#FFFFFF; --ink-muted:#7A88B8;
+      --line:rgba(255,255,255,0.10);
+      --accent:#8FB1FF; --accent-ink:#0A0F1F; --accent-soft:rgba(30,63,212,0.22);
+      --warn:#E88168; --warn-bg:rgba(201,78,46,0.18); --warn-ink:#FFD9D4;
+
+      --layer-layout:#8FB1FF;    --layer-layout-bg:rgba(143,177,255,0.16);    --layer-layout-ink:#DCE7FF;
+      --layer-page:#E8935C;      --layer-page-bg:rgba(232,147,92,0.16);       --layer-page-ink:#FFE3CC;
+      --layer-container:#9678C9; --layer-container-bg:rgba(150,120,201,0.20); --layer-container-ink:#EADFFB;
+      --layer-component:#5FD8CB; --layer-component-bg:rgba(95,216,203,0.16);  --layer-component-ink:#DAF7F2;
+      --layer-data:#E8A63D;      --layer-data-bg:rgba(232,166,61,0.16);       --layer-data-ink:#FFEBC7;
+      --layer-core:#B7C1D1;      --layer-core-bg:rgba(183,193,209,0.16);      --layer-core-ink:#E7EAEF;
+      --layer-shared:#8FA6F0;    --layer-shared-bg:rgba(143,166,240,0.16);    --layer-shared-ink:#E0E7FF;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0A0F1F; --surface:#10152B; --surface-2:#0D1226;
+    --ink:#FFFFFF; --ink-muted:#7A88B8;
+    --line:rgba(255,255,255,0.10);
+    --accent:#8FB1FF; --accent-ink:#0A0F1F; --accent-soft:rgba(30,63,212,0.22);
+    --warn:#E88168; --warn-bg:rgba(201,78,46,0.18); --warn-ink:#FFD9D4;
+
+    --layer-layout:#8FB1FF;    --layer-layout-bg:rgba(143,177,255,0.16);    --layer-layout-ink:#DCE7FF;
+    --layer-page:#E8935C;      --layer-page-bg:rgba(232,147,92,0.16);       --layer-page-ink:#FFE3CC;
+    --layer-container:#9678C9; --layer-container-bg:rgba(150,120,201,0.20); --layer-container-ink:#EADFFB;
+    --layer-component:#5FD8CB; --layer-component-bg:rgba(95,216,203,0.16);  --layer-component-ink:#DAF7F2;
+    --layer-data:#E8A63D;      --layer-data-bg:rgba(232,166,61,0.16);       --layer-data-ink:#FFEBC7;
+    --layer-core:#B7C1D1;      --layer-core-bg:rgba(183,193,209,0.16);      --layer-core-ink:#E7EAEF;
+    --layer-shared:#8FA6F0;    --layer-shared-bg:rgba(143,166,240,0.16);    --layer-shared-ink:#E0E7FF;
+  }
+  /* ============ BASE ============ */
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg); color:var(--ink); font-family:var(--font-body); -webkit-font-smoothing:antialiased;}
+  h1,h2,h3{font-family:var(--font-display); margin:0; text-wrap:balance; letter-spacing:-0.01em;}
+  p{margin:0;}
+  a{color:var(--accent);}
+  ::selection{background:var(--accent-soft);}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:2px;}
+  code, .mono{font-family:var(--font-code);}
+
+  .kicker{
+    font-family:var(--font-data); text-transform:uppercase; letter-spacing:0.12em;
+    font-size:0.72rem; color:var(--accent); font-weight:500; margin:0 0 0.5rem;
+  }
+  .slide-title{font-size:clamp(1.6rem, 3vw, 2.5rem); font-weight:700; line-height:1.12;}
+  .rule{border:none; border-top:1px solid var(--line); margin:1rem 0;}
+
+  .chip{
+    display:inline-flex; align-items:center; gap:0.4em;
+    font-family:var(--font-data); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.06em;
+    padding:0.22rem 0.55rem; border-radius:3px;
+    background:var(--layer-bg); color:var(--layer-ink); border:1px solid var(--layer);
+    font-weight:500; white-space:nowrap;
+  }
+  .chip::before{content:""; width:0.5rem; height:0.5rem; border-radius:1px; background:var(--layer); display:inline-block;}
+  .pill-list{display:flex; flex-wrap:wrap; gap:0.5rem; justify-content:center;}
+
+  .mono-block{
+    font-family:var(--font-code); font-size:0.8rem; line-height:1.6;
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    padding:0.9rem 1.1rem; overflow-x:auto; white-space:pre; color:var(--ink); text-align:left;
+  }
+  .mono-block .cm{color:var(--ink-muted);}
+
+  /* ============ DECK CHROME ============ */
+  .deck{position:relative; height:100dvh; width:100vw; overflow:hidden;}
+  .viewport{height:100%; width:100%; overflow:hidden;}
+  .track{display:flex; height:100%; transition:transform 0.55s cubic-bezier(.4,0,.2,1);}
+  @media (prefers-reduced-motion: reduce){ .track{transition:none;} }
+  .slide{flex:0 0 100vw; height:100%; overflow-y:auto; position:relative; display:flex; flex-direction:column;}
+
+  .slide-inner{
+    flex:1; width:100%; max-width:1360px; margin:0 auto;
+    padding:clamp(2.4rem,7vw,3.6rem) clamp(1.4rem,6vw,4.6rem) clamp(1.2rem,3vw,2rem);
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+  }
+  .slide-inner .head{width:100%; flex:none;}
+  .stage{
+    flex:1; width:100%; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:1.1rem; min-height:0;
+  }
+
+  .sheet-tag{
+    position:absolute; top:clamp(1.1rem,3vw,1.8rem); left:clamp(1.4rem,6vw,4.6rem);
+    font-family:var(--font-data); font-size:0.78rem; letter-spacing:0.08em; color:var(--ink-muted);
+  }
+  .title-block{
+    display:flex; justify-content:space-between; gap:1rem;
+    padding:0.7rem clamp(1.4rem,6vw,4.6rem);
+    border-top:1px solid var(--line);
+    font-family:var(--font-data); font-size:0.7rem; color:var(--ink-muted);
+    letter-spacing:0.04em; flex-wrap:wrap;
+  }
+  .title-block b{color:var(--ink); font-weight:500;}
+
+  .chrome-top{position:fixed; top:0; left:0; width:100%; height:3px; z-index:30; background:var(--line);}
+  .chrome-top .fill{height:100%; width:0%; background:var(--accent); transition:width 0.4s ease;}
+
+  .chrome-bottom{
+    position:fixed; bottom:0; left:0; width:100%; z-index:30;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0.7rem 1.1rem; background:linear-gradient(to top, var(--bg) 55%, transparent);
+    pointer-events:none;
+  }
+  .chrome-bottom > *{pointer-events:auto;}
+  .nav-btns{display:flex; gap:0.5rem;}
+  .nav-btn{
+    font-family:var(--font-data); font-size:0.85rem; background:var(--surface); color:var(--ink);
+    border:1px solid var(--line); border-radius:3px; padding:0.45rem 0.8rem; cursor:pointer;
+  }
+  .nav-btn:hover{border-color:var(--accent); color:var(--accent);}
+  .nav-btn:disabled{opacity:0.35; cursor:default;}
+  .counter{font-family:var(--font-data); font-size:0.78rem; color:var(--ink-muted);}
+  .menu-btn{
+    font-family:var(--font-data); font-size:0.78rem; background:transparent; color:var(--ink-muted);
+    border:1px solid var(--line); border-radius:3px; padding:0.45rem 0.8rem; cursor:pointer;
+  }
+  .menu-btn:hover{color:var(--accent); border-color:var(--accent);}
+
+  .menu-overlay{
+    position:fixed; inset:0; z-index:40;
+    background:color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter:blur(6px); display:none; overflow-y:auto; padding:clamp(2rem,6vw,5rem);
+  }
+  .menu-overlay.open{display:block;}
+  .menu-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1.6rem;}
+  .menu-grid{display:grid; grid-template-columns:1fr; gap:2.4rem; text-align:left;}
+  @media (min-width:800px){.menu-grid{grid-template-columns:1fr 1fr;}}
+  .menu-part-title{font-family:var(--font-data); text-transform:uppercase; letter-spacing:0.1em; font-size:0.78rem; color:var(--accent); margin-bottom:0.8rem;}
+  .menu-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column;}
+  .menu-list button{
+    all:unset; display:flex; gap:0.8rem; align-items:baseline;
+    padding:0.5rem 0.3rem; width:100%; cursor:pointer; border-radius:3px;
+    font-family:var(--font-body); font-size:0.94rem; color:var(--ink);
+  }
+  .menu-list button:hover, .menu-list button:focus-visible{background:var(--accent-soft); color:var(--accent);}
+  .menu-list .tag{font-family:var(--font-data); font-size:0.72rem; color:var(--ink-muted); min-width:2.6em;}
+
+  /* ============ DIAGRAM PARTS ============ */
+  .stack-flow{display:flex; flex-direction:column; align-items:stretch; gap:0; width:100%; max-width:480px;}
+  .stack-node{
+    border:1px solid var(--layer); background:var(--layer-bg); color:var(--layer-ink);
+    border-radius:3px; padding:0.75rem 1rem; font-family:var(--font-data); font-size:0.85rem; text-align:center;
+  }
+  .stack-node > b{font-family:var(--font-display); font-size:1.02rem; display:block; margin-bottom:0.1rem;}
+  .stack-node small{font-family:var(--font-body); color:inherit; opacity:0.85; display:block;}
+  .stack-node .path{font-family:var(--font-data); font-size:0.68rem; opacity:0.7; display:block; margin-top:0.15rem;}
+  .stack-arrow{align-self:center; font-family:var(--font-data); color:var(--ink-muted); font-size:0.75rem; padding:0.3rem 0;}
+  .stack-row{display:flex; gap:0.6rem;}
+  .stack-row > .stack-node{flex:1;}
+
+  .tree{font-family:var(--font-code); font-size:0.84rem; line-height:1.8; color:var(--ink); text-align:left; display:inline-block;}
+  .tree .dot{display:inline-block; width:0.55rem; height:0.55rem; border-radius:1px; margin-right:0.5rem; background:var(--layer);}
+  .tree .dim{color:var(--ink-muted);}
+
+  .cascade{
+    font-family:var(--font-code); font-size:0.82rem; line-height:1.85; text-align:left;
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    padding:1rem 1.2rem; overflow-x:auto; white-space:pre; max-width:100%;
+  }
+  .cascade .yes{color:var(--layer-component);}
+  .cascade .no{color:var(--warn);}
+  .cascade .res{font-weight:600;}
+  .cascade .extra{color:var(--ink-muted);}
+
+  .anatomy{display:flex; align-items:baseline; justify-content:center; font-family:var(--font-code); font-size:clamp(1.3rem,3.4vw,2.1rem);}
+  .anatomy span{padding:0.1em 0.06em;}
+  .b{color:var(--layer-layout); font-weight:600;}
+  .e{color:var(--layer-component); font-weight:600;}
+  .m{color:var(--layer-page); font-weight:600;}
+  .anatomy .b{background:var(--layer-layout-bg);}
+  .anatomy .e{background:var(--layer-component-bg);}
+  .anatomy .m{background:var(--layer-page-bg);}
+
+  .swatch-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:0.7rem; width:100%; max-width:640px;}
+  .swatch{border:1px solid var(--line); border-radius:3px; overflow:hidden; background:var(--surface); text-align:left;}
+  .swatch-color{height:2.2rem;}
+  .swatch-label{padding:0.4rem 0.6rem; font-family:var(--font-data); font-size:0.72rem; color:var(--ink-muted);}
+  .swatch-label b{color:var(--ink); font-weight:500; font-size:0.76rem; display:block;}
+
+  .space-scale{display:flex; flex-direction:column; gap:0.45rem; width:100%; max-width:380px;}
+  .space-row{display:grid; grid-template-columns:5.4em 1fr 3.2em; align-items:center; gap:0.6rem; font-family:var(--font-data); font-size:0.74rem; color:var(--ink-muted); text-align:left;}
+  .space-bar{height:0.85rem; background:var(--accent); border-radius:2px;}
+
+  .flow-steps{display:flex; flex-wrap:wrap; gap:0; align-items:stretch; justify-content:center;}
+  .flow-step{
+    border:1px solid var(--layer); background:var(--layer-bg); color:var(--layer-ink);
+    border-radius:3px; padding:0.75rem 0.95rem; min-width:140px; flex:1; text-align:center;
+  }
+  .flow-step > b{display:block; font-family:var(--font-display); font-size:0.98rem; margin-bottom:0.15rem;}
+  .flow-step small{font-family:var(--font-body); opacity:0.85; display:block;}
+  .flow-sep{display:flex; align-items:center; padding:0 0.4rem; color:var(--ink-muted); font-family:var(--font-data);}
+
+  .compare-grid{display:grid; grid-template-columns:1fr; gap:0.8rem; width:100%; max-width:760px;}
+  @media (min-width:640px){.compare-grid{grid-template-columns:1fr 1fr;}}
+  .compare-col{border-radius:3px; padding:0.85rem 1rem; border:1px solid var(--line); text-align:left;}
+  .compare-col.bad{border-color:var(--warn); background:var(--warn-bg);}
+  .compare-col.good{border-color:var(--layer-component); background:var(--layer-component-bg);}
+  .compare-col .tag{font-family:var(--font-data); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.08em; display:block; margin-bottom:0.4rem;}
+  .compare-col.bad .tag{color:var(--warn);}
+  .compare-col.good .tag{color:var(--layer-component-ink);}
+  .compare-col code{font-size:0.78rem; display:block; word-break:break-word;}
+  .compare-col .note{font-size:0.74rem; color:var(--ink-muted); font-family:var(--font-data); display:block; margin-top:0.3rem;}
+
+  .kv{display:flex; flex-direction:column; text-align:left;}
+  .kv-row{display:flex; justify-content:space-between; align-items:baseline; gap:0.8rem; padding:0.35rem 0; font-size:0.82rem; border-top:1px solid rgba(120,120,120,0.15);}
+  .kv-row:first-child{border-top:none; padding-top:0;}
+  .kv-row .k{font-family:var(--font-data); font-size:0.64rem; text-transform:uppercase; letter-spacing:0.05em; opacity:0.75;}
+  .kv-row .v{text-align:right; font-weight:600; font-size:0.82rem;}
+
+  .mini-grid{display:grid; grid-template-columns:1fr; gap:1rem; width:100%; max-width:820px;}
+  @media (min-width:700px){.mini-grid{grid-template-columns:1fr 1fr;}}
+  .mini-grid > div{display:flex; flex-direction:column; align-items:center; gap:0.7rem;}
+
+  .mini-page{border:1.5px dashed var(--line); border-radius:4px; padding:0.85rem; display:flex; flex-direction:column; gap:0.5rem; align-items:center; width:100%;}
+  .mini-page .row{display:flex; gap:0.5rem; width:100%;}
+  .mini-page .blk{
+    flex:1; border-radius:2px; padding:0.55rem 0.6rem; text-align:center;
+    font-family:var(--font-data); font-size:0.72rem; font-weight:500;
+    border:1px solid var(--layer); background:var(--layer-bg); color:var(--layer-ink);
+  }
+
+  .growth{display:flex; flex-direction:column; gap:0.35rem; width:100%; max-width:460px;}
+  .growth-row{display:grid; grid-template-columns:4.6em 1fr 3.4em; align-items:center; gap:0.5rem; font-family:var(--font-data); font-size:0.7rem; color:var(--ink-muted); text-align:left;}
+  .growth-bar{height:1rem; border-radius:2px; background:var(--accent); opacity:0.5;}
+  .growth-row.hot{color:var(--warn-ink); font-weight:600;}
+  .growth-row.hot .growth-bar{background:var(--warn); opacity:1;}
+
+  .xbreak{font-family:var(--font-data); font-size:1.3rem; color:var(--warn); font-weight:600;}
+
+  /* ============ EXAMPLE PANELS: código + css + preview ============ */
+  .example-grid{display:grid; grid-template-columns:1fr; gap:1.1rem; width:100%; max-width:920px; text-align:left; align-items:start;}
+  @media (min-width:760px){ .example-grid{grid-template-columns:0.85fr 1.15fr; align-items:center;} }
+  .example-code{display:flex; flex-direction:column; gap:0.6rem;}
+  .code-label{font-family:var(--font-data); font-size:0.62rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-muted); margin-bottom:0.25rem; display:block;}
+  .example-preview{display:flex; align-items:center; justify-content:center; flex-direction:column; gap:0.7rem;}
+
+  .demo-frame{position:relative; border-radius:4px; margin-top:1rem;}
+  .demo-frame.is-block{border:1.5px solid var(--line); padding:1.1rem 0.9rem 0.8rem; background:var(--surface);}
+  .demo-frame.is-element{border:1.5px dashed var(--line); padding:0.6rem 0.6rem 0.5rem;}
+  .demo-frame.is-mix{border:1.5px solid var(--layer-container); padding:0.5rem 0.6rem 0.45rem;}
+  .demo-tag{
+    position:absolute; top:-0.62rem; left:0.5rem;
+    background:var(--surface); border:1px solid var(--line); color:var(--ink-muted);
+    font-family:var(--font-data); font-size:0.6rem; padding:0.08rem 0.4rem; border-radius:2px;
+    white-space:nowrap; line-height:1.3; z-index:1;
+  }
+
+  .demo-btn{font-family:var(--font-body); font-weight:500; font-size:0.82rem; padding:0.45rem 1rem; border-radius:4px; border:1px solid transparent; display:inline-block;}
+  .demo-btn.primary{background:#3f51b5; color:#fff;}
+  .demo-btn.secondary{background:transparent; color:#3f51b5; border-color:#3f51b5;}
+  .demo-btn.danger{background:#d32f2f; color:#fff;}
+
+  .toc-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:0.35rem;}
+  .toc-list button{
+    all:unset; display:flex; gap:0.9rem; width:100%; cursor:pointer; padding:0.35rem 0.4rem; border-radius:3px; align-items:baseline;
+  }
+  .toc-list button:hover, .toc-list button:focus-visible{background:var(--accent-soft);}
+  .toc-list .tag{font-family:var(--font-data); font-size:0.75rem; color:var(--accent); min-width:2.4em;}
+
+  @media (max-width:640px){ .sheet-tag{display:none;} }
+
+  /* ============ EXTRAS DE ESTE DECK ============ */
+  .kicker{font-weight:600;}
+  .chip{font-weight:600;}
+  .kicker,.chip,.counter,.sheet-tag,.title-block,.space-row,.growth-row,.swatch-label,
+  .code-label,.tag,.kv-row,.stack-node,.flow-step,.mono-block,.cascade,.tree,.tbl td.n{
+    font-variant-numeric:tabular-nums;
+  }
+
+  .rules-grid{display:grid; grid-template-columns:1fr; gap:0.55rem; width:100%; max-width:1000px; text-align:left;}
+  @media(min-width:620px){.rules-grid{grid-template-columns:1fr 1fr;}}
+  @media(min-width:1000px){.rules-grid{grid-template-columns:repeat(4,1fr);}}
+  .rule-card{border:1px solid var(--line); border-top:2px solid var(--layer,var(--accent)); border-radius:8px; background:var(--surface); padding:0.6rem 0.75rem;}
+  .rule-card .n{font-family:var(--font-data); font-size:0.63rem; letter-spacing:0.09em; text-transform:uppercase; color:var(--layer,var(--accent)); font-weight:600; display:block;}
+  .rule-card > b{font-family:var(--font-display); font-size:0.94rem; display:block; margin:0.12rem 0 0.18rem;}
+  .rule-card small{color:var(--ink-muted); font-size:0.75rem; line-height:1.45; display:block;}
+
+  .stat-row{display:flex; flex-wrap:wrap; gap:0.7rem; justify-content:center; width:100%; max-width:900px;}
+  .stat{border:1px solid var(--line); border-top:2px solid var(--layer,var(--accent)); border-radius:8px; background:var(--surface); padding:0.85rem 1rem; min-width:8.5rem; text-align:center; flex:1;}
+  .stat > b{display:block; font-family:var(--font-display); font-size:clamp(1.4rem,3.8vw,2.2rem); font-weight:600; line-height:1; color:var(--layer,var(--ink)); font-variant-numeric:tabular-nums;}
+  .stat span{display:block; font-family:var(--font-data); font-size:0.63rem; text-transform:uppercase; letter-spacing:0.09em; color:var(--ink-muted); margin-top:0.35rem; font-weight:600;}
+  .stat small{display:block; font-size:0.71rem; color:var(--ink-muted); margin-top:0.25rem; line-height:1.4;}
+
+  .trace{width:100%; max-width:840px; display:flex; flex-direction:column; gap:0.3rem; text-align:left;}
+  .trace-step{display:grid; grid-template-columns:1.7rem 1fr auto; gap:0.6rem; align-items:center;
+    border:1px solid var(--line); border-left:3px solid var(--layer-data); border-radius:6px;
+    background:var(--surface); padding:0.45rem 0.7rem;}
+  .trace-step .ord{font-family:var(--font-data); font-weight:600; font-size:0.72rem; color:var(--layer-data);}
+  .trace-step .op{font-size:0.81rem;}
+  .trace-step .op em{font-style:normal; color:var(--ink-muted); font-size:0.7rem; display:block; font-family:var(--font-code);}
+  .trace-step .out{font-family:var(--font-data); font-weight:600; font-size:0.82rem; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .trace-step.pend{border-left-color:var(--warn); background:var(--warn-bg);}
+  .trace-step.pend .ord, .trace-step.pend .out{color:var(--warn);}
+
+  .state-list{display:flex; flex-direction:column; gap:0.45rem; width:100%; max-width:420px;}
+  .state-item{display:flex; align-items:center; gap:0.55rem; border:1px solid var(--layer);
+    background:var(--layer-bg); color:var(--layer-ink); border-radius:20px; padding:0.32rem 0.85rem; font-size:0.82rem; font-weight:500;}
+  .state-item .ic{font-size:0.95rem; line-height:1;}
+  .state-item.dotonly{color:var(--ink-muted); border-style:dashed;}
+
+  .dec-list{display:flex; flex-direction:column; gap:0.45rem; width:100%; max-width:860px; text-align:left;}
+  .dec{display:grid; grid-template-columns:3.4rem 1fr; gap:0.7rem; border:1px solid var(--line);
+    border-left:3px solid var(--warn); border-radius:6px; background:var(--surface); padding:0.55rem 0.75rem;}
+  .dec.soft{border-left-color:var(--layer-data);}
+  .dec .id{font-family:var(--font-data); font-weight:600; font-size:0.74rem; color:var(--warn);}
+  .dec.soft .id{color:var(--layer-data);}
+  .dec > div > b{font-family:var(--font-display); font-size:0.88rem; display:block; margin-bottom:0.1rem;}
+  .dec small{color:var(--ink-muted); font-size:0.76rem; display:block; line-height:1.45;}
+
+  .glass-demo{border-radius:18px; padding:1rem 1.2rem; max-width:340px; text-align:left;
+    background:linear-gradient(160deg, rgba(30,63,212,0.10), rgba(30,63,212,0.02));
+    border:1px solid var(--line); backdrop-filter:blur(6px);}
+
+  .tbl-wrap{width:100%; overflow-x:auto; max-width:900px;}
+  .tbl{width:100%; border-collapse:collapse; font-size:0.8rem; text-align:left;}
+  .tbl th{font-family:var(--font-data); font-size:0.63rem; text-transform:uppercase; letter-spacing:0.08em;
+    color:var(--ink-muted); font-weight:600; padding:0.4rem 0.6rem; border-bottom:1px solid var(--line); white-space:nowrap;}
+  .tbl td{padding:0.42rem 0.6rem; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.45;}
+  .tbl td.n{font-family:var(--font-data); font-weight:600; white-space:nowrap;}
+  .tbl .miss{color:var(--warn); font-weight:600;}
+  .tbl .ok{color:var(--layer-component); font-weight:600;}
+
+  .lede{font-size:clamp(0.92rem,1.6vw,1.06rem); color:var(--ink-muted); max-width:56ch; line-height:1.55;}
+  .lede b{color:var(--ink); font-weight:600;}
+
+  /* ============ EXTRAS DEL DECK DE CSS ============ */
+  .kicker,.chip,.counter,.sheet-tag,.title-block,.code-label,.tbl td.n{font-variant-numeric:tabular-nums;}
+  .kicker,.chip{font-weight:600;}
+
+  /* Coloreado del código: bloque · elemento · modificador · token */
+  .tok-b{color:var(--layer-layout); font-weight:600;}
+  .tok-e{color:var(--layer-component); font-weight:600;}
+  .tok-m{color:var(--layer-page); font-weight:600;}
+  .tok-v{color:var(--layer-container); font-weight:600;}
+  .tok-s{color:var(--ink-muted);}
+
+  .lede{font-size:clamp(0.9rem,1.5vw,1.02rem); color:var(--ink-muted); max-width:58ch; line-height:1.55;}
+  .lede b{color:var(--ink); font-weight:600;}
+
+  .legend{display:flex; flex-wrap:wrap; gap:0.5rem; justify-content:center; font-size:0.75rem;}
+  .legend span{display:inline-flex; align-items:center; gap:0.35rem; color:var(--ink-muted);}
+  .legend i{width:0.6rem; height:0.6rem; border-radius:2px; display:inline-block; font-style:normal;}
+
+  /* Dos bloques de código lado a lado */
+  .code-2{display:grid; grid-template-columns:1fr; gap:0.9rem; width:100%; max-width:960px; text-align:left;}
+  @media(min-width:820px){.code-2{grid-template-columns:1fr 1fr;}}
+  .code-3{display:grid; grid-template-columns:1fr; gap:0.8rem; width:100%; max-width:1040px; text-align:left;}
+  @media(min-width:900px){.code-3{grid-template-columns:1fr 1fr 1fr;}}
+
+  /* Compila a … */
+  .compiles{display:flex; align-items:center; gap:0.6rem; justify-content:center;
+    font-family:var(--font-data); font-size:0.7rem; text-transform:uppercase;
+    letter-spacing:0.09em; color:var(--ink-muted); font-weight:600;}
+
+  .rules-grid{display:grid; grid-template-columns:1fr; gap:0.55rem; width:100%; max-width:960px; text-align:left;}
+  @media(min-width:620px){.rules-grid{grid-template-columns:1fr 1fr;}}
+  .rule-card{border:1px solid var(--line); border-left:3px solid var(--layer,var(--accent));
+    border-radius:8px; background:var(--surface); padding:0.55rem 0.75rem;}
+  .rule-card > b{font-family:var(--font-display); font-size:0.9rem; display:block; margin-bottom:0.12rem;}
+  .rule-card small{color:var(--ink-muted); font-size:0.76rem; line-height:1.45; display:block;}
+
+  .check{display:grid; grid-template-columns:1fr; gap:0.3rem; width:100%; max-width:780px;
+    text-align:left; padding:0; margin:0;}
+  @media(min-width:760px){.check{grid-template-columns:1fr 1fr;}}
+  .check li{list-style:none; font-size:0.81rem; line-height:1.5; position:relative;
+    border:1px solid var(--line); border-radius:6px; background:var(--surface);
+    padding:0.4rem 0.65rem 0.4rem 1.8rem;}
+  .check li::before{content:"☐"; color:var(--accent); position:absolute; left:0.62rem; top:0.4rem;}
+  .check li code{white-space:nowrap;}
+
+  .tbl-wrap{width:100%; overflow-x:auto; max-width:940px;}
+  .tbl{width:100%; border-collapse:collapse; font-size:0.79rem; text-align:left;}
+  .tbl th{font-family:var(--font-data); font-size:0.62rem; text-transform:uppercase; letter-spacing:0.08em;
+    color:var(--ink-muted); font-weight:600; padding:0.4rem 0.6rem; border-bottom:1px solid var(--line); white-space:nowrap;}
+  .tbl td{padding:0.42rem 0.6rem; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.45;}
+  .tbl td code{font-size:0.75rem;}
+  .tbl .no{color:var(--warn); font-weight:600;}
+  .tbl .si{color:var(--layer-component); font-weight:600;}
+</style>
+
+<div class="deck" id="deck">
+  <div class="chrome-top"><div class="fill" id="progressFill"></div></div>
+
+  <div class="viewport">
+    <div class="track" id="track">
+
+      <!-- ============ PORTADA ============ -->
+      <section class="slide" data-title="Portada">
+        <div class="slide-inner">
+          <div class="head">
+            <p class="kicker">Numerus Verify · Angular</p>
+            <h1 class="slide-title" style="font-size:clamp(2rem,5.5vw,3.6rem);">CSS del dashboard</h1>
+          </div>
+          <div class="stage">
+            <div class="pill-list">
+              <span class="chip" style="--layer:var(--layer-layout);--layer-bg:var(--layer-layout-bg);--layer-ink:var(--layer-layout-ink);">BEM</span>
+              <span class="chip" style="--layer:var(--layer-container);--layer-bg:var(--layer-container-bg);--layer-ink:var(--layer-container-ink);">SCSS</span>
+              <span class="chip" style="--layer:var(--layer-component);--layer-bg:var(--layer-component-bg);--layer-ink:var(--layer-component-ink);">Design tokens</span>
+            </div>
+            <p class="mono" style="font-size:0.72rem; color:var(--ink-muted);">← → · swipe · M</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ÍNDICE ============ -->
+      <section class="slide" data-title="Índice">
+        <div class="slide-inner">
+          <div class="head"><h2 class="slide-title">Índice</h2></div>
+          <div class="stage" style="justify-content:flex-start; padding-top:0.4rem;">
+            <div class="menu-grid">
+              <div>
+                <p class="menu-part-title">Nomenclatura</p>
+                <ul class="toc-list" data-jump>
+                  <li><button data-goto="s-01"><span class="tag">S·01</span><span>Sin estándar</span></button></li>
+                  <li><button data-goto="s-02"><span class="tag">S·02</span><span>BEM en tres piezas</span></button></li>
+                  <li><button data-goto="s-03"><span class="tag">S·03</span><span>Un componente = un bloque</span></button></li>
+                  <li><button data-goto="s-04"><span class="tag">S·04</span><span>El patrón &amp;__ / &amp;--</span></button></li>
+                  <li><button data-goto="s-05"><span class="tag">S·05</span><span>:host y la encapsulación</span></button></li>
+                  <li><button data-goto="s-06"><span class="tag">S·06</span><span>Modificador vs. estado</span></button></li>
+                </ul>
+              </div>
+              <div>
+                <p class="menu-part-title">Organización</p>
+                <ul class="toc-list" data-jump>
+                  <li><button data-goto="s-07"><span class="tag">S·07</span><span>Bloques anidados</span></button></li>
+                  <li><button data-goto="s-08"><span class="tag">S·08</span><span>_tokens.scss</span></button></li>
+                  <li><button data-goto="s-09"><span class="tag">S·09</span><span>Estructura de src/styles/</span></button></li>
+                  <li><button data-goto="s-10"><span class="tag">S·10</span><span>SCSS: qué usamos y qué no</span></button></li>
+                  <li><button data-goto="s-11"><span class="tag">S·11</span><span>Caso anotado: kpi-card</span></button></li>
+                  <li><button data-goto="s-12"><span class="tag">S·12</span><span>Anti-patrones y checklist</span></button></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ S-01 ============ -->
+      <section class="slide" data-title="Sin estándar" id="s-01">
+        <div class="sheet-tag">S·01 / 12</div>
+        <div class="slide-inner">
+          <div class="head"><p class="kicker">El problema</p><h2 class="slide-title">Sin estándar, el CSS crece así</h2></div>
+          <div class="stage">
+            <div class="mono-block" style="max-width:660px;">
+<span class="tok-s">/* mes 1 */</span>
+.card { padding: 16px; }
+
+<span class="tok-s">/* mes 3 — "no me toma el estilo" */</span>
+.card div > span:nth-child(2) { color: #666; }
+
+<span class="tok-s">/* mes 5 — "sigue sin tomarlo" */</span>
+#dashboard .card .title { color: #444 !important; }
+
+<span class="tok-s">/* mes 7 — nadie se anima a borrar nada */</span></div>
+            <div class="compare-grid" style="max-width:760px;">
+              <div class="compare-col bad">
+                <span class="tag">Lo que pasa</span>
+                <span class="note">Nadie sabe de dónde viene un estilo, ni qué se rompe si borra una clase. Cada componente nuevo copia un patrón distinto.</span>
+              </div>
+              <div class="compare-col good">
+                <span class="tag">Lo que resuelve BEM</span>
+                <span class="note"><b>El nombre de la clase ya dice qué es y de qué depende</b>, sin abrir el HTML.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · CSS</span><span>Nomenclatura</span><span>S·01</span></div>
+      </section>
+
+      <!-- ============ S-02 ============ -->
+      <section class="slide" data-title="BEM en tres piezas" id="s-02">
+        <div class="sheet-tag">S·02 / 12</div>
+        <div class="slide-inner">
+          <div class="head"><p class="kicker">Nomenclatura</p><h2 class="slide-title">Bloque · Elemento · Modificador</h2></div>
+          <div class="stage">
+            <div class="anatomy">
+              <span class="b">kpi-card</span><span class="tok-s">__</span><span class="e">value</span><span class="tok-s">--</span><span class="m">alert</span>
+            </div>
+            <div class="legend">
+              <span><i style="background:var(--layer-layout);"></i> Bloque — componente con sentido propio</span>
+              <span><i style="background:var(--layer-component);"></i> Elemento — parte que no vive fuera del bloque</span>
+              <span><i style="background:var(--layer-page);"></i> Modificador — variante del bloque o del elemento</span>
+            </div>
+            <div class="mono-block" style="max-width:560px;">
+.<span class="tok-b">bloque</span>
+.<span class="tok-b">bloque</span>__<span class="tok-e">elemento</span>
+.<span class="tok-b">bloque</span>--<span class="tok-m">modificador</span>
+.<span class="tok-b">bloque</span>__<span class="tok-e">elemento</span>--<span class="tok-m">modificador</span></div>
+            <p class="lede" style="text-align:center;">
+              Dos guiones bajos para elemento, dos guiones medios para modificador.
+              <b>Y nunca un elemento dentro de otro elemento</b>: <code>.card__title__icon</code> no existe.
+              Si un elemento necesita partes propias, ya es un bloque nuevo.
+            </p>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · CSS</span><span>Nomenclatura</span><span>S·02</span></div>
+      </section>
+
+      <!-- ============ S-03 ============ -->
+      <section class="slide" data-title="Un componente = un bloque" id="s-03">
+        <div class="sheet-tag">S·03 / 12</div>
+        <div class="slide-inner">
+          <div class="head"><p class="kicker">Regla de oro</p><h2 class="slide-title">Un componente Angular = un bloque BEM</h2></div>
+          <div class="stage">
+            <div class="code-3">
+              <div>
+                <span class="code-label">kpi-card.ts</span>
+                <div class="mono-block" style="font-size:0.72rem;">@Component({
+  selector: <span class="tok-b">'app-kpi-card'</span>,
+  templateUrl: './kpi-card.html',
+  styleUrl: './kpi-card.scss',
+  changeDetection:
+    ChangeDetectionStrategy.OnPush,
+})
+export class KpiCard {}</div>
+              </div>
+              <div>
+                <span class="code-label">kpi-card.html</span>
+                <div class="mono-block" style="font-size:0.72rem;">&lt;div class="<span class="tok-b">kpi-card</span>"&gt;
+  &lt;span class="<span class="tok-b">kpi-card</span>__<span class="tok-e">label</span>"&gt;
+    {{ label() }}
+  &lt;/span&gt;
+  &lt;strong class="<span class="tok-b">kpi-card</span>__<span class="tok-e">value</span>"&gt;
+    {{ value() }}
+  &lt;/strong&gt;
+&lt;/div&gt;</div>
+              </div>
+              <div>
+                <span class="code-label">kpi-card.scss</span>
+                <div class="mono-block" style="font-size:0.72rem;">.<span class="tok-b">kpi-card</span> {
+  padding: var(<span class="tok-v">--space-4</span>);
+
+  &amp;__<span class="tok-e">label</span> { ... }
+  &amp;__<span class="tok-e">value</span> { ... }
+}</div>
+              </div>
+            </div>
+            <p class="lede" style="text-align:center;">
+              El selector es <code>app-kpi-card</code>, la clase raíz es <code>kpi-card</code> — sin repetir el prefijo,
+              porque el elemento HTML ya lo lleva. <b>Un archivo <code>.scss</code> = un bloque = un solo selector de primer nivel.</b>
+            </p>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · CSS</span><span>Nomenclatura</span><span>S·03</span></div>
+      </section>
+
+      <!-- ============ S-04 ============ -->
+      <section class="slide" data-title="El patrón &__ / &--" id="s-04">
+        <div class="sheet-tag">S·04 / 12</div>
+        <div class="slide-inner">
+          <div class="head"><p class="kicker">SCSS</p><h2 class="slide-title">&amp;__elemento y &amp;--modificador</h2></div>
+          <div class="stage">
+            <div class="code-2">
+              <div>
+                <span class="code-label">Lo que escribimos</span>
+                <div class="mono-block" style="font-size:0.74rem;">.<span class="tok-b">status-badge</span> {
+  display: inline-flex;
+  gap: var(<span class="tok-v">--space-1</span>);
+  border-radius: var(<span class="tok-v">--radius-pill</span>);
+
+  &amp;__<span class="tok-e">icon</span> {
+    inline-size: 1rem;
+  }
+
+  &amp;--<span class="tok-m">ok</span> {
+    color: var(<span class="tok-v">--color-state-ok</span>);
+  }
+
+  &amp;--<span class="tok-m">danger</span> {
+    color: var(<span class="tok-v">--color-state-danger</span>);
+  }
+}</div>
+              </div>
+              <div>
+                <span class="code-label">Lo que compila</span>
+                <div class="mono-block" style="font-size:0.74rem;">.<span class="tok-b">status-badge</span> { ... }
+
+.<span class="tok-b">status-badge</span>__<span class="tok-e">icon</span> { ... }
+
+.<span class="tok-b">status-badge</span>--<span class="tok-m">ok</span> { ... }
+
+.<span class="tok-b">status-badge</span>--<span class="tok-m">danger</span> { ... }
+
+<span class="tok-s">/* especificidad plana: 0-1-0
+   todas las clases pesan igual */</span></div>
+              </div>
+            </div>
+            <p class="lede" style="text-align:center;">
+              <code>&amp;</code> se resuelve al nombre del bloque, así que <b>nunca se escribe dos veces</b>.
+              Y fijate el resultado: todos los selectores quedan de <b>un solo nivel</b> —
+              por eso nunca hace falta <code>!important</code> para ganarle a otro estilo.
+            </p>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · CSS</span><span>Nomenclatura</span><span>S·04</span></div>
+      </section>
+
+      <!-- ============ S-05 ============ -->
+      <section class="slide" data-title=":host y la encapsulación" id="s-05">
+        <div class="sheet-tag">S·05 / 12</div>
+        <div class="slide-inner">
+          <div class="head"><p class="kicker">Propio de Angular</p><h2 class="slide-title">:host — el elemento del componente</h2></div>
+          <div class="stage">
+            <div class="code-2">
+              <div>
+                <span class="code-label">El problema</span>
+                <div class="mono-block" style="font-size:0.73rem;">&lt;!-- Angular renderiza esto --&gt;
+&lt;<span class="tok-b">app-kpi-card</span>&gt;        <span class="tok-s">← display: inline</span>
+  &lt;div class="kpi-card"&gt;
+    ...
+  &lt;/div&gt;
+&lt;/<span class="tok-b">app-kpi-card</span>&gt;
+
+<span class="tok-s">El elemento anfitrión existe en el DOM
+y por defecto es inline: rompe grids
+y flex sin que se entienda por qué.</span></div>
+              </div>
+              <div>
+                <span class="code-label">kpi-card.scss</span>
+                <div class="mono-block" style="font-size:0.73rem;"><span class="tok-m">:host</span> {
+  display: block;      <span class="tok-s">// siempre</span>
+}
+
+<span class="tok-s">// y si el padre necesita que ocupe
+// una celda del grid:</span>
+<span class="tok-m">:host</span> {
+  display: block;
+  min-inline-size: 0;  <span class="tok-s">// evita desborde</span>
+}
+
+.<span class="tok-b">kpi-card</span> { ... }</div>
+              </div>
+            </div>
+            <div class="rules-grid">
+              <div class="rule-card" style="--layer:var(--layer-component);"><b>Encapsulación emulada, por defecto</b><small>Angular agrega un atributo único a cada elemento del componente, así que el CSS de <code>kpi-card.scss</code> no se filtra a otros. <b>Eso ya lo resuelve Angular.</b></small></div>
+              <div class="rule-card" style="--layer:var(--layer-layout);"><b>Entonces, ¿para qué BEM?</b><small>Porque la encapsulación aísla <i>hacia afuera</i>, no ordena <i>hacia adentro</i>. Un template de 80 líneas con clases <code>.title</code>, <code>.row</code>, <code>.item</code> sigue siendo ilegible aunque nadie más lo vea.</small></div>
+              <div class="rule-card" style="--layer:var(--warn);"><b>::ng-deep está prohibido</b><small>Perfora la encapsulación de otro componente y no tiene reemplazo cuando ese componente cambia por dentro. Si necesitás afectar a un hijo: un <code>input()</code> o una custom property.</small></div>
+              <div class="rule-card" style="--layer:var(--layer-data);"><b>:host-context() con moderación</b><small>Sirve para el tema (<code>:host-context(.theme-dark)</code>). No para que un padre cualquiera reescriba a un hijo.</small></div>
+            </div>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · CSS</span><span>Nomenclatura</span><span>S·05</span></div>
+      </section>
+
+      <!-- ============ S-06 ============ -->
+      <section class="slide" data-title="Modificador vs. estado" id="s-06">
+        <div class="sheet-tag">S·06 / 12</div>
+        <div class="slide-inner">
+          <div class="head"><p class="kicker">La distinción que más se confunde</p><h2 class="slide-title">--modificador vs. is-estado</h2></div>
+          <div class="stage">
+            <div class="compare-grid" style="max-width:860px;">
+              <div class="compare-col" style="border-color:var(--layer-page); background:var(--layer-page-bg);">
+                <span class="tag" style="color:var(--layer-page-ink);">Modificador BEM — <code>--variante</code></span>
+                <span class="note">Lo decide un <code>input()</code> del propio componente. Se fija al usarlo y no cambia solo.</span>
+                <div class="mono-block" style="font-size:0.7rem; margin-top:0.4rem;">readonly variant = input&lt;Variant&gt;('primary');
+
+&lt;button class="app-button"
+  [class]="'app-button--' + variant()"&gt;</div>
+              </div>
+              <div class="compare-col" style="border-color:var(--layer-component); background:var(--layer-component-bg);">
+                <span class="tag" style="color:var(--layer-component-ink);">Clase de estado — <code>is-</code> / <code>has-</code></span>
+                <span class="note">Lo decide algo externo en runtime: el Router, un signal, una validación.</span>
+                <div class="mono-block" style="font-size:0.7rem; margin-top:0.4rem;">&lt;a routerLink="/discrepancias"
+   routerLinkActive="is-active"&gt;
+
+&lt;div class="upload-row"
+  [class.is-loading]="uploading()"&gt;</div>
+              </div>
+            </div>
+            <div class="tbl-wrap" style="max-width:820px;">
+              <table class="tbl">
+                <thead><tr><th></th><th>Modificador <code>--</code></th><th>Estado <code>is-</code>/<code>has-</code></th></tr></thead>
+                <tbody>
+                  <tr><td class="n">Quién lo decide</td><td>un <code>input()</code> propio</td><td>Router, signal, validación</td></tr>
+                  <tr><td class="n">Cuándo cambia</td><td>al usar el componente</td><td>mientras el usuario interactúa</td></tr>
+                  <tr><td class="n">En el dashboard</td><td><code>.status-badge--danger</code></td><td><code>.is-active</code> · <code>.is-loading</code> · <code>.has-error</code></td></tr>
+                  <tr><td class="n">En SCSS</td><td><code>&amp;--danger { }</code></td><td><code>&amp;.is-loading { }</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="lede" style="text-align:center;">
+              Las de estado <b>no llevan el nombre del bloque</b> y se combinan con él:
+              <code>class="upload-row is-loading"</code>. Por eso en SCSS van con <code>&amp;.is-x</code>, no con <code>&amp;--x</code>.
+            </p>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · CSS</span><span>Nomenclatura</span><span>S·06</span></div>
+      </section>
+
+      <!-- ============ S-07 ============ -->
+      <section class="slide" data-title="Bloques anidados" id="s-07">
+        <div class="sheet-tag">S·07 / 12</div>
+        <div class="slide-inner">
+          <div class="head"><p class="kicker">Composición</p><h2 class="slide-title">Un componente hijo es su propio bloque</h2></div>
+          <div class="stage">
+            <div class="compare-grid" style="max-width:880px;">
+              <div class="compare-col bad">
+                <span class="tag">Mal — el padre nombra al hijo</span>
+                <div class="mono-block" style="font-size:0.71rem;">&lt;app-button
+  class="<span class="tok-e">filter-bar__clear-button</span>"&gt;</div>
+                <span class="note">El padre inventa una clase para una pieza que no le pertenece. Cuando <code>Button</code> cambie por dentro, esto se rompe en silencio.</span>
+              </div>
+              <div class="compare-col good">
+                <span class="tag">Bien — el hijo expone su contrato</span>
+                <div class="mono-block" style="font-size:0.71rem;">&lt;app-button
+  variant="secondary"
+  [disabled]="!hasFilters()"
+  (clicked)="onClear()"&gt;</div>
+                <span class="note">El botón ya tiene su modificador. El padre solo usa los <code>input()</code> que el hijo publica.</span>
+              </div>
+            </div>
+            <div class="code-2">
+              <div>
+                <span class="code-label">¿Y el espaciado alrededor del hijo?</span>
+                <div class="mono-block" style="font-size:0.73rem;">.<span class="tok-b">filter-bar</span> {
+  &amp;__<span class="tok-e">actions</span> {
+    display: flex;
+    gap: var(<span class="tok-v">--space-2</span>);   <span class="tok-s">← acá</span>
+  }
+}
+
+<span class="tok-s">El padre controla el hueco entre
+sus propios elementos, nunca el
+interior del bloque hijo.</span></div>
+              </div>
+              <div>
+                <span class="code-label">Si de verdad hay que variar al hijo</span>
+                <div class="mono-block" style="font-size:0.73rem;"><span class="tok-s">// button.scss — el hijo publica
+// una custom property</span>
+.<span class="tok-b">app-button</span> {
+  min-inline-size: var(
+    <span class="tok-v">--app-button-min-width</span>, auto);
+}
+
+<span class="tok-s">// filter-bar.scss — el padre la fija</span>
+.<span class="tok-b">filter-bar</span>__<span class="tok-e">actions</span> app-button {
+  <span class="tok-v">--app-button-min-width</span>: 8rem;
+}</div>
+              </div>
+            </div>
+            <p class="lede" style="text-align:center;">
+              Las custom properties <b>atraviesan la encapsulación</b> porque son nativas del DOM.
+              Esa es la vía legítima — y la razón por la que <code>::ng-deep</code> no hace falta nunca.
+            </p>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · CSS</span><span>Organización</span><span>S·07</span></div>
+      </section>
+
+      <!-- ============ S-08 ============ -->
+      <section class="slide" data-title="_tokens.scss" id="s-08">
+        <div class="sheet-tag">S·08 / 12</div>
+        <div class="slide-inner">
+          <div class="head"><p class="kicker">Design tokens</p><h2 class="slide-title">_tokens.scss — un solo lugar para los valores</h2></div>
+          <div class="stage">
+            <div class="code-2">
+              <div>
+                <span class="code-label">src/styles/_tokens.scss</span>
+                <div class="mono-block" style="font-size:0.68rem;">:root {
+  <span class="tok-s">/* marca */</span>
+  <span class="tok-v">--color-primary</span>: #1e3fd4;
+  <span class="tok-v">--color-primary-contrast</span>: #fff;
+
+  <span class="tok-s">/* superficie y texto — cambian con el tema */</span>
+  <span class="tok-v">--color-surface</span>: #10152b;
+  <span class="tok-v">--color-text</span>: #fff;
+  <span class="tok-v">--color-text-muted</span>: #7a88b8;
+  <span class="tok-v">--color-border</span>: rgb(255 255 255 / 8%);
+
+  <span class="tok-s">/* estado — iguales en ambos temas */</span>
+  <span class="tok-v">--color-state-ok</span>: #7fa3e8;
+  <span class="tok-v">--color-state-warning</span>: #e8a63d;
+  <span class="tok-v">--color-state-danger</span>: #c94e2e;
+  <span class="tok-v">--color-state-pending</span>: #e8935c;
+
+  <span class="tok-s">/* forma */</span>
+  <span class="tok-v">--radius-xs</span>: 0.4375rem;   <span class="tok-s">/*  7px */</span>
+  <span class="tok-v">--radius-sm</span>: 0.625rem;    <span class="tok-s">/* 10px */</span>
+  <span class="tok-v">--radius-md</span>: 1.125rem;    <span class="tok-s">/* 18px */</span>
+  <span class="tok-v">--radius-pill</span>: 1.25rem;   <span class="tok-s">/* 20px */</span>
+
+  <span class="tok-s">/* espacio */</span>
+  <span class="tok-v">--space-1</span>: 0.25rem;  <span class="tok-v">--space-2</span>: 0.5rem;
+  <span class="tok-v">--space-4</span>: 1rem;     <span class="tok-v">--space-6</span>: 1.5rem;
+  <span class="tok-v">--space-8</span>: 2rem;
+}</div>
+              </div>
+              <div>
+                <span class="code-label">Por qué custom property y no $variable de Sass</span>
+                <div class="kv" style="width:100%;">
+                  <div class="kv-row"><span class="k">$color-primary</span><span class="v">solo existe al compilar</span></div>
+                  <div class="kv-row"><span class="k">--color-primary</span><span class="v">existe en runtime</span></div>
+                </div>
+                <p class="lede" style="font-size:0.79rem;">
+                  Una variable de Sass se evapora al compilar: para cambiarla hay que recompilar.
+                  Una custom property se puede <b>sobreescribir en vivo</b> —un tema claro, un
+                  panel con acento propio— y además <b>atraviesa la encapsulación de Angular</b>.
+                </p>
+                <span class="code-label" style="margin-top:0.6rem;">El tema, entonces, es una línea</span>
+                <div class="mono-block" style="font-size:0.7rem;">:root[data-theme='light'] {
+  <span class="tok-v">--color-surface</span>: #fff;
+  <span class="tok-v">--color-text</span>: #0a1650;
+  <span class="tok-v">--color-text-muted</span>: #4a5578;
+  <span class="tok-s">/* los de estado NO se redefinen */</span>
+}</div>
+                <p class="lede" style="font-size:0.79rem;">
+                  <b>Regla:</b> si el valor se repite en más de un componente, es un token.
+                  Si es genuinamente único de ese bloque, un literal está bien —
+                  no hace falta un token por cada número.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · CSS</span><span>Organización</span><span>S·08</span></div>
+      </section>
+
+      <!-- ============ S-09 ============ -->
+      <section class="slide" data-title="Estructura de src/styles/" id="s-09">
+        <div class="sheet-tag">S·09 / 12</div>
+        <div class="slide-inner">
+          <div class="head"><p class="kicker">Archivos</p><h2 class="slide-title">Dónde vive cada estilo</h2></div>
+          <div class="stage">
+            <div class="code-2">
+              <div>
+                <span class="code-label">Global — se carga una sola vez</span>
+                <div class="mono-block" style="font-size:0.73rem;">src/
+├── styles.scss          <span class="tok-s">← único entrypoint</span>
+└── styles/
+    ├── _tokens.scss     <span class="tok-s">variables :root</span>
+    ├── _reset.scss      <span class="tok-s">box-sizing, márgenes</span>
+    ├── _typography.scss <span class="tok-s">familia y escala base</span>
+    └── _mixins.scss     <span class="tok-s">breakpoints, a11y</span></div>
+                <div class="mono-block" style="font-size:0.73rem; margin-top:0.5rem;"><span class="tok-s">// styles.scss</span>
+@use './styles/tokens';
+@use './styles/reset';
+@use './styles/typography';</div>
+              </div>
+              <div>
+                <span class="code-label">Por componente — co-ubicado</span>
+                <div class="mono-block" style="font-size:0.73rem;">features/discrepancias/
+├── pages/
+│   └── discrepancias-page.<span class="tok-s">ts|html|scss</span>
+├── components/
+│   ├── discrepancia-row.<span class="tok-s">ts|html|scss</span>
+│   └── discrepancia-filters.<span class="tok-s">ts|html|scss</span>
+└── data-access/
+    └── discrepancias-store.ts
+
+shared/ui/
+├── status-badge.<span class="tok-s">ts|html|scss</span>
+├── kpi-card.<span class="tok-s">ts|html|scss</span>
+└── app-button.<span class="tok-s">ts|html|scss</span></div>
+                <p class="lede" style="font-size:0.79rem; margin-top:0.5rem;">
+                  <b><code>src/styles/</code> nunca tiene estilos de una feature.</b>
+                  Solo lo que de verdad comparte toda la app. Si algo se usa en una sola
+                  pantalla, va en el <code>.scss</code> de esa pantalla.
+                </p>
+              </div>
+            </div>
+            <p class="lede" style="text-align:center;">
+              <code>@use</code>, nunca <code>@import</code>: <b><code>@import</code> está deprecado en Sass</b> y además duplica el
+              contenido si dos archivos importan lo mismo. <code>@use</code> lo carga una sola vez y con espacio de nombres.
+            </p>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · CSS</span><span>Organización</span><span>S·09</span></div>
+      </section>
+
+      <!-- ============ S-10 ============ -->
+      <section class="slide" data-title="SCSS: qué usamos y qué no" id="s-10">
+        <div class="sheet-tag">S·10 / 12</div>
+        <div class="slide-inner">
+          <div class="head"><p class="kicker">Alcance</p><h2 class="slide-title">De SCSS usamos poco, y a propósito</h2></div>
+          <div class="stage">
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>Función de SCSS</th><th></th><th>Para qué / por qué no</th></tr></thead>
+                <tbody>
+                  <tr><td><code>&amp;__x</code> / <code>&amp;--x</code> (nesting)</td><td class="si">sí</td><td>Es lo que hace legible BEM sin repetir el bloque. <b>Máximo 2 niveles.</b></td></tr>
+                  <tr><td>Partials + <code>@use</code></td><td class="si">sí</td><td>Tokens, reset, tipografía y mixins, cargados una vez desde <code>styles.scss</code>.</td></tr>
+                  <tr><td><code>@mixin</code> para breakpoints</td><td class="si">sí</td><td>Un solo lugar define los cortes: <code>@include mq.tablet { … }</code>.</td></tr>
+                  <tr><td><code>@mixin</code> para patrones a11y</td><td class="si">sí</td><td><code>visually-hidden</code>, <code>focus-ring</code> — se repiten en todos lados.</td></tr>
+                  <tr><td><code>$variables</code> de Sass</td><td class="no">no</td><td>Para valores de diseño usamos custom properties: viven en runtime y cruzan la encapsulación.</td></tr>
+                  <tr><td><code>@extend</code></td><td class="no">no</td><td>Genera listas de selectores gigantes e impredecibles en el CSS de salida.</td></tr>
+                  <tr><td>Nesting profundo (3+)</td><td class="no">no</td><td>Si necesitás un tercer nivel, el intermedio debería ser su propio bloque.</td></tr>
+                  <tr><td><code>!important</code> · <code>::ng-deep</code> · <code>#id</code></td><td class="no">no</td><td>Los tres son formas de ganar una pelea de especificidad que con BEM no debería existir.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="code-2">
+              <div>
+                <span class="code-label">src/styles/_mixins.scss</span>
+                <div class="mono-block" style="font-size:0.71rem;">@mixin tablet {
+  @media (min-inline-size: 48rem) { @content; }
+}
+@mixin focus-ring {
+  outline: 2px solid var(<span class="tok-v">--color-primary</span>);
+  outline-offset: 2px;
+}</div>
+              </div>
+              <div>
+                <span class="code-label">Uso en un componente</span>
+                <div class="mono-block" style="font-size:0.71rem;">@use '../../styles/mixins' as mq;
+
+.<span class="tok-b">kpi-grid</span> {
+  display: grid;
+  gap: var(<span class="tok-v">--space-4</span>);
+  grid-template-columns: 1fr;
+
+  @include mq.tablet {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · CSS</span><span>Organización</span><span>S·10</span></div>
+      </section>
+
+      <!-- ============ S-11 ============ -->
+      <section class="slide" data-title="Caso anotado: kpi-card" id="s-11">
+        <div class="sheet-tag">S·11 / 12</div>
+        <div class="slide-inner">
+          <div class="head"><p class="kicker">Todo junto</p><h2 class="slide-title">kpi-card.scss, línea por línea</h2></div>
+          <div class="stage">
+            <div class="mono-block" style="font-size:0.72rem; max-width:900px;">
+<span class="tok-m">:host</span> { display: block; }                      <span class="tok-s">// el anfitrión SIEMPRE declara su display</span>
+
+.<span class="tok-b">kpi-card</span> {                                    <span class="tok-s">// Bloque = selector del componente</span>
+  padding: var(<span class="tok-v">--space-4</span>) var(<span class="tok-v">--space-6</span>);        <span class="tok-s">// tokens, no "16px 24px"</span>
+  border: 1px solid var(<span class="tok-v">--color-border</span>);
+  border-radius: var(<span class="tok-v">--radius-md</span>);            <span class="tok-s">// 18px = el radio de tarjeta</span>
+  background: var(<span class="tok-v">--color-surface</span>);
+  min-inline-size: 0;                            <span class="tok-s">// único de este bloque: no necesita token</span>
+
+  &amp;__<span class="tok-e">label</span> {                                 <span class="tok-s">// .kpi-card__label</span>
+    font-size: 0.6875rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(<span class="tok-v">--color-text-muted</span>);
+  }
+
+  &amp;__<span class="tok-e">value</span> {                                 <span class="tok-s">// .kpi-card__value</span>
+    font-size: 2rem;
+    font-weight: var(<span class="tok-v">--font-weight-semibold</span>);
+    font-variant-numeric: tabular-nums;          <span class="tok-s">// todo dato alinea en columna</span>
+
+    &amp;--<span class="tok-m">danger</span> { color: var(<span class="tok-v">--color-state-danger</span>); }   <span class="tok-s">// modificador DE UN ELEMENTO</span>
+  }
+
+  &amp;__<span class="tok-e">foot</span> {
+    margin-block-start: var(<span class="tok-v">--space-2</span>);
+    color: var(<span class="tok-v">--color-text-muted</span>);
+  }
+
+  &amp;--<span class="tok-m">accent</span> {                                <span class="tok-s">// modificador DEL BLOQUE, desde un input()</span>
+    border-block-start: 2px solid var(<span class="tok-v">--color-state-ok</span>);
+  }
+
+  &amp;.<span class="tok-e">is-stale</span> {                              <span class="tok-s">// clase de ESTADO: la decide un signal</span>
+    opacity: 0.7;
+  }
+}</div>
+            <div class="legend">
+              <span><i style="background:var(--layer-layout);"></i> bloque</span>
+              <span><i style="background:var(--layer-component);"></i> elemento / estado</span>
+              <span><i style="background:var(--layer-page);"></i> modificador</span>
+              <span><i style="background:var(--layer-container);"></i> token</span>
+            </div>
+            <p class="lede" style="text-align:center;">
+              Dos niveles de anidamiento como máximo, cero <code>!important</code>, cero selectores de tipo,
+              y todo valor repetible sale de un token. <b>Cualquier <code>.scss</code> del proyecto se lee igual que este.</b>
+            </p>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · CSS</span><span>Organización</span><span>S·11</span></div>
+      </section>
+
+      <!-- ============ S-12 ============ -->
+      <section class="slide" data-title="Anti-patrones y checklist" id="s-12">
+        <div class="sheet-tag">S·12 / 12</div>
+        <div class="slide-inner">
+          <div class="head"><p class="kicker">Cierre</p><h2 class="slide-title">Qué evitar, y qué revisar antes del PR</h2></div>
+          <div class="stage">
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>Así no</th><th>Así sí</th><th>Por qué</th></tr></thead>
+                <tbody>
+                  <tr><td><code>.filter-bar .app-button { background: red; }</code></td><td><code>&lt;app-button variant="danger"&gt;</code></td><td>El padre no conoce el interior de otro bloque</td></tr>
+                  <tr><td><code>.card__title__icon</code></td><td><code>.card__title</code> + un bloque <code>.icon</code></td><td>BEM no anida elementos dentro de elementos</td></tr>
+                  <tr><td><code>background: #1e3fd4;</code> en cuatro archivos</td><td><code>background: var(--color-primary);</code></td><td>Un solo lugar para cambiarlo en toda la app</td></tr>
+                  <tr><td><code>.is-primary</code> para una variante fija</td><td><code>.app-button--primary</code></td><td><code>is-</code> es solo para estado dinámico</td></tr>
+                  <tr><td><code>::ng-deep .mat-row { … }</code></td><td>un <code>input()</code> o una custom property</td><td>Perfora la encapsulación y se rompe en silencio</td></tr>
+                  <tr><td><code>@import 'tokens';</code></td><td><code>@use './styles/tokens';</code></td><td><code>@import</code> está deprecado y duplica contenido</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul class="check">
+              <li>La clase raíz coincide con el nombre del componente</li>
+              <li>Cada elemento es <code>bloque__elemento</code>, sin un segundo <code>__</code></li>
+              <li>Variantes fijas con <code>--</code>, estados dinámicos con <code>is-</code>/<code>has-</code></li>
+              <li><code>:host { display: … }</code> declarado</li>
+              <li>Nada de <code>!important</code>, <code>::ng-deep</code> ni <code>#id</code></li>
+              <li>Máximo dos niveles de anidamiento</li>
+              <li>Colores, espacios y radios desde tokens</li>
+              <li>Ningún componente le pone clases a las partes de otro</li>
+            </ul>
+          </div>
+        </div>
+        <div class="title-block"><span><b>Numerus Verify</b> · CSS</span><span>Organización</span><span>S·12</span></div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="chrome-bottom">
+    <button class="menu-btn" id="menuToggle" aria-haspopup="true" aria-expanded="false">Índice (M)</button>
+    <div class="nav-btns">
+      <button class="nav-btn" id="prevBtn" aria-label="Lámina anterior">← Anterior</button>
+      <span class="counter" id="counter"></span>
+      <button class="nav-btn" id="nextBtn" aria-label="Lámina siguiente">Siguiente →</button>
+    </div>
+  </div>
+
+  <div class="menu-overlay" id="menuOverlay">
+    <div class="menu-head">
+      <h2 class="slide-title" style="font-size:1.4rem;">Índice</h2>
+      <button class="menu-btn" id="menuClose">Cerrar (Esc)</button>
+    </div>
+    <div class="menu-grid" id="menuBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var track = document.getElementById('track');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var idx = 0;
+
+  try {
+    var saved = window.localStorage.getItem('numerus-verify-css-slide');
+    if (saved !== null) {
+      var n = parseInt(saved, 10);
+      if (!isNaN(n) && n >= 0 && n < total) idx = n;
+    }
+  } catch (e) {}
+
+  function render(){
+    track.style.transform = 'translateX(-' + (idx * 100) + 'vw)';
+    document.getElementById('progressFill').style.width = ((idx + 1) / total * 100) + '%';
+    document.getElementById('counter').textContent = (idx + 1) + ' / ' + total;
+    document.getElementById('prevBtn').disabled = idx === 0;
+    document.getElementById('nextBtn').disabled = idx === total - 1;
+    try { window.localStorage.setItem('numerus-verify-css-slide', String(idx)); } catch (e) {}
+  }
+
+  function goTo(i){ idx = Math.max(0, Math.min(total - 1, i)); render(); }
+
+  function goToId(id){
+    var i = slides.findIndex(function(s){ return s.id === id; });
+    if (i >= 0) { goTo(i); closeMenu(); }
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', function(){ goTo(idx - 1); });
+  document.getElementById('nextBtn').addEventListener('click', function(){ goTo(idx + 1); });
+
+  document.querySelectorAll('[data-goto]').forEach(function(btn){
+    btn.addEventListener('click', function(){ goToId(btn.getAttribute('data-goto')); });
+  });
+
+  var menuOverlay = document.getElementById('menuOverlay');
+  var menuToggle = document.getElementById('menuToggle');
+  var menuClose = document.getElementById('menuClose');
+  var menuBody = document.getElementById('menuBody');
+
+  function buildMenu(){
+    var list = slides.filter(function(s){ return s.id && s.id.indexOf('s-') === 0; });
+    var mid = Math.ceil(list.length / 2);
+    function col(part, title){
+      var html = '<div><p class="menu-part-title">' + title + '</p><ul class="menu-list">';
+      part.forEach(function(s){
+        html += '<li><button data-jumpid="' + s.id + '"><span class="tag">' + s.id.toUpperCase().replace('-', '·') + '</span><span>' + s.getAttribute('data-title') + '</span></button></li>';
+      });
+      return html + '</ul></div>';
+    }
+    menuBody.innerHTML = col(list.slice(0, mid), 'Nomenclatura') + col(list.slice(mid), 'Organización');
+    menuBody.querySelectorAll('[data-jumpid]').forEach(function(btn){
+      btn.addEventListener('click', function(){ goToId(btn.getAttribute('data-jumpid')); });
+    });
+  }
+  buildMenu();
+
+  function openMenu(){ menuOverlay.classList.add('open'); menuToggle.setAttribute('aria-expanded','true'); }
+  function closeMenu(){ menuOverlay.classList.remove('open'); menuToggle.setAttribute('aria-expanded','false'); }
+  function toggleMenu(){ menuOverlay.classList.contains('open') ? closeMenu() : openMenu(); }
+  menuToggle.addEventListener('click', toggleMenu);
+  menuClose.addEventListener('click', closeMenu);
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') { closeMenu(); return; }
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); goTo(idx + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); goTo(idx - 1); }
+    else if (e.key === 'Home') { goTo(0); }
+    else if (e.key === 'End') { goTo(total - 1); }
+    else if (e.key.toLowerCase() === 'm') { toggleMenu(); }
+  });
+
+  var touchStartX = null;
+  document.addEventListener('touchstart', function(e){ touchStartX = e.touches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if (touchStartX === null) return;
+    var dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 60) { dx < 0 ? goTo(idx + 1) : goTo(idx - 1); }
+    touchStartX = null;
+  }, {passive:true});
+
+  render();
+})();
+</script>

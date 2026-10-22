@@ -12,12 +12,12 @@
  * routes still exist — a demo that dead-ends on a 404 is worse than one that
  * says plainly which screens are not designed yet.
  *
- * Four routes from the previous tree — `/auditorias`, `/discrepancias`,
- * `/colegios` and `/carga-asistencia` — have no home in this IA. They are
- * deliberately absent here and still served: reachable by URL and through
- * search, just not listed. Deleting work because the nav moved is not a
- * refactor.
+ * Routes from the previous tree (`/auditorias`, `/discrepancias`, `/colegios`,
+ * `/carga-asistencia`, `/sep`, `/pie`, `/ficom`, `/proyecciones`) redirect to
+ * the screens that replaced them, so old links still land somewhere current.
  */
+
+import { auditSummary, colegiosOf, PORTAL_SOSTENEDOR_ID } from './cartera';
 
 /**
  * Which glyph the sidebar draws for an entry. A key rather than a component:
@@ -44,13 +44,21 @@ export type NavIcon =
   | 'card'
   | 'shield'
   | 'plug'
-  | 'layers';
+  | 'layers'
+  | 'money'
+  | 'log';
 
 export type NavItem = {
   label: string;
   href: string;
   hasMockup: boolean;
   icon?: NavIcon;
+  /**
+   * A count that needs attention (e.g. open discrepancies). Drawn as a badge on
+   * the expanded rail and as a dot on the collapsed one, and always repeated in
+   * the accessible name — never colour alone.
+   */
+  badge?: number;
 };
 
 /**
@@ -87,13 +95,20 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: 'Financiamiento',
-    icon: 'grant',
+    icon: 'money',
     items: [
       // The ten per-subvención screens hang beneath this route rather than
       // beside it, so `isActive` keeps "Mi Financiamiento" lit while the user
       // is inside any one of them. See `SUBVENCION_TABS` for the selector.
       { label: 'Mi Financiamiento', href: '/financiamiento', hasMockup: true },
-      { label: 'Verify vs MINEDUC', href: '/verify-mineduc', hasMockup: false },
+      {
+        label: 'Verify vs MINEDUC',
+        href: '/verify-mineduc',
+        hasMockup: true,
+        // Derived from the same fixtures the Home reads, so the badge and the
+        // "Requieren tu atención" card can never disagree.
+        badge: auditSummary(colegiosOf(PORTAL_SOSTENEDOR_ID)).discrepancias,
+      },
       { label: 'Proyección Financiera', href: '/proyeccion-financiera', hasMockup: false },
     ],
   },
@@ -164,7 +179,21 @@ export function isActive(href: string, pathname: string): boolean {
  * Open when the current route is inside it, so arriving on a deep link never
  * leaves the user looking at a rail that does not show where they are.
  */
-export function isGroupActive(group: NavGroup, pathname: string): boolean {
-  if (group.href) return isActive(group.href, pathname);
-  return (group.items ?? []).some((item) => isActive(item.href, pathname));
+export function isGroupActive(
+  group: NavGroup,
+  pathname: string,
+  match: (href: string, pathname: string) => boolean = isActive,
+): boolean {
+  if (group.href) return match(group.href, pathname);
+  return (group.items ?? []).some((item) => match(item.href, pathname));
+}
+
+/** The one route a group resolves to on the collapsed rail: its own, or its first child's. */
+export function groupHref(group: NavGroup): string {
+  return group.href ?? group.items?.[0]?.href ?? '/';
+}
+
+/** Total badge count under a group, for the collapsed rail's dot. */
+export function groupBadge(group: NavGroup): number {
+  return (group.items ?? []).reduce((acc, item) => acc + (item.badge ?? 0), 0);
 }

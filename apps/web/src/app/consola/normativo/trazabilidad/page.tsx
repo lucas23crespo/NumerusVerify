@@ -50,10 +50,10 @@ export default function TrazabilidadPage() {
             ['Fecha de consulta', TRACE_QUERY.consultadaEl],
           ].map(([label, value]) => (
             <div key={label}>
-              <dt className="font-mono text-[10px] tracking-[0.05em] text-text-faint uppercase">
+              <dt className="font-data text-[12px] tracking-[0.05em] text-text-faint uppercase">
                 {label}
               </dt>
-              <dd className="mt-1 text-[13px] font-semibold text-text-strong">{value}</dd>
+              <dd className="mt-1 text-[14px] font-semibold text-text-strong">{value}</dd>
             </div>
           ))}
         </dl>
@@ -62,31 +62,31 @@ export default function TrazabilidadPage() {
       <Panel title="Resultado de la consulta" className="mb-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <Card className="bg-surface-sunk p-3.5">
-            <p className="font-mono text-[9px] text-text-faint uppercase">Resultado Verify</p>
+            <p className="font-data text-[9px] text-text-faint uppercase">Resultado Verify</p>
             <p className="mt-1.5 font-display text-[18px] font-semibold tabular-nums text-brand-ink">
               {TRACE_RESULT.verify}
             </p>
           </Card>
           <Card className="bg-surface-sunk p-3.5">
-            <p className="font-mono text-[9px] text-text-faint uppercase">Pago MINEDUC</p>
+            <p className="font-data text-[9px] text-text-faint uppercase">Pago MINEDUC</p>
             <p className="mt-1.5 font-display text-[18px] font-semibold tabular-nums text-text-strong">
               {TRACE_RESULT.mineduc}
             </p>
           </Card>
           <Card className="bg-surface-sunk p-3.5">
-            <p className="font-mono text-[9px] text-text-faint uppercase">Diferencia</p>
+            <p className="font-data text-[9px] text-text-faint uppercase">Diferencia</p>
             <p className="mt-1.5 font-display text-[18px] font-semibold tabular-nums text-state-warning-ink">
               {TRACE_RESULT.diff}{' '}
-              <span className="text-[11px] font-normal">{TRACE_RESULT.diffPct}</span>
+              <span className="text-[12.5px] font-normal">{TRACE_RESULT.diffPct}</span>
             </p>
           </Card>
           <Card className="bg-surface-sunk p-3.5">
-            <p className="mb-1.5 font-mono text-[9px] text-text-faint uppercase">Estado</p>
+            <p className="mb-1.5 font-data text-[9px] text-text-faint uppercase">Estado</p>
             <NormBadge state={TRACE_RESULT.state} />
-            <p className="mt-1.5 text-[10.5px] text-text-muted">{TRACE_RESULT.stateNote}</p>
+            <p className="mt-1.5 text-[12px] text-text-muted">{TRACE_RESULT.stateNote}</p>
           </Card>
           <Card className="bg-surface-sunk p-3.5">
-            <p className="font-mono text-[9px] text-text-faint uppercase">Confianza del cálculo</p>
+            <p className="font-data text-[9px] text-text-faint uppercase">Confianza del cálculo</p>
             <p className="mt-1.5 font-display text-[18px] font-semibold tabular-nums text-state-ok-ink">
               {TRACE_RESULT.confidence}%
             </p>
@@ -111,16 +111,16 @@ export default function TrazabilidadPage() {
               <div className="min-w-[128px] px-1 text-center">
                 <span
                   aria-hidden="true"
-                  className="mx-auto mb-2 flex size-8 items-center justify-center rounded-capsule font-display text-[13px] font-bold text-white"
+                  className="mx-auto mb-2 flex size-8 items-center justify-center rounded-capsule font-display text-[14px] font-bold text-white"
                   style={{ background: step.color }}
                 >
                   {step.step}
                 </span>
-                <p className="text-[11.5px] font-semibold text-text-strong">{step.title}</p>
-                <p className="mt-1 font-mono text-[12px] font-semibold tabular-nums text-brand-ink">
+                <p className="text-[13px] font-semibold text-text-strong">{step.title}</p>
+                <p className="mt-1 font-data text-[13px] font-semibold tabular-nums text-brand-ink">
                   {step.value}
                 </p>
-                <p className="mt-1 text-[9.5px] leading-snug text-text-muted">{step.sub}</p>
+                <p className="mt-1 text-[11.5px] leading-snug text-text-muted">{step.sub}</p>
               </div>
               {index < TRACE_STEPS.length - 1 && (
                 <span aria-hidden="true" className="pt-2 text-text-faint">
@@ -153,11 +153,11 @@ export default function TrazabilidadPage() {
                   <Td className="font-semibold whitespace-nowrap text-text-strong">
                     {row.element}
                   </Td>
-                  <Td className="text-[11.5px]">{row.detail}</Td>
+                  <Td className="text-[13px]">{row.detail}</Td>
                   <Td numeric className="font-semibold text-text-strong">
                     {row.value}
                   </Td>
-                  <Td className="font-mono text-[11px] whitespace-nowrap text-text-muted">
+                  <Td className="font-data text-[12.5px] whitespace-nowrap text-text-muted">
                     {row.origin}
                   </Td>
                 </Tr>
@@ -168,20 +168,20 @@ export default function TrazabilidadPage() {
 
         <div className="flex min-w-0 flex-col gap-4">
           <Panel title="Fórmula aplicada">
-            <p className="rounded-control border border-border bg-surface-sunk p-3 text-center font-mono text-[14px] font-semibold text-text-strong">
+            <p className="rounded-control border border-border bg-surface-sunk p-3 text-center font-data text-[14px] font-semibold text-text-strong">
               {TRACE_FORMULA.expression}
             </p>
             <dl className="mt-3">
               {TRACE_FORMULA.legend.map((entry) => (
                 <div
                   key={entry.symbol}
-                  className="flex items-baseline gap-2 border-b border-border py-1.5 text-[11.5px] last:border-b-0"
+                  className="flex items-baseline gap-2 border-b border-border py-1.5 text-[13px] last:border-b-0"
                 >
-                  <dt className="w-7 shrink-0 font-mono font-bold text-brand-ink">
+                  <dt className="w-7 shrink-0 font-data font-bold text-brand-ink">
                     {entry.symbol}
                   </dt>
                   <dd className="flex-1 text-text-muted">{entry.meaning}</dd>
-                  <dd className="font-mono font-semibold tabular-nums text-text-strong">
+                  <dd className="font-data font-semibold tabular-nums text-text-strong">
                     {entry.value}
                   </dd>
                 </div>
@@ -194,7 +194,7 @@ export default function TrazabilidadPage() {
               {TRACE_VALIDATIONS.map((check) => (
                 <li
                   key={check}
-                  className="flex items-center gap-2 border-b border-border py-2 text-[12px] text-text last:border-b-0"
+                  className="flex items-center gap-2 border-b border-border py-2 text-[13px] text-text last:border-b-0"
                 >
                   <CheckIcon
                     width="14"
@@ -203,9 +203,7 @@ export default function TrazabilidadPage() {
                     className="shrink-0 text-state-ok-ink"
                   />
                   <span className="flex-1">{check}</span>
-                  <span className="font-mono text-[10.5px] font-semibold text-state-ok-ink">
-                    OK
-                  </span>
+                  <span className="font-data text-[12px] font-semibold text-state-ok-ink">OK</span>
                 </li>
               ))}
             </ul>
@@ -252,21 +250,21 @@ export default function TrazabilidadPage() {
             {TRACE_DOCS.map((doc) => (
               <li
                 key={doc}
-                className="flex items-center justify-between gap-3 border-b border-border py-2.5 text-[12px] last:border-b-0"
+                className="flex items-center justify-between gap-3 border-b border-border py-2.5 text-[13px] last:border-b-0"
               >
                 <span className="text-text">{doc}</span>
-                <span className="font-mono text-[10.5px] text-text-faint">Pendiente</span>
+                <span className="font-data text-[12px] text-text-faint">Pendiente</span>
               </li>
             ))}
           </ul>
           <div className="mt-3 border-t border-border pt-3">
             <Link
               href="/consola/normativo/qa"
-              className="flex items-center justify-between gap-3 py-1.5 text-[12px] text-text transition-colors hover:text-text-strong"
+              className="flex items-center justify-between gap-3 py-1.5 text-[13px] text-text transition-colors hover:text-text-strong"
             >
               Abrir en QA y Validación <span aria-hidden="true">→</span>
             </Link>
-            <div className="flex items-center justify-between gap-3 py-1.5 text-[12px] text-text">
+            <div className="flex items-center justify-between gap-3 py-1.5 text-[13px] text-text">
               Versión aplicada <NormBadge state="VIGENTE" />
             </div>
           </div>

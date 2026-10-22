@@ -1,0 +1,1732 @@
+<meta charset="utf-8">
+<title>Planos UI/UX — Numerus Verify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   TOKENS — copiados de apps/web/src/app/globals.css
+   El tema claro es el ÚNICO por defecto: esta baraja se proyecta.
+   ============================================================ */
+:root{
+  /* marca */
+  --brand:#2563eb; --brand-deep:#1d4ed8; --brand-lift:#3b82f6;
+  --brand-soft:#60a5fa; --brand-tint:#bfdbfe;
+  /* estado */
+  --ok:#22c55e; --warning:#f59e0b; --error:#ef4444; --pending:#38bdf8; --neutral:#8b8b8b;
+  /* series de gráficos (invariantes de tema) */
+  --s1:#3b82f6; --s2:#22d3ee; --s3:#0ea5e9; --s4:#f59e0b; --s5:#a855f7; --s6:#10b981;
+  /* superficie */
+  --canvas:#f4f4f7; --canvas-sunk:#ebebf0; --surface:#ffffff;
+  --surface-hover:#f2f2f6; --surface-sunk:#fafafb;
+  --border:#e4e4ea; --border-strong:#d3d3dc;
+  --grid:#ececf1; --grid-strong:#d8d8e0;
+  /* texto */
+  --text-strong:#08080f; --text:#22222c; --text-muted:#62626f; --text-faint:#8b8b8b;
+  --on-brand:#ffffff;
+  /* washes + inks */
+  --ok-wash:rgb(34 197 94/.12);    --ok-ink:#15803d;
+  --warn-wash:rgb(245 158 11/.16); --warn-ink:#a16207;
+  --err-wash:rgb(239 68 68/.10);   --err-ink:#b91c1c;
+  --pend-wash:rgb(56 189 248/.14); --pend-ink:#0369a1;
+  --brand-wash:rgb(37 99 235/.08); --brand-ink:#1d4ed8;
+  /* radios */
+  --r-micro:4px; --r-control:8px; --r-card:12px; --r-panel:16px; --r-capsule:9999px;
+  /* sombras */
+  --sh-raise:0 1px 2px rgb(16 16 32/.04), 0 8px 24px -14px rgb(16 16 32/.16);
+  --sh-float:0 16px 40px -12px rgb(16 16 32/.16), 0 2px 8px -2px rgb(16 16 32/.08);
+  --sh-brand:0 8px 24px -10px rgb(37 99 235/.35);
+  --brand-gradient:linear-gradient(135deg,#1d4ed8 0%,#2563eb 48%,#60a5fa 100%);
+  --brand-gradient-wide:linear-gradient(120deg,#000 0%,#0b2d7a 32%,#1d4ed8 64%,#60a5fa 100%);
+  --font:'Inter',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --font-code:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+/* La baraja fuerza claro. El slide del contrato de tema usa .on-dark localmente. */
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;}
+body{background:var(--canvas); color:var(--text); font-family:var(--font);
+  -webkit-font-smoothing:antialiased; font-feature-settings:"cv11";}
+h1,h2,h3,p,ul,ol{margin:0;}
+ul{list-style:none; padding:0;}
+b,strong{font-weight:600;}
+code{font-family:var(--font-code);}
+.data{font-variant-numeric:tabular-nums; font-feature-settings:"tnum";}
+
+/* ============ CHROME DE LA BARAJA ============ */
+.deck{position:relative; height:100dvh; width:100vw; overflow:hidden;}
+.viewport{height:100%; width:100%; overflow:hidden;}
+.track{display:flex; height:100%; transition:transform .5s cubic-bezier(.4,0,.2,1);}
+.slide{min-width:100vw; height:100%; position:relative; display:flex; overflow:hidden;}
+.slide-inner{width:100%; max-width:1500px; margin:0 auto;
+  padding:clamp(2rem,4.2vh,3.4rem) clamp(1.6rem,3.6vw,3.6rem) 4.2rem;
+  display:flex; flex-direction:column; gap:clamp(.9rem,2vh,1.5rem);}
+.head{flex:none;}
+.stage{flex:1; min-height:0; display:flex; flex-direction:column; justify-content:flex-start; gap:1rem;}
+.grid.fill{flex:1; min-height:0; align-content:stretch;}
+.grid.fill>div{min-height:0;}
+/* una columna que es una pila de paneles reparte el alto sobrante */
+/* una columna que es una pila de paneles: los paneles crecen, no el hueco */
+.stack-fill>.panel{flex:1;}
+/* la escala tipográfica reparte sus filas en todo el alto */
+.type-panel{display:flex; flex-direction:column;}
+.type-panel .type-row{flex:1; align-items:center; padding:0;}
+.grid.is-rows{grid-auto-rows:1fr; align-content:stretch;}
+.cbox{justify-content:flex-start;}
+.cbox>svg{margin-block:auto;}
+.cbox .legend{margin-top:auto;}
+.kicker{font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.14em;
+  color:var(--brand); margin-bottom:.45rem; display:flex; align-items:center; gap:.5rem;}
+.kicker::before{content:""; width:1.4rem; height:2px; background:var(--brand); border-radius:2px;}
+.slide-title{font-size:clamp(1.5rem,3.1vw,2.2rem); font-weight:700; letter-spacing:-.022em;
+  color:var(--text-strong); line-height:1.1;}
+.sub{font-size:.86rem; color:var(--text-muted); margin-top:.4rem; max-width:78ch; line-height:1.5;}
+.sheet-tag{position:absolute; top:1.5rem; right:clamp(1.6rem,3.6vw,3.6rem);
+  font-family:var(--font-code); font-size:.66rem; letter-spacing:.1em; color:var(--text-faint);}
+.title-block{position:absolute; bottom:1.15rem; left:clamp(1.6rem,3.6vw,3.6rem);
+  right:clamp(1.6rem,3.6vw,3.6rem); display:flex; justify-content:space-between; gap:1rem;
+  font-size:.64rem; letter-spacing:.08em; text-transform:uppercase; color:var(--text-faint);
+  border-top:1px solid var(--border); padding-top:.6rem;}
+@media (max-width:820px){ .sheet-tag,.title-block{display:none;} }
+
+.chrome-top{position:fixed; top:0; left:0; right:0; height:3px; background:var(--canvas-sunk); z-index:40;}
+.chrome-top .fill{height:100%; background:var(--brand-gradient); transition:width .35s ease;}
+.chrome-bottom{position:fixed; bottom:0; left:0; right:0; z-index:40;
+  display:flex; justify-content:space-between; align-items:center; gap:1rem;
+  padding:.55rem clamp(1rem,3vw,2rem); background:color-mix(in srgb,var(--canvas) 86%,transparent);
+  backdrop-filter:blur(8px); border-top:1px solid var(--border);}
+.nav-btns{display:flex; align-items:center; gap:.6rem;}
+.counter{font-family:var(--font-code); font-size:.72rem; color:var(--text-faint); min-width:4.4em; text-align:center;}
+.nav-btn,.menu-btn{font-family:var(--font); font-size:.74rem; font-weight:500; cursor:pointer;
+  background:var(--surface); color:var(--text); border:1px solid var(--border);
+  border-radius:var(--r-control); padding:.4rem .8rem; transition:.15s;}
+.nav-btn:hover:not(:disabled),.menu-btn:hover{background:var(--surface-hover); border-color:var(--border-strong);}
+.nav-btn:disabled{opacity:.35; cursor:not-allowed;}
+.menu-overlay{position:fixed; inset:0; z-index:60; display:none;
+  background:var(--canvas); padding:clamp(1.6rem,4vw,3rem); overflow-y:auto;}
+.menu-overlay.open{display:block;}
+.menu-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1.6rem;}
+.menu-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1.6rem;}
+.menu-list button{all:unset; display:flex; gap:.8rem; width:100%; cursor:pointer;
+  padding:.42rem .5rem; border-radius:var(--r-control); align-items:baseline; font-size:.86rem;}
+.menu-list button:hover{background:var(--brand-wash); color:var(--brand-ink);}
+.menu-list .tag{font-family:var(--font-code); font-size:.68rem; color:var(--text-faint); min-width:2.6em;}
+
+/* ============ PRIMITIVAS DE MAQUETA ============ */
+.grid{display:grid; gap:clamp(.7rem,1.4vw,1.1rem);}
+.panel{background:var(--surface); border:1px solid var(--border); border-radius:var(--r-panel);
+  padding:clamp(.85rem,1.5vw,1.15rem); box-shadow:var(--sh-raise);}
+.panel--flat{box-shadow:none;}
+button.panel{display:flex; flex-direction:column; align-items:stretch;
+  justify-content:flex-start; text-align:left; font:inherit; color:inherit; cursor:pointer;}
+button.panel:hover{border-color:var(--brand); box-shadow:var(--sh-raise); transform:translateY(-1px);}
+button.panel{transition:.15s;}
+/* la miniatura se apoya en el pie de la tarjeta */
+button.panel>*:last-child{margin-top:auto !important;}
+.states-panel{display:flex; flex-direction:column;}
+.states-panel>.grid{flex:1; min-height:0; align-content:stretch;}
+.states-panel>.grid>div{min-height:0;}
+.panel__head{display:flex; justify-content:space-between; align-items:flex-start;
+  gap:.8rem; padding-bottom:.6rem; margin-bottom:.75rem; border-bottom:1px solid var(--border);}
+.panel__title{font-size:.94rem; font-weight:600; color:var(--text-strong); letter-spacing:-.01em;}
+.panel__sub{font-size:.72rem; color:var(--text-muted); margin-top:.15rem;}
+.panel__tag{font-family:var(--font-code); font-size:.6rem; font-weight:600; letter-spacing:.09em;
+  color:var(--brand-ink); background:var(--brand-wash); border:1px solid var(--brand-tint);
+  border-radius:var(--r-micro); padding:.2rem .45rem; white-space:nowrap;}
+.eyebrow{font-family:var(--font-code); font-size:.6rem; font-weight:600; letter-spacing:.11em;
+  text-transform:uppercase; color:var(--text-faint); margin-bottom:.5rem; display:block;}
+.note{font-size:.7rem; color:var(--text-muted); line-height:1.45;}
+.lede{font-size:.82rem; color:var(--text-muted); line-height:1.5; max-width:70ch;}
+.lede b{color:var(--text-strong);}
+
+/* — botones — */
+.btn{display:inline-flex; align-items:center; gap:.45rem; border-radius:var(--r-control);
+  padding:.5rem .85rem; font-size:.78rem; font-weight:500; font-family:var(--font);
+  border:1px solid transparent; cursor:default; white-space:nowrap; transition:.15s;}
+.btn--primary{background:var(--brand); color:var(--on-brand); box-shadow:var(--sh-brand);}
+.btn--primary.is-hover{background:var(--brand-deep);}
+.btn--ghost{border-color:var(--border); background:var(--surface); color:var(--text);}
+.btn--ghost.is-hover{background:var(--surface-hover);}
+.btn--subtle{color:var(--text-muted); background:transparent;}
+.btn--subtle.is-hover{background:var(--surface-hover); color:var(--text-strong);}
+.btn--danger{border-color:rgb(239 68 68/.4); background:var(--err-wash); color:var(--err-ink);}
+.btn--danger.is-hover{background:rgb(239 68 68/.18);}
+.btn.is-disabled{opacity:.5;}
+.btn.is-pressed{transform:translateY(1px); filter:brightness(.94);}
+.spin{width:.72rem; height:.72rem; border:2px solid currentColor; border-right-color:transparent;
+  border-radius:50%; display:inline-block; animation:sp .7s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg);}}
+
+/* — badges — */
+.badge{display:inline-flex; align-items:center; gap:.35rem; border-radius:var(--r-capsule);
+  padding:.22rem .55rem; font-size:.63rem; font-weight:600; letter-spacing:.02em;
+  font-variant-numeric:tabular-nums; white-space:nowrap;}
+.badge--ok{background:var(--ok-wash); color:var(--ok-ink);}
+.badge--warning{background:var(--warn-wash); color:var(--warn-ink);}
+.badge--error{background:var(--err-wash); color:var(--err-ink);}
+.badge--pending{background:var(--pend-wash); color:var(--pend-ink);}
+.badge--neutral{background:var(--surface-hover); color:var(--text-muted);}
+
+/* — campos — */
+.field{display:flex; flex-direction:column; gap:.25rem;}
+.field__label{font-size:.66rem; font-weight:600; color:var(--text-muted); letter-spacing:.02em;}
+.field__input{border:1px solid var(--border); background:var(--surface); border-radius:var(--r-control);
+  padding:.45rem .6rem; font-size:.76rem; color:var(--text); min-width:0;}
+.field__input.is-focus{border-color:var(--brand); box-shadow:0 0 0 3px var(--brand-wash);}
+.field__input.is-error{border-color:var(--error); box-shadow:0 0 0 3px var(--err-wash);}
+.field__input.is-disabled{background:var(--surface-hover); color:var(--text-faint);}
+.field__hint{font-size:.62rem; color:var(--text-faint);}
+.field__hint--error{color:var(--err-ink);}
+
+/* — segmented / toggle / chip — */
+.seg{display:inline-flex; background:var(--surface-hover); border:1px solid var(--border);
+  border-radius:var(--r-control); padding:2px; gap:2px;}
+.seg span{font-family:var(--font-code); font-size:.63rem; font-weight:600; padding:.28rem .6rem;
+  border-radius:6px; color:var(--text-muted);}
+.seg span.is-on{background:var(--surface); color:var(--text-strong); box-shadow:var(--sh-raise);}
+.tog{width:2.1rem; height:1.15rem; border-radius:var(--r-capsule); background:var(--border-strong);
+  position:relative; display:inline-block; flex:none;}
+.tog::after{content:""; position:absolute; top:2px; left:2px; width:.87rem; height:.87rem;
+  border-radius:50%; background:#fff; box-shadow:0 1px 2px rgb(0 0 0/.2);}
+.tog.is-on{background:var(--brand);} .tog.is-on::after{left:auto; right:2px;}
+.chip{display:inline-flex; align-items:center; gap:.3rem; font-size:.68rem; font-weight:500;
+  border:1px solid var(--border); background:var(--surface); border-radius:var(--r-capsule);
+  padding:.22rem .6rem; color:var(--text-muted);}
+.chip.is-on{border-color:var(--brand); background:var(--brand-wash); color:var(--brand-ink); font-weight:600;}
+
+/* — KPI — */
+.kpi{background:var(--surface); border:1px solid var(--border); border-radius:var(--r-card);
+  padding:.8rem .9rem; display:flex; flex-direction:column; gap:.3rem; min-width:0;}
+.kpi__label{font-family:var(--font-code); font-size:.6rem; font-weight:600; letter-spacing:.09em;
+  text-transform:uppercase; color:var(--text-muted);}
+.kpi__row{display:flex; align-items:baseline; gap:.35rem; flex-wrap:wrap;}
+.kpi__value{font-size:1.55rem; font-weight:600; letter-spacing:-.02em; color:var(--text-strong);
+  font-variant-numeric:tabular-nums; line-height:1;}
+.kpi__unit{font-size:.72rem; color:var(--text-muted); font-variant-numeric:tabular-nums;}
+.kpi__foot{font-size:.63rem; color:var(--text-faint);}
+.kpi--accent{border-top:2px solid var(--ok);}
+.kpi.is-stale{opacity:.7;}
+.delta{font-size:.62rem; font-weight:600; font-variant-numeric:tabular-nums;
+  display:inline-flex; align-items:center; gap:.15rem;}
+.delta--ok{color:var(--ok-ink);} .delta--warning{color:var(--warn-ink);} .delta--error{color:var(--err-ink);}
+
+/* — tabla — */
+.tbl{width:100%; border-collapse:collapse; font-size:.74rem;}
+.tbl th{font-family:var(--font-code); font-size:.58rem; font-weight:600; letter-spacing:.07em;
+  text-transform:uppercase; color:var(--text-muted); text-align:left;
+  padding:.4rem .5rem; border-bottom:1px solid var(--border-strong);}
+.tbl td{padding:.44rem .5rem; border-bottom:1px solid var(--border); color:var(--text);}
+.tbl tr:last-child td{border-bottom:0;}
+.tbl .n{font-variant-numeric:tabular-nums; text-align:right;}
+
+/* — actividad / stepper — */
+.act{display:flex; gap:.6rem; align-items:flex-start; padding:.45rem 0; border-bottom:1px solid var(--border);}
+.act:last-child{border-bottom:0;}
+.act__ico{width:1.55rem; height:1.55rem; border-radius:var(--r-control); flex:none;
+  display:grid; place-items:center;}
+.act__txt{font-size:.72rem; line-height:1.35; color:var(--text-muted);}
+.act__txt b{color:var(--text-strong);}
+.act__time{font-family:var(--font-code); font-size:.55rem; letter-spacing:.06em; color:var(--text-faint); margin-top:.12rem;}
+.step{display:flex; gap:.55rem; align-items:flex-start; padding-bottom:.7rem; position:relative;}
+.step:not(:last-child)::before{content:""; position:absolute; left:.44rem; top:1.1rem; bottom:0;
+  width:1.5px; background:var(--border);}
+.step__dot{width:.92rem; height:.92rem; border-radius:50%; flex:none; margin-top:.12rem;
+  display:grid; place-items:center; font-size:.5rem; color:#fff; position:relative; z-index:1;}
+.step__dot--done{background:var(--ok);} .step__dot--now{background:var(--brand); box-shadow:0 0 0 3px var(--brand-wash);}
+.step__dot--wait{background:var(--surface); border:1.5px solid var(--border-strong);}
+.step__t{font-size:.72rem; font-weight:500; color:var(--text-strong);}
+.step__s{font-size:.63rem; color:var(--text-faint);}
+
+/* — muestras de color — */
+.sw-grid{display:grid; gap:.5rem;}
+.sw{border:1px solid var(--border); border-radius:var(--r-control); overflow:hidden;
+  background:var(--surface); min-width:0;}
+.sw__chip{height:3.4rem; display:block;}
+.sw__meta{padding:.32rem .45rem .38rem;}
+.sw__name{font-size:.63rem; font-weight:600; color:var(--text-strong); line-height:1.2;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.sw__hex{font-family:var(--font-code); font-size:.55rem; color:var(--text-faint);
+  font-variant-numeric:tabular-nums;}
+.sw__role{font-family:var(--font-code); font-size:.52rem; color:var(--brand-ink);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+
+/* — tipografía — */
+.type-row{display:grid; grid-template-columns:3.1rem 1fr; gap:.7rem; align-items:baseline;
+  padding:.24rem 0; border-bottom:1px solid var(--border);}
+.type-row:last-child{border-bottom:0;}
+.type-px{font-family:var(--font-code); font-size:.58rem; color:var(--text-faint);
+  font-variant-numeric:tabular-nums; text-align:right;}
+.type-sample{color:var(--text-strong); letter-spacing:-.015em; line-height:1.15;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.type-use{font-size:.58rem; color:var(--text-faint); margin-left:.4rem; font-weight:400; letter-spacing:0;}
+
+/* — código — */
+.code{font-family:var(--font-code); font-size:.66rem; height:100%; line-height:1.55; background:var(--surface-sunk);
+  border:1px solid var(--border); border-radius:var(--r-control); padding:.6rem .7rem;
+  overflow:auto; white-space:pre; color:var(--text); text-align:left;}
+#b-02 .code{font-size:.6rem; line-height:1.42; padding:.5rem .55rem; height:auto; flex:1; min-height:0;}
+#b-02 .grid.fill>div{display:flex; flex-direction:column;}
+.tok-b{color:var(--brand-ink); font-weight:600;}
+.tok-e{color:#0f766e; font-weight:600;}
+.tok-m{color:#c2410c; font-weight:600;}
+.tok-v{color:#7c3aed; font-weight:600;}
+.tok-s{color:var(--text-faint);}
+.tok-k{color:#be185d;}
+
+/* — anotación BEM sobre el componente — */
+.anno{display:flex; align-items:center; gap:.4rem; font-family:var(--font-code); font-size:.6rem;
+  font-weight:600; white-space:nowrap;}
+.anno::before{content:""; width:.85rem; height:1.5px; flex:none;}
+.anno--b{color:var(--brand-ink);}   .anno--b::before{background:var(--brand-ink);}
+.anno--e{color:#0f766e;}            .anno--e::before{background:#0f766e;}
+.anno--m{color:#c2410c;}            .anno--m::before{background:#c2410c;}
+.ring-b{outline:1.5px solid var(--brand-ink); outline-offset:2px; border-radius:3px;}
+.ring-e{outline:1.5px dashed #0f766e; outline-offset:2px; border-radius:3px;}
+.ring-m{outline:1.5px solid #c2410c; outline-offset:2px; border-radius:3px;}
+.legend{display:flex; flex-wrap:wrap; gap:.5rem .9rem; font-size:.65rem; color:var(--text-muted);}
+.legend span{display:inline-flex; align-items:center; gap:.32rem;}
+.legend i{width:.55rem; height:.55rem; border-radius:2px; display:inline-block; font-style:normal; flex:none;}
+
+/* — tarjetas de gráfico — */
+.cbox{background:var(--surface); border:1px solid var(--border); border-radius:var(--r-card);
+  padding:.6rem .65rem; display:flex; flex-direction:column; gap:.32rem; min-width:0;}
+.cbox__t{font-size:.68rem; font-weight:600; color:var(--text-strong); display:flex;
+  justify-content:space-between; align-items:center; gap:.4rem;}
+.cbox__s{font-size:.56rem; color:var(--text-faint); font-family:var(--font-code); letter-spacing:.05em;}
+.cbox svg{display:block; width:100%; height:auto;}
+.pill-use{font-family:var(--font-code); font-size:.5rem; font-weight:700; letter-spacing:.07em;
+  padding:.12rem .34rem; border-radius:var(--r-micro); white-space:nowrap;}
+.pill-use--on{background:var(--ok-wash); color:var(--ok-ink);}
+.pill-use--off{background:var(--surface-hover); color:var(--text-faint);}
+
+/* — maqueta de pantalla — */
+.mock{display:grid; grid-template-columns:118px 1fr; background:var(--canvas);
+  border:1px solid var(--border-strong); border-radius:var(--r-panel); overflow:hidden;
+  box-shadow:var(--sh-float); height:100%; min-height:0;}
+.mock__side{background:var(--surface); border-right:1px solid var(--border); padding:.6rem .5rem;
+  display:flex; flex-direction:column; gap:.12rem;}
+.mock__brand{display:flex; align-items:center; gap:.35rem; padding:.15rem .3rem .55rem;
+  font-size:.66rem; font-weight:700; color:var(--text-strong); letter-spacing:-.01em;}
+.mock__mark{width:1.05rem; height:1.05rem; border-radius:5px; background:var(--brand-gradient); flex:none;}
+.mock__nav{font-size:.58rem; color:var(--text-muted); padding:.24rem .34rem; border-radius:6px;
+  display:flex; align-items:center; gap:.32rem;}
+.mock__nav.is-on{background:var(--brand-wash); color:var(--brand-ink); font-weight:600;
+  box-shadow:inset 2px 0 0 var(--brand);}
+.mock__navlbl{font-family:var(--font-code); font-size:.48rem; letter-spacing:.16em; color:var(--text-faint);
+  padding:.5rem .34rem .18rem;}
+.mock__main{padding:.7rem .8rem; display:flex; flex-direction:column; gap:.5rem; min-width:0; overflow:hidden;}
+.mock__top{display:flex; justify-content:space-between; align-items:flex-start; gap:.6rem;}
+.mock__h1{font-size:.95rem; font-weight:700; color:var(--text-strong); letter-spacing:-.02em;}
+.mock__crumb{font-family:var(--font-code); font-size:.5rem; letter-spacing:.09em; color:var(--text-faint);}
+/* ============================================================
+   ALTERNATIVA B — propuesta cálida sobre medianoche.
+   No reemplaza al sistema vigente: se muestra al lado.
+   Una escala por marca; lo semántico, constante.
+   ============================================================ */
+.alt{
+  --a-canvas:#0d1220; --a-surface:#151d31; --a-surface-2:#1b2438; --a-sunk:#101728;
+  --a-border:#26304a; --a-border-soft:#1f2840;
+  --a-text:#e8ecf7; --a-muted:#9aa6c4; --a-faint:#6b769a;
+  /* una escala por marca: claro · base · oscuro */
+  --azul-l:#d7e0fb;    --azul:#2447e8;    --azul-d:#12256e;
+  --celeste-l:#cfe0f2; --celeste:#6fa8d6; --celeste-d:#2f5d82;
+  --ambar-l:#fbe9c4;   --ambar:#e0ac47;   --ambar-d:#8a6614;
+  --ember-l:#f7d6c8;   --ember:#c4552c;   --ember-d:#8f2f1b;
+  --ciruela-l:#e5dcf3; --ciruela:#9a80cc; --ciruela-d:#4a3a6b;
+  --menta:#7fd8c0;     --pizarra:#7d8aa8;
+  background:var(--a-canvas); color:var(--a-text);
+  border-radius:var(--r-panel); overflow:hidden;
+}
+.alt .a-panel{background:var(--a-surface); border:1px solid var(--a-border);
+  border-radius:10px; padding:.6rem .7rem;}
+.alt .a-sunk{background:var(--a-sunk); border:1px solid var(--a-border-soft); border-radius:8px;}
+.alt .a-eyebrow{font-family:var(--font-code); font-size:.55rem; font-weight:600; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--a-faint); display:block; margin-bottom:.4rem;}
+.alt .a-title{font-size:.72rem; font-weight:600; color:var(--a-text);}
+.alt .a-note{font-size:.62rem; color:var(--a-muted); line-height:1.45;}
+.alt .a-code{font-family:var(--font-code); font-size:.58rem; line-height:1.6; color:var(--a-muted);
+  background:var(--a-sunk); border:1px solid var(--a-border-soft); border-radius:8px;
+  padding:.5rem .6rem; white-space:pre;}
+.alt .a-code b{color:var(--azul-l); font-weight:600;}
+
+/* la fórmula: color = token · fondo = rgba(token,.14–.18) · borde = rgba(token,.25–.40) */
+.alt .a-chip{display:inline-flex; align-items:center; gap:.35rem; border-radius:6px;
+  padding:.22rem .5rem; font-family:var(--font-code); font-size:.56rem; font-weight:600;
+  letter-spacing:.06em; text-transform:uppercase; white-space:nowrap;
+  color:var(--c); background:rgb(from var(--c) r g b / .16); border:1px solid rgb(from var(--c) r g b / .34);}
+.alt .a-chip i{width:.42rem; height:.42rem; border-radius:1px; background:var(--c); flex:none;}
+
+.alt .a-btn{display:inline-flex; align-items:center; justify-content:center; gap:.35rem;
+  border-radius:8px; padding:.42rem .8rem; font-size:.72rem; font-weight:600;
+  border:1px solid transparent; white-space:nowrap; font-family:var(--font);}
+.alt .a-btn--primary{background:var(--azul); color:#fff;}
+.alt .a-btn--primary.h{background:#1a37c4;}
+.alt .a-btn--primary.a{background:#142ba5;}
+.alt .a-btn--primary.f{background:var(--azul); box-shadow:0 0 0 3px rgb(36 71 232/.45);}
+.alt .a-btn--primary.d{background:#1c2540; color:var(--a-faint);}
+.alt .a-btn--ghost{background:transparent; border-color:var(--a-border); color:var(--a-text);}
+.alt .a-btn--success{background:var(--menta); color:#0b3a2f;}
+.alt .a-btn--warning{background:var(--ambar); color:#3a2a05;}
+.alt .a-btn--danger{background:var(--ember); color:#fff;}
+.alt .a-slot{border:1px solid var(--a-border-soft); border-radius:9px; padding:.7rem .5rem .5rem;
+  position:relative; display:flex; justify-content:center; background:var(--a-sunk);}
+.alt .a-slot span.lbl{position:absolute; top:-.42rem; left:.45rem; background:var(--a-surface);
+  border:1px solid var(--a-border-soft); border-radius:4px; padding:.02rem .28rem;
+  font-family:var(--font-code); font-size:.48rem; color:var(--a-muted);}
+.alt .a-sw{border-radius:5px; height:1.4rem; display:block;}
+.alt .a-swlbl{font-family:var(--font-code); font-size:.5rem; color:var(--a-faint); text-align:center;
+  margin-top:.18rem;}
+.alt .a-field{background:var(--a-sunk); border:1px solid var(--a-border); border-radius:8px;
+  padding:.36rem .5rem; font-size:.66rem; color:var(--a-text);}
+.alt .a-field.f{border-color:var(--azul); box-shadow:0 0 0 3px rgb(36 71 232/.28);}
+.alt .a-tog{width:1.9rem; height:1.05rem; border-radius:999px; background:#2a3352; position:relative;
+  display:inline-block; flex:none;}
+.alt .a-tog::after{content:""; position:absolute; top:2px; left:2px; width:.78rem; height:.78rem;
+  border-radius:50%; background:#8b97b8;}
+.alt .a-tog.on{background:var(--azul);} .alt .a-tog.on::after{left:auto; right:2px; background:#fff;}
+.alt .a-tbl{width:100%; border-collapse:collapse; font-size:.62rem;}
+.alt .a-tbl th{font-family:var(--font-code); font-size:.5rem; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--a-faint); text-align:left; padding:.24rem .3rem; border-bottom:1px solid var(--a-border);}
+.alt .a-tbl td{padding:.26rem .3rem; border-bottom:1px solid var(--a-border-soft); color:var(--a-text);}
+.alt .a-tbl tr:last-child td{border-bottom:0;}
+.alt .a-kpi{background:var(--a-surface); border:1px solid var(--a-border); border-radius:10px;
+  padding:.5rem .6rem; display:flex; flex-direction:column; gap:.2rem;}
+.alt .a-kpi__l{font-family:var(--font-code); font-size:.5rem; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--a-muted);}
+.alt .a-kpi__v{font-size:1.25rem; font-weight:600; letter-spacing:-.02em; color:var(--a-text); line-height:1;
+  font-variant-numeric:tabular-nums;}
+
+.on-dark{--canvas:#08080f; --surface:#0f0f18; --surface-hover:#1d1d28; --surface-sunk:#0a0a12;
+  --border:#22222e; --border-strong:#2e2e3d; --grid:#1a1a24;
+  --text-strong:#fff; --text:#efefef; --text-muted:#9a9aa8; --text-faint:#6b6b7a;
+  --ok-ink:#4ade80; --warn-ink:#fbbf24; --err-ink:#f87171; --pend-ink:#7dd3fc; --brand-ink:#93c5fd;
+  --ok-wash:rgb(34 197 94/.14); --warn-wash:rgb(245 158 11/.14); --err-wash:rgb(239 68 68/.14);
+  --brand-wash:rgb(59 130 246/.16);
+  background:var(--canvas); color:var(--text);}
+</style>
+
+<div class="deck">
+  <div class="chrome-top"><div class="fill" id="progressFill"></div></div>
+  <div class="viewport"><div class="track" id="track">
+
+    <!-- ============ 01 PORTADA ============ -->
+    <section class="slide" data-title="Portada">
+      <div class="slide-inner" style="justify-content:center; gap:0;">
+        <div style="display:flex; align-items:center; gap:.9rem; margin-bottom:1.6rem;">
+          <div style="width:3rem; height:3rem; border-radius:14px; background:var(--brand-gradient);
+                      box-shadow:var(--sh-brand);"></div>
+          <div>
+            <div style="font-size:1.05rem; font-weight:700; letter-spacing:-.02em; color:var(--text-strong);">Numerus Verify</div>
+            <div class="mock__crumb">SISTEMA DE DISEÑO · v1.0</div>
+          </div>
+        </div>
+        <h1 style="font-size:clamp(2.4rem,6.4vw,4.6rem); font-weight:800; letter-spacing:-.038em;
+                   line-height:1.02; color:var(--text-strong); max-width:17ch;">
+          Planos de <span style="background:var(--brand-gradient); -webkit-background-clip:text;
+          background-clip:text; color:transparent;">UI&nbsp;/&nbsp;UX</span>
+        </h1>
+        <p class="lede" style="margin-top:1.1rem; font-size:1rem; max-width:56ch;">
+          Del token al componente, del componente a la pantalla. El sistema que sostiene
+          las 9 vistas del portal de conciliación de subvenciones.
+        </p>
+        <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:1.8rem;">
+          <span class="chip is-on">21 tokens de color</span>
+          <span class="chip is-on">4 radios</span>
+          <span class="chip is-on">8 pasos tipográficos</span>
+          <span class="chip is-on">BEM + SCSS</span>
+          <span class="chip is-on">13 visualizaciones</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 02 ÍNDICE ============ -->
+    <section class="slide" data-title="Índice">
+      <div class="slide-inner">
+        <div class="head"><p class="kicker">Contenido</p><h2 class="slide-title">Lo que vamos a ver</h2></div>
+        <div class="stage">
+          <div class="grid fill is-rows" style="grid-template-columns:repeat(5,1fr);">
+            <button class="panel" data-goto="p-01" style="text-align:left; cursor:pointer; font:inherit; border-color:var(--border);">
+              <span class="eyebrow">01 · Proceso</span>
+              <div class="panel__title">El flujo en 5 pasos</div>
+              <div class="note" style="margin-top:.3rem;">Entender, wireframe, tokens, componentes, prototipo.</div>
+              <div style="display:flex; gap:3px; margin-top:.7rem;">
+                <span style="flex:1;height:10px;border-radius:4px;background:var(--brand);"></span>
+                <span style="flex:1;height:10px;border-radius:4px;background:var(--brand-lift);"></span>
+                <span style="flex:1;height:10px;border-radius:4px;background:var(--brand-soft);"></span>
+                <span style="flex:1;height:10px;border-radius:4px;background:var(--brand-tint);"></span>
+                <span style="flex:1;height:10px;border-radius:4px;background:var(--border);"></span>
+              </div>
+            </button>
+            <button class="panel" data-goto="v-01" style="text-align:left; cursor:pointer; font:inherit;">
+              <span class="eyebrow">02 · Fundamentos</span>
+              <div class="panel__title">Color</div>
+              <div class="note" style="margin-top:.3rem;">Marca, estado y series de gráfico.</div>
+              <div style="display:flex; gap:3px; margin-top:.7rem;">
+                <span style="flex:1;height:30px;border-radius:5px;background:var(--brand);"></span>
+                <span style="flex:1;height:30px;border-radius:5px;background:var(--ok);"></span>
+                <span style="flex:1;height:30px;border-radius:5px;background:var(--warning);"></span>
+                <span style="flex:1;height:30px;border-radius:5px;background:var(--error);"></span>
+                <span style="flex:1;height:30px;border-radius:5px;background:var(--s5);"></span>
+                <span style="flex:1;height:30px;border-radius:5px;background:var(--s2);"></span>
+              </div>
+            </button>
+            <button class="panel" data-goto="v-alt" style="background:#0d1220; border-color:#26304a;">
+              <span class="eyebrow" style="color:#9aa6c4;">03 · Alternativa</span>
+              <div class="panel__title" style="color:#e8ecf7;">Paleta cálida</div>
+              <div class="note" style="margin-top:.3rem; color:#9aa6c4;">Una segunda dirección, por si la prefieren.</div>
+              <div style="display:flex; gap:4px; margin-top:.6rem;">
+                <span style="flex:1;height:30px;border-radius:5px;background:#2447e8;"></span>
+                <span style="flex:1;height:30px;border-radius:5px;background:#6fa8d6;"></span>
+                <span style="flex:1;height:30px;border-radius:5px;background:#e0ac47;"></span>
+                <span style="flex:1;height:30px;border-radius:5px;background:#c4552c;"></span>
+                <span style="flex:1;height:30px;border-radius:5px;background:#9a80cc;"></span>
+              </div>
+            </button>
+            <button class="panel" data-goto="v-02" style="text-align:left; cursor:pointer; font:inherit;">
+              <span class="eyebrow">04 · Fundamentos</span>
+              <div class="panel__title">Tipografía y métrica</div>
+              <div class="note" style="margin-top:.3rem;">Inter, cifras tabulares, radios, espaciado.</div>
+              <div style="margin-top:.55rem; font-size:2.1rem; font-weight:700; letter-spacing:-.03em;
+                          color:var(--text-strong); line-height:1;">Aa <span class="data" style="font-size:1.35rem; color:var(--text-muted);">1234</span></div>
+            </button>
+            <button class="panel" data-goto="e-01" style="text-align:left; cursor:pointer; font:inherit;">
+              <span class="eyebrow">05 · Componentes</span>
+              <div class="panel__title">Controles</div>
+              <div class="note" style="margin-top:.3rem;">Botón, badge, campo, segmented, toggle.</div>
+              <div style="display:flex; gap:.3rem; margin-top:.6rem; align-items:center;">
+                <span class="btn btn--primary" style="padding:.28rem .5rem; font-size:.6rem; box-shadow:none;">Guardar</span>
+                <span class="badge badge--ok">OK</span>
+                <span class="tog is-on"></span>
+              </div>
+            </button>
+            <button class="panel" data-goto="e-02" style="text-align:left; cursor:pointer; font:inherit;">
+              <span class="eyebrow">06 · Componentes</span>
+              <div class="panel__title">Superficie y datos</div>
+              <div class="note" style="margin-top:.3rem;">KPI, panel, tabla, actividad, stepper.</div>
+              <div style="margin-top:.55rem; border:1px solid var(--border); border-radius:6px; padding:.35rem .45rem;">
+                <div class="kpi__label" style="font-size:.5rem;">MONTO CONCILIADO</div>
+                <div class="data" style="font-size:1rem; font-weight:600; color:var(--text-strong);">184.3K</div>
+              </div>
+            </button>
+            <button class="panel" data-goto="g-01" style="text-align:left; cursor:pointer; font:inherit; border-color:var(--brand-tint); background:var(--brand-wash);">
+              <span class="eyebrow" style="color:var(--brand-ink);">07 · Datos</span>
+              <div class="panel__title">Visualizaciones</div>
+              <div class="note" style="margin-top:.3rem;">4 en uso hoy · 9 disponibles.</div>
+              <svg viewBox="0 0 120 26" style="margin-top:.5rem; width:100%; height:52px;">
+                <polyline fill="none" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"
+                  points="2,22 18,16 34,19 50,10 66,13 82,6 98,9 118,3"/>
+                <circle cx="118" cy="3" r="2.6" fill="var(--s1)"/>
+              </svg>
+            </button>
+            <button class="panel" data-goto="b-01" style="text-align:left; cursor:pointer; font:inherit;">
+              <span class="eyebrow">08 · Nomenclatura</span>
+              <div class="panel__title">BEM sobre el componente</div>
+              <div class="note" style="margin-top:.3rem;">Cómo se nombra cada parte de una tarjeta.</div>
+              <div style="margin-top:.55rem; font-family:var(--font-code); font-size:.62rem;">
+                <span class="tok-b">kpi-card</span><span class="tok-s">__</span><span class="tok-e">value</span><span class="tok-s">--</span><span class="tok-m">danger</span>
+              </div>
+            </button>
+            <button class="panel" data-goto="s-01" style="text-align:left; cursor:pointer; font:inherit;">
+              <span class="eyebrow">09 · Resultado</span>
+              <div class="panel__title">Una pantalla completa</div>
+              <div class="note" style="margin-top:.3rem;">Todo junto: la vista Resumen, real.</div>
+              <div style="display:grid; grid-template-columns:22px 1fr; gap:5px; margin-top:.6rem; height:52px;">
+                <span style="background:var(--surface-hover); border-radius:3px;"></span>
+                <span style="background:linear-gradient(180deg,var(--brand-wash),var(--surface-hover)); border-radius:3px;"></span>
+              </div>
+            </button>
+            <button class="panel" data-goto="f-01" style="text-align:left; cursor:pointer; font:inherit;">
+              <span class="eyebrow">10 · Rigor</span>
+              <div class="panel__title">Estados y accesibilidad</div>
+              <div class="note" style="margin-top:.3rem;">Carga, vacío, error — y el contraste.</div>
+              <div style="display:flex; gap:.25rem; margin-top:.6rem; flex-wrap:wrap;">
+                <span class="badge badge--pending">Cargando</span>
+                <span class="badge badge--neutral">Vacío</span>
+                <span class="badge badge--error">Error</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 03 EL FLUJO EN 5 PASOS ============ -->
+    <section class="slide" data-title="El flujo en 5 pasos" id="p-01">
+      <div class="sheet-tag">01 / 10</div>
+      <div class="slide-inner">
+        <div class="head">
+          <p class="kicker">Proceso</p>
+          <h2 class="slide-title">El flujo en 5 pasos</h2>
+          <p class="sub">Un solo orden, siempre el mismo. Cada paso produce un artefacto concreto y nadie pinta nada hasta que la estructura está resuelta.</p>
+        </div>
+        <div class="stage">
+          <div class="grid fill" style="grid-template-columns:1fr auto 1fr auto 1fr auto 1fr auto 1fr;
+                      gap:.55rem; align-content:center;">
+            <div class="panel" style="display:flex; flex-direction:column; gap:.45rem;"><div style="display:flex; align-items:center; justify-content:space-between;"><span class="eyebrow" style="margin:0;">PASO 01</span><span class="data" style="font-size:1.6rem; font-weight:800; color:var(--brand-tint); line-height:1;">01</span></div><div class="panel__title" style="font-size:1rem;">Entender</div><div class="note" style="min-height:2.4em;">el problema, el usuario</div><div style="background:var(--surface-sunk); border:1px solid var(--border); border-radius:var(--r-control); padding:.55rem; height:148px; display:flex; flex-direction:column; justify-content:center; gap:5px;"><div style="font-family:var(--font-code); font-size:.5rem; color:var(--text-faint); letter-spacing:.08em;">GLOSARIO</div><span style="height:7px; width:82%; background:var(--border-strong); border-radius:3px;"></span><span style="height:7px; width:64%; background:var(--border); border-radius:3px;"></span><span style="height:7px; width:73%; background:var(--border); border-radius:3px;"></span><span style="height:7px; width:56%; background:var(--border); border-radius:3px;"></span></div><div style="margin-top:.55rem; padding-top:.45rem; border-top:1px solid var(--border);"><div style="font-family:var(--font-code); font-size:.48rem; letter-spacing:.1em; color:var(--text-faint);">ENTREGA</div><div style="font-size:.64rem; color:var(--text-muted); margin-top:.14rem;">Glosario y reglas de negocio</div></div></div><div style="display:flex; align-items:center; justify-content:center; color:var(--brand); font-size:1.6rem; font-weight:300; line-height:1;">&#8594;</div><div class="panel" style="display:flex; flex-direction:column; gap:.45rem;"><div style="display:flex; align-items:center; justify-content:space-between;"><span class="eyebrow" style="margin:0;">PASO 02</span><span class="data" style="font-size:1.6rem; font-weight:800; color:var(--brand-tint); line-height:1;">02</span></div><div class="panel__title" style="font-size:1rem;">Wireframe</div><div class="note" style="min-height:2.4em;">estructura, sin color</div><div style="background:var(--surface-sunk); border:1px solid var(--border); border-radius:var(--r-control); padding:.55rem; height:148px; display:flex; flex-direction:column; justify-content:center; gap:5px;"><span style="height:11px; background:var(--border-strong); border-radius:3px; width:55%;"></span><div style="display:flex; gap:5px;"><span style="flex:1; height:36px; background:var(--border); border-radius:3px;"></span><span style="flex:1; height:36px; background:var(--border); border-radius:3px;"></span></div><span style="height:22px; background:var(--border); border-radius:3px;"></span></div><div style="margin-top:.55rem; padding-top:.45rem; border-top:1px solid var(--border);"><div style="font-family:var(--font-code); font-size:.48rem; letter-spacing:.1em; color:var(--text-faint);">ENTREGA</div><div style="font-size:.64rem; color:var(--text-muted); margin-top:.14rem;">Wireframes de las 9 vistas</div></div></div><div style="display:flex; align-items:center; justify-content:center; color:var(--brand); font-size:1.6rem; font-weight:300; line-height:1;">&#8594;</div><div class="panel" style="display:flex; flex-direction:column; gap:.45rem;"><div style="display:flex; align-items:center; justify-content:space-between;"><span class="eyebrow" style="margin:0;">PASO 03</span><span class="data" style="font-size:1.6rem; font-weight:800; color:var(--brand-tint); line-height:1;">03</span></div><div class="panel__title" style="font-size:1rem;">Tokens</div><div class="note" style="min-height:2.4em;">color · tipografía · espaciado</div><div style="background:var(--surface-sunk); border:1px solid var(--border); border-radius:var(--r-control); padding:.55rem; height:148px; display:flex; flex-direction:column; justify-content:center;"><div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px;"><span style="height:38px; background:var(--brand); border-radius:5px;"></span><span style="height:38px; background:var(--ok); border-radius:5px;"></span><span style="height:38px; background:var(--warning); border-radius:5px;"></span><span style="height:38px; background:var(--error); border-radius:5px;"></span></div></div><div style="margin-top:.55rem; padding-top:.45rem; border-top:1px solid var(--border);"><div style="font-family:var(--font-code); font-size:.48rem; letter-spacing:.1em; color:var(--text-faint);">ENTREGA</div><div style="font-size:.64rem; color:var(--text-muted); margin-top:.14rem;">globals.css con 21 tokens</div></div></div><div style="display:flex; align-items:center; justify-content:center; color:var(--brand); font-size:1.6rem; font-weight:300; line-height:1;">&#8594;</div><div class="panel" style="display:flex; flex-direction:column; gap:.45rem;"><div style="display:flex; align-items:center; justify-content:space-between;"><span class="eyebrow" style="margin:0;">PASO 04</span><span class="data" style="font-size:1.6rem; font-weight:800; color:var(--brand-tint); line-height:1;">04</span></div><div class="panel__title" style="font-size:1rem;">Componentes</div><div class="note" style="min-height:2.4em;">átomo → página</div><div style="background:var(--surface-sunk); border:1px solid var(--border); border-radius:var(--r-control); padding:.55rem; height:148px; display:flex; flex-direction:column; justify-content:center; gap:.5rem; align-items:flex-start;"><span class="btn btn--primary" style="padding:.3rem .6rem; font-size:.66rem; box-shadow:none;">Guardar</span><div style="display:flex; gap:.3rem;"><span class="badge badge--ok">Conforme</span><span class="badge badge--error">Error</span></div><span class="tog is-on"></span></div><div style="margin-top:.55rem; padding-top:.45rem; border-top:1px solid var(--border);"><div style="font-family:var(--font-code); font-size:.48rem; letter-spacing:.1em; color:var(--text-faint);">ENTREGA</div><div style="font-size:.64rem; color:var(--text-muted); margin-top:.14rem;">Biblioteca de componentes</div></div></div><div style="display:flex; align-items:center; justify-content:center; color:var(--brand); font-size:1.6rem; font-weight:300; line-height:1;">&#8594;</div><div class="panel" style="display:flex; flex-direction:column; gap:.45rem; border-color:var(--brand-tint); background:var(--brand-wash);"><div style="display:flex; align-items:center; justify-content:space-between;"><span class="eyebrow" style="margin:0;">PASO 05</span><span class="data" style="font-size:1.6rem; font-weight:800; color:var(--brand-soft); line-height:1;">05</span></div><div class="panel__title" style="font-size:1rem;">Prototipo</div><div class="note" style="min-height:2.4em;">validar con datos reales</div><div style="background:var(--surface); border:1px solid var(--brand-tint); border-radius:var(--r-control); padding:.55rem; height:148px; display:flex; align-items:center;"><svg viewBox="0 0 100 34" style="width:100%; height:80px; display:block;"><polyline fill="none" stroke="var(--s1)" stroke-width="2.2" stroke-linecap="round" points="3,30 17,24 31,26 45,15 59,18 73,9 87,12 97,4"/><circle cx="97" cy="4" r="2.6" fill="var(--s1)"/></svg></div><div style="margin-top:.55rem; padding-top:.45rem; border-top:1px solid var(--border);"><div style="font-family:var(--font-code); font-size:.48rem; letter-spacing:.1em; color:var(--text-faint);">ENTREGA</div><div style="font-size:.64rem; color:var(--text-muted); margin-top:.14rem;">Prototipo navegable</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="title-block"><span><b>Numerus Verify</b> · Planos UI/UX</span><span>Proceso</span><span>01</span></div>
+    </section>
+
+    <!-- ============ 04 COLOR ============ -->
+    <section class="slide" data-title="Color" id="v-01">
+      <div class="sheet-tag">02 / 10</div>
+      <div class="slide-inner">
+        <div class="head">
+          <p class="kicker">Fundamentos · Color</p>
+          <h2 class="slide-title">21 tokens, nombrados por rol</h2>
+          <p class="sub">Nunca <code>--rojo</code>; siempre <code>--color-state-error</code>. Eso es lo que permite cambiar de tema sin tocar un solo componente.</p>
+        </div>
+        <div class="stage">
+          <div class="grid fill" style="grid-template-columns:1.15fr 1.15fr .95fr;">
+
+            <div style="display:flex; flex-direction:column; gap:.75rem;">
+              <div>
+                <span class="eyebrow">Marca — el azul es el color principal</span>
+                <div class="sw-grid" style="grid-template-columns:repeat(5,1fr);"><div class="sw"><span class="sw__chip" style="background:#2563eb"></span><div class="sw__meta"><div class="sw__name">Brand</div><div class="sw__hex">#2563eb</div><div class="sw__role">--color-brand</div></div></div><div class="sw"><span class="sw__chip" style="background:#1d4ed8"></span><div class="sw__meta"><div class="sw__name">Deep</div><div class="sw__hex">#1d4ed8</div><div class="sw__role">--color-brand-deep</div></div></div><div class="sw"><span class="sw__chip" style="background:#3b82f6"></span><div class="sw__meta"><div class="sw__name">Lift</div><div class="sw__hex">#3b82f6</div><div class="sw__role">--color-brand-lift</div></div></div><div class="sw"><span class="sw__chip" style="background:#60a5fa"></span><div class="sw__meta"><div class="sw__name">Soft</div><div class="sw__hex">#60a5fa</div><div class="sw__role">--color-brand-soft</div></div></div><div class="sw"><span class="sw__chip" style="background:#bfdbfe"></span><div class="sw__meta"><div class="sw__name">Tint</div><div class="sw__hex">#bfdbfe</div><div class="sw__role">--color-brand-tint</div></div></div></div>
+              </div>
+              <div>
+                <span class="eyebrow">Gradiente de marca — logo y hero, nada más</span>
+                <div style="height:2.4rem; border-radius:var(--r-control); background:var(--brand-gradient);
+                            display:flex; align-items:center; justify-content:space-between; padding:0 .6rem;
+                            font-family:var(--font-code); font-size:.55rem; color:#fff;">
+                  <span>#1D4ED8</span><span>#2563EB</span><span>#60A5FA</span>
+                </div>
+              </div>
+              <div class="panel panel--flat" style="background:var(--surface-sunk); padding:.6rem .7rem;">
+                <span class="eyebrow" style="margin-bottom:.3rem;">Por qué no #0000EE</span>
+                <p class="note">Un azul sin nada de verde <b>se lee violeta</b>. Esta rampa corre a ~217°,
+                que el ojo lee como azul inequívoco sobre negro y sobre blanco.</p>
+                <div style="display:flex; gap:.4rem; margin-top:.5rem;">
+                  <div style="flex:1; text-align:center;">
+                    <div style="height:1.5rem; border-radius:5px; background:#0000EE;"></div>
+                    <div style="font-family:var(--font-code); font-size:.5rem; color:var(--err-ink); margin-top:.2rem;">#0000EE · violeta</div>
+                  </div>
+                  <div style="flex:1; text-align:center;">
+                    <div style="height:1.5rem; border-radius:5px; background:#2563eb;"></div>
+                    <div style="font-family:var(--font-code); font-size:.5rem; color:var(--ok-ink); margin-top:.2rem;">#2563EB · azul</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:.75rem;">
+              <div>
+                <span class="eyebrow">Estado — color + ícono + etiqueta, nunca color solo</span>
+                <div class="sw-grid" style="grid-template-columns:repeat(5,1fr);"><div class="sw"><span class="sw__chip" style="background:#22c55e"></span><div class="sw__meta"><div class="sw__name">Conforme</div><div class="sw__hex">#22c55e</div><div class="sw__role">--color-state-ok</div></div></div><div class="sw"><span class="sw__chip" style="background:#f59e0b"></span><div class="sw__meta"><div class="sw__name">Revisión</div><div class="sw__hex">#f59e0b</div><div class="sw__role">--color-state-warning</div></div></div><div class="sw"><span class="sw__chip" style="background:#ef4444"></span><div class="sw__meta"><div class="sw__name">Discrepancia</div><div class="sw__hex">#ef4444</div><div class="sw__role">--color-state-error</div></div></div><div class="sw"><span class="sw__chip" style="background:#38bdf8"></span><div class="sw__meta"><div class="sw__name">En curso</div><div class="sw__hex">#38bdf8</div><div class="sw__role">--color-state-pending</div></div></div><div class="sw"><span class="sw__chip" style="background:#8b8b8b"></span><div class="sw__meta"><div class="sw__name">Sin dato</div><div class="sw__hex">#8b8b8b</div><div class="sw__role">--color-state-neutral</div></div></div></div>
+                <div style="display:flex; gap:.3rem; flex-wrap:wrap; margin-top:.5rem;">
+                  <span class="badge badge--ok">✓ Conforme</span>
+                  <span class="badge badge--warning">⚠ Revisión</span>
+                  <span class="badge badge--error">✕ Discrepancia</span>
+                  <span class="badge badge--pending">◷ En curso</span>
+                  <span class="badge badge--neutral">– Sin dato</span>
+                </div>
+              </div>
+              <div>
+                <span class="eyebrow">Series de gráfico — idénticas en ambos temas</span>
+                <div class="sw-grid" style="grid-template-columns:repeat(6,1fr);"><div class="sw"><span class="sw__chip" style="background:#3b82f6"></span><div class="sw__meta"><div class="sw__name">Verify</div><div class="sw__hex">#3b82f6</div><div class="sw__role">--color-series-1</div></div></div><div class="sw"><span class="sw__chip" style="background:#22d3ee"></span><div class="sw__meta"><div class="sw__name">MINEDUC</div><div class="sw__hex">#22d3ee</div><div class="sw__role">--color-series-2</div></div></div><div class="sw"><span class="sw__chip" style="background:#0ea5e9"></span><div class="sw__meta"><div class="sw__name">SEP</div><div class="sw__hex">#0ea5e9</div><div class="sw__role">--color-series-3</div></div></div><div class="sw"><span class="sw__chip" style="background:#f59e0b"></span><div class="sw__meta"><div class="sw__name">PIE</div><div class="sw__hex">#f59e0b</div><div class="sw__role">--color-series-4</div></div></div><div class="sw"><span class="sw__chip" style="background:#a855f7"></span><div class="sw__meta"><div class="sw__name">FICOM</div><div class="sw__hex">#a855f7</div><div class="sw__role">--color-series-5</div></div></div><div class="sw"><span class="sw__chip" style="background:#10b981"></span><div class="sw__meta"><div class="sw__name">Gratuidad</div><div class="sw__hex">#10b981</div><div class="sw__role">--color-series-6</div></div></div></div>
+                <p class="note" style="margin-top:.45rem;">Las seis miden <b>más de 3:1</b> sobre <code>#08080f</code>
+                y sobre <code>#ffffff</code>. Un donut nunca se re-colorea al cambiar de tema.</p>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:.75rem;">
+              <div>
+                <span class="eyebrow">Wash + ink — un par por estado</span>
+                <div class="panel panel--flat" style="padding:.4rem .6rem;"><div style="display:flex; align-items:center; gap:.5rem; padding:.26rem 0; border-bottom:1px solid var(--border);"><span style="width:1.5rem;height:1.5rem;border-radius:5px;background:rgb(34 197 94/.12);border:1px solid var(--border);flex:none;"></span><span style="font-family:var(--font-code); font-size:.56rem; color:var(--text-muted); flex:1;">--ok-wash</span><span style="font-family:var(--font-code); font-size:.6rem; font-weight:700; color:#15803d;">Aa</span><span style="font-family:var(--font-code); font-size:.52rem; color:var(--text-faint);">#15803d</span></div><div style="display:flex; align-items:center; gap:.5rem; padding:.26rem 0; border-bottom:1px solid var(--border);"><span style="width:1.5rem;height:1.5rem;border-radius:5px;background:rgb(245 158 11/.16);border:1px solid var(--border);flex:none;"></span><span style="font-family:var(--font-code); font-size:.56rem; color:var(--text-muted); flex:1;">--warning-wash</span><span style="font-family:var(--font-code); font-size:.6rem; font-weight:700; color:#a16207;">Aa</span><span style="font-family:var(--font-code); font-size:.52rem; color:var(--text-faint);">#a16207</span></div><div style="display:flex; align-items:center; gap:.5rem; padding:.26rem 0; border-bottom:1px solid var(--border);"><span style="width:1.5rem;height:1.5rem;border-radius:5px;background:rgb(239 68 68/.10);border:1px solid var(--border);flex:none;"></span><span style="font-family:var(--font-code); font-size:.56rem; color:var(--text-muted); flex:1;">--error-wash</span><span style="font-family:var(--font-code); font-size:.6rem; font-weight:700; color:#b91c1c;">Aa</span><span style="font-family:var(--font-code); font-size:.52rem; color:var(--text-faint);">#b91c1c</span></div><div style="display:flex; align-items:center; gap:.5rem; padding:.26rem 0; border-bottom:1px solid var(--border);"><span style="width:1.5rem;height:1.5rem;border-radius:5px;background:rgb(56 189 248/.14);border:1px solid var(--border);flex:none;"></span><span style="font-family:var(--font-code); font-size:.56rem; color:var(--text-muted); flex:1;">--pending-wash</span><span style="font-family:var(--font-code); font-size:.6rem; font-weight:700; color:#0369a1;">Aa</span><span style="font-family:var(--font-code); font-size:.52rem; color:var(--text-faint);">#0369a1</span></div><div style="display:flex; align-items:center; gap:.5rem; padding:.26rem 0; border-bottom:1px solid var(--border);"><span style="width:1.5rem;height:1.5rem;border-radius:5px;background:rgb(37 99 235/.08);border:1px solid var(--border);flex:none;"></span><span style="font-family:var(--font-code); font-size:.56rem; color:var(--text-muted); flex:1;">--brand-wash</span><span style="font-family:var(--font-code); font-size:.6rem; font-weight:700; color:#1d4ed8;">Aa</span><span style="font-family:var(--font-code); font-size:.52rem; color:var(--text-faint);">#1d4ed8</span></div></div>
+              </div>
+              <div>
+                <span class="eyebrow">El contrato de tema</span>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:.4rem;">
+                  <div class="panel panel--flat" style="padding:.5rem;">
+                    <div class="mock__crumb" style="margin-bottom:.35rem;">CLARO</div>
+                    <div style="display:flex; flex-direction:column; gap:2px;">
+                      <span style="height:9px; background:#f4f4f7; border:1px solid var(--border); border-radius:2px;"></span>
+                      <span style="height:9px; background:#ffffff; border:1px solid var(--border); border-radius:2px;"></span>
+                      <span style="height:9px; background:#e4e4ea; border-radius:2px;"></span>
+                    </div>
+                    <div style="display:flex; gap:2px; margin-top:.35rem;">
+                      <span style="flex:1;height:9px;background:var(--s1);border-radius:2px;"></span>
+                      <span style="flex:1;height:9px;background:var(--s4);border-radius:2px;"></span>
+                      <span style="flex:1;height:9px;background:var(--s6);border-radius:2px;"></span>
+                    </div>
+                  </div>
+                  <div class="panel panel--flat on-dark" style="padding:.5rem; border-color:#22222e;">
+                    <div class="mock__crumb" style="margin-bottom:.35rem; color:#6b6b7a;">OSCURO</div>
+                    <div style="display:flex; flex-direction:column; gap:2px;">
+                      <span style="height:9px; background:#08080f; border:1px solid #22222e; border-radius:2px;"></span>
+                      <span style="height:9px; background:#0f0f18; border:1px solid #22222e; border-radius:2px;"></span>
+                      <span style="height:9px; background:#22222e; border-radius:2px;"></span>
+                    </div>
+                    <div style="display:flex; gap:2px; margin-top:.35rem;">
+                      <span style="flex:1;height:9px;background:var(--s1);border-radius:2px;"></span>
+                      <span style="flex:1;height:9px;background:var(--s4);border-radius:2px;"></span>
+                      <span style="flex:1;height:9px;background:var(--s6);border-radius:2px;"></span>
+                    </div>
+                  </div>
+                </div>
+                <p class="note" style="margin-top:.45rem;">Solo <b>superficie</b> y <b>texto</b> cambian entre
+                temas. La marca, los estados y las series son las mismas: un verde “conforme”
+                debe ser el mismo verde en el proyector y en el papel.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <div class="title-block"><span><b>Numerus Verify</b> · Planos UI/UX</span><span>Fundamentos · Color</span><span>02</span></div>
+    </section>
+
+    <!-- ============ 05 ALTERNATIVA B ============ -->
+    <section class="slide" data-title="Alternativa B — paleta cálida" id="v-alt">
+      <div class="sheet-tag">03 / 10</div>
+      <div class="slide-inner">
+        <div class="head">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:1rem; flex-wrap:wrap;">
+            <div>
+              <p class="kicker">Fundamentos · Alternativa</p>
+              <h2 class="slide-title">Una escala por marca. Lo semántico, constante.</h2>
+              <p class="sub">Una segunda dirección, por si la prefieren: medianoche cálida, cinco familias con escala propia y un estado que se construye con una fórmula de alfa, no con tres tokens sueltos.</p>
+            </div>
+            <div style="display:flex; gap:.4rem;">
+              <span class="pill-use pill-use--off" style="font-size:.58rem; padding:.28rem .55rem;">PROPUESTA</span>
+              <span class="pill-use pill-use--on" style="font-size:.58rem; padding:.28rem .55rem;">MISMOS COMPONENTES</span>
+            </div>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="alt" style="flex:1; min-height:0; padding:clamp(.7rem,1.5vw,1.1rem);
+                      display:grid; grid-template-columns:1.05fr 1.15fr 1fr; gap:.75rem;">
+
+            <!-- COLUMNA 1 — la paleta -->
+            <div style="display:flex; flex-direction:column; gap:.7rem; min-height:0;">
+              <div class="a-panel">
+                <span class="a-eyebrow">Rampa de marca — 6 escalones</span>
+                <div style="display:grid; grid-template-columns:repeat(6,1fr); gap:4px;"><div><span class="a-sw" style="background:#eef2fe;"></span><div class="a-swlbl">50</div></div><div><span class="a-sw" style="background:#d7e0fb;"></span><div class="a-swlbl">100</div></div><div><span class="a-sw" style="background:#a8bdf5;"></span><div class="a-swlbl">300</div></div><div><span class="a-sw" style="background:#2447e8;"></span><div class="a-swlbl">500 base</div></div><div><span class="a-sw" style="background:#14328f;"></span><div class="a-swlbl">700</div></div><div><span class="a-sw" style="background:#0b1c52;"></span><div class="a-swlbl">900</div></div></div>
+              </div>
+              <div class="a-panel">
+                <span class="a-eyebrow">Cinco familias — claro · base · oscuro</span>
+                <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:5px;"><div><div class="a-swlbl" style="margin:0 0 .22rem;">azul</div><span class="a-sw" style="background:var(--azul-l); height:1.05rem; border-radius:5px 5px 0 0;"></span><span class="a-sw" style="background:var(--azul); height:1.05rem; border-radius:0;"></span><span class="a-sw" style="background:var(--azul-d); height:1.05rem; border-radius:0 0 5px 5px;"></span></div><div><div class="a-swlbl" style="margin:0 0 .22rem;">celeste</div><span class="a-sw" style="background:var(--celeste-l); height:1.05rem; border-radius:5px 5px 0 0;"></span><span class="a-sw" style="background:var(--celeste); height:1.05rem; border-radius:0;"></span><span class="a-sw" style="background:var(--celeste-d); height:1.05rem; border-radius:0 0 5px 5px;"></span></div><div><div class="a-swlbl" style="margin:0 0 .22rem;">ámbar</div><span class="a-sw" style="background:var(--ambar-l); height:1.05rem; border-radius:5px 5px 0 0;"></span><span class="a-sw" style="background:var(--ambar); height:1.05rem; border-radius:0;"></span><span class="a-sw" style="background:var(--ambar-d); height:1.05rem; border-radius:0 0 5px 5px;"></span></div><div><div class="a-swlbl" style="margin:0 0 .22rem;">ember</div><span class="a-sw" style="background:var(--ember-l); height:1.05rem; border-radius:5px 5px 0 0;"></span><span class="a-sw" style="background:var(--ember); height:1.05rem; border-radius:0;"></span><span class="a-sw" style="background:var(--ember-d); height:1.05rem; border-radius:0 0 5px 5px;"></span></div><div><div class="a-swlbl" style="margin:0 0 .22rem;">ciruela</div><span class="a-sw" style="background:var(--ciruela-l); height:1.05rem; border-radius:5px 5px 0 0;"></span><span class="a-sw" style="background:var(--ciruela); height:1.05rem; border-radius:0;"></span><span class="a-sw" style="background:var(--ciruela-d); height:1.05rem; border-radius:0 0 5px 5px;"></span></div></div>
+              </div>
+              <div class="a-panel" style="flex:1; display:flex; flex-direction:column;">
+                <span class="a-eyebrow">Estado — la fórmula, no tres tokens</span>
+                <div style="display:flex; flex-wrap:wrap; gap:.32rem; margin-bottom:.5rem;"><span class="a-chip" style="--c:var(--azul-l);"><i></i>CONCILIADO</span><span class="a-chip" style="--c:var(--ambar);"><i></i>EN REVISIÓN</span><span class="a-chip" style="--c:var(--ember);"><i></i>FUERA DE TOLERANCIA</span><span class="a-chip" style="--c:#d4763a;"><i></i>EN CURSO</span><span class="a-chip" style="--c:var(--pizarra);"><i></i>SIN DATO</span></div>
+                <div class="a-code">color      = <b>token</b>
+background = rgba(<b>token</b>, 0.14–0.18)
+border     = rgba(<b>token</b>, 0.25–0.40)</div>
+                <div style="margin-top:.6rem;">
+                  <span class="a-eyebrow">Un estado, resuelto</span>
+                  <div style="display:flex; align-items:center; gap:.6rem;">
+                    <span class="a-chip" style="--c:var(--ambar); font-size:.62rem; padding:.3rem .6rem;"><i></i>EN REVISIÓN</span>
+                    <div class="a-code" style="flex:1; font-size:.5rem; padding:.4rem .45rem;">#e0ac47
+rgba(224,172,71,.16)
+rgba(224,172,71,.34)</div>
+                  </div>
+                  <p class="a-note" style="margin-top:.5rem;">Un token por estado en vez de tres.
+                  Añadir un estado nuevo son <b style="color:var(--a-text);">dos líneas</b>, no seis.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- COLUMNA 2 — los controles -->
+            <div style="display:flex; flex-direction:column; gap:.7rem; min-height:0;">
+              <div class="a-panel">
+                <span class="a-eyebrow">Button — 6 estados</span>
+                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem;"><div class="a-slot"><span class="lbl">default</span><span class="a-btn a-btn--primary ">Calcular</span></div><div class="a-slot"><span class="lbl">hover</span><span class="a-btn a-btn--primary h">Calcular</span></div><div class="a-slot"><span class="lbl">active</span><span class="a-btn a-btn--primary a">Calcular</span></div><div class="a-slot"><span class="lbl">focus</span><span class="a-btn a-btn--primary f">Calcular</span></div><div class="a-slot"><span class="lbl">disabled</span><span class="a-btn a-btn--primary d">Calcular</span></div><div class="a-slot"><span class="lbl">loading</span><span class="a-btn a-btn--primary"><span class="spin"></span>Calculando</span></div></div>
+              </div>
+              <div class="a-panel">
+                <span class="a-eyebrow">Button — 5 variantes</span>
+                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem;"><div class="a-slot"><span class="lbl">primary</span><span class="a-btn a-btn--primary">Calcular</span></div><div class="a-slot"><span class="lbl">ghost</span><span class="a-btn a-btn--ghost">Cancelar</span></div><div class="a-slot"><span class="lbl">success</span><span class="a-btn a-btn--success">Aprobar</span></div><div class="a-slot"><span class="lbl">warning</span><span class="a-btn a-btn--warning">Revisar</span></div><div class="a-slot"><span class="lbl">danger</span><span class="a-btn a-btn--danger">Eliminar</span></div></div>
+                <div style="margin-top:.55rem;">
+                  <span class="a-chip" style="--c:var(--ember);"><i></i>UN BOTÓN DESTRUCTIVO NUNCA ES EL PRIMARIO DE LA PANTALLA</span>
+                </div>
+              </div>
+              <div class="a-panel" style="flex:1;">
+                <span class="a-eyebrow">Campos y controles</span>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:.5rem;">
+                  <div><div class="a-swlbl" style="text-align:left; margin:0 0 .22rem;">reposo</div>
+                       <div class="a-field" style="color:var(--a-faint);">Buscar por RBD…</div></div>
+                  <div><div class="a-swlbl" style="text-align:left; margin:0 0 .22rem;">foco</div>
+                       <div class="a-field f">25393</div></div>
+                </div>
+                <div style="display:flex; align-items:center; gap:.5rem; margin-top:.55rem; flex-wrap:wrap;">
+                  <span class="a-tog on"></span><span class="a-note">Notificar discrepancias</span>
+                  <span class="a-tog" style="margin-left:.4rem;"></span><span class="a-note">Resumen diario</span>
+                </div>
+                <div style="display:flex; gap:.4rem; margin-top:.6rem; flex-wrap:wrap; align-items:center;">
+                  <span style="display:inline-flex; background:var(--a-sunk); border:1px solid var(--a-border);
+                               border-radius:8px; padding:2px; gap:2px;">
+                    <span style="font-family:var(--font-code); font-size:.55rem; font-weight:600; padding:.24rem .5rem;
+                                 border-radius:6px; color:var(--a-muted);">SEMANA</span>
+                    <span style="font-family:var(--font-code); font-size:.55rem; font-weight:600; padding:.24rem .5rem;
+                                 border-radius:6px; background:var(--azul); color:#fff;">MES</span>
+                    <span style="font-family:var(--font-code); font-size:.55rem; font-weight:600; padding:.24rem .5rem;
+                                 border-radius:6px; color:var(--a-muted);">AÑO</span>
+                  </span>
+                  <span class="a-chip" style="--c:var(--azul-l);"><i></i>SEP</span>
+                  <span class="a-chip" style="--c:var(--pizarra);"><i></i>PIE</span>
+                  <span class="a-chip" style="--c:var(--pizarra);"><i></i>FICOM</span>
+                </div>
+                <div style="margin-top:.7rem; padding-top:.55rem; border-top:1px solid var(--a-border-soft);">
+                  <span class="a-eyebrow">Stepper</span>
+                  <div style="display:flex; align-items:center; gap:.4rem; flex-wrap:wrap;">
+                    <span style="display:inline-flex; align-items:center; gap:.3rem;">
+                      <i style="width:.62rem;height:.62rem;border-radius:50%;background:var(--menta);display:inline-block;"></i>
+                      <span class="a-note" style="font-size:.58rem;">Carga</span></span>
+                    <span style="flex:1; height:1px; background:var(--a-border); min-width:.6rem;"></span>
+                    <span style="display:inline-flex; align-items:center; gap:.3rem;">
+                      <i style="width:.62rem;height:.62rem;border-radius:50%;background:var(--azul);display:inline-block;
+                                box-shadow:0 0 0 3px rgb(36 71 232/.3);"></i>
+                      <span class="a-note" style="font-size:.58rem;">Cálculo</span></span>
+                    <span style="flex:1; height:1px; background:var(--a-border); min-width:.6rem;"></span>
+                    <span style="display:inline-flex; align-items:center; gap:.3rem;">
+                      <i style="width:.62rem;height:.62rem;border-radius:50%;background:transparent;
+                                border:1.5px solid var(--a-border); display:inline-block;"></i>
+                      <span class="a-note" style="font-size:.58rem;">Aprobación</span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- COLUMNA 3 — aplicado -->
+            <div style="display:flex; flex-direction:column; gap:.7rem; min-height:0;">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:.5rem;">
+                <div class="a-kpi"><div class="a-kpi__l">MONTO CONCILIADO</div>
+                  <div style="display:flex; align-items:baseline; gap:.25rem;">
+                    <span class="a-kpi__v">184.3K</span>
+                    <span class="a-note" style="font-size:.55rem;">UF</span></div>
+                  <div class="a-note" style="font-size:.55rem; color:var(--ambar);">&#9650; 4.2% vs. junio</div></div>
+                <div class="a-kpi" style="border-top:2px solid var(--menta);">
+                  <div class="a-kpi__l">TASA CONCILIACIÓN</div>
+                  <div style="display:flex; align-items:baseline; gap:.25rem;">
+                    <span class="a-kpi__v">99.4</span><span class="a-note" style="font-size:.55rem;">%</span></div>
+                  <div class="a-note" style="font-size:.55rem;">meta: 99.0%</div></div>
+              </div>
+
+              <div class="a-panel">
+                <span class="a-eyebrow">Panel + tabla</span>
+                <table class="a-tbl">
+                  <thead><tr><th>RBD</th><th>Colegio</th><th style="text-align:right;">UF</th><th>Estado</th></tr></thead>
+                  <tbody><tr><td style="font-variant-numeric:tabular-nums; font-weight:600;">25393</td><td>Liceo San Andrés</td><td style="text-align:right; font-variant-numeric:tabular-nums;">1.284,50</td><td><span class="a-chip" style="--c:var(--azul-l); font-size:.48rem; padding:.14rem .34rem;"><i></i>CONCILIADO</span></td></tr><tr><td style="font-variant-numeric:tabular-nums; font-weight:600;">18204</td><td>Colegio Los Aromos</td><td style="text-align:right; font-variant-numeric:tabular-nums;">942,10</td><td><span class="a-chip" style="--c:var(--ambar); font-size:.48rem; padding:.14rem .34rem;"><i></i>EN REVISIÓN</span></td></tr><tr><td style="font-variant-numeric:tabular-nums; font-weight:600;">30112</td><td>Escuela Cordillera</td><td style="text-align:right; font-variant-numeric:tabular-nums;">2.011,75</td><td><span class="a-chip" style="--c:var(--ember); font-size:.48rem; padding:.14rem .34rem;"><i></i>FUERA DE TOL.</span></td></tr></tbody>
+                </table>
+              </div>
+
+              <div class="a-panel" style="flex:1; display:flex; flex-direction:column; gap:.4rem;">
+                <span class="a-eyebrow">Gráficos — las mismas familias</span>
+                <div style="display:flex; gap:.6rem; align-items:center;">
+                  <svg viewBox="0 0 68 68" style="width:88px;height:88px;flex:none;"><circle cx="34" cy="34" r="22" fill="none" stroke="#222c46" stroke-width="9"/><circle cx="34" cy="34" r="22" fill="none" stroke="var(--azul)" stroke-width="9" stroke-dasharray="107.82 30.41" stroke-dashoffset="0.00" transform="rotate(-90 34 34)"/><circle cx="34" cy="34" r="22" fill="none" stroke="var(--ambar)" stroke-width="9" stroke-dasharray="20.73 117.50" stroke-dashoffset="-107.82" transform="rotate(-90 34 34)"/><circle cx="34" cy="34" r="22" fill="none" stroke="var(--ember)" stroke-width="9" stroke-dasharray="9.68 128.55" stroke-dashoffset="-128.55" transform="rotate(-90 34 34)"/><text x="34" y="37" text-anchor="middle" font-size="12" font-weight="600" fill="#e8ecf7" font-family="Inter" style="font-variant-numeric:tabular-nums;">847</text></svg>
+                  <div style="flex:1; min-width:0;"><svg viewBox="0 0 190 58" style="width:100%;height:84px;"><line x1="5" x2="185" y1="8" y2="8" stroke="#222c46" stroke-width="1"/><line x1="5" x2="185" y1="20" y2="20" stroke="#222c46" stroke-width="1"/><line x1="5" x2="185" y1="32" y2="32" stroke="#222c46" stroke-width="1"/><line x1="5" x2="185" y1="44" y2="44" stroke="#222c46" stroke-width="1"/><line x1="5" x2="185" y1="50" y2="50" stroke="#222c46" stroke-width="1"/><polygon points="5,50 5.0,40.2 41.0,35.3 77.0,30.4 113.0,26.8 149.0,18.2 185.0,8.4 185,50" fill="var(--azul)" opacity=".16"/><polyline fill="none" stroke="var(--azul-l)" stroke-width="2" points="5.0,40.2 41.0,35.3 77.0,30.4 113.0,26.8 149.0,18.2 185.0,8.4"/><polyline fill="none" stroke="var(--celeste)" stroke-width="2" points="5.0,45.1 41.0,42.7 77.0,40.2 113.0,32.9 149.0,28.0 185.0,20.7"/><polyline fill="none" stroke="var(--ciruela)" stroke-width="2" points="5.0,48.0 41.0,47.1 77.0,45.6 113.0,42.7 149.0,40.2 185.0,34.8"/></svg></div>
+                </div>
+                <div style="margin-top:.6rem; padding-top:.55rem; border-top:1px solid var(--a-border-soft);">
+                  <span class="a-eyebrow">Actividad</span>
+                  <div style="display:flex; gap:.4rem; align-items:flex-start; padding:.2rem 0;">
+                    <span style="width:1rem;height:1rem;border-radius:5px;background:rgb(196 85 44/.18);color:var(--ember);
+                                 display:grid;place-items:center;font-size:.5rem;flex:none;">&#10005;</span>
+                    <div><div class="a-note" style="font-size:.58rem;"><b style="color:var(--a-text);">Discrepancia detectada</b> en RBD 30112</div>
+                    <div style="font-family:var(--font-code); font-size:.45rem; color:var(--a-faint);">HACE 12 MIN</div></div>
+                  </div>
+                  <div style="display:flex; gap:.4rem; align-items:flex-start; padding:.2rem 0;">
+                    <span style="width:1rem;height:1rem;border-radius:5px;background:rgb(127 216 192/.18);color:var(--menta);
+                                 display:grid;place-items:center;font-size:.5rem;flex:none;">&#10003;</span>
+                    <div><div class="a-note" style="font-size:.58rem;"><b style="color:var(--a-text);">27 colegios</b> dentro de tolerancia</div>
+                    <div style="font-family:var(--font-code); font-size:.45rem; color:var(--a-faint);">HACE 1 H</div></div>
+                  </div>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:.4rem .7rem; margin-top:auto;">
+                  <span class="a-note" style="font-size:.55rem; display:inline-flex; align-items:center; gap:.28rem;">
+                    <i style="width:.45rem;height:.45rem;border-radius:2px;background:var(--azul-l);display:inline-block;"></i>SEP</span>
+                  <span class="a-note" style="font-size:.55rem; display:inline-flex; align-items:center; gap:.28rem;">
+                    <i style="width:.45rem;height:.45rem;border-radius:2px;background:var(--celeste);display:inline-block;"></i>PIE</span>
+                  <span class="a-note" style="font-size:.55rem; display:inline-flex; align-items:center; gap:.28rem;">
+                    <i style="width:.45rem;height:.45rem;border-radius:2px;background:var(--ciruela);display:inline-block;"></i>FICOM</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <div class="title-block"><span><b>Numerus Verify</b> · Planos UI/UX</span><span>Fundamentos · Alternativa</span><span>03</span></div>
+    </section>
+
+    <!-- ============ 05 TIPOGRAFÍA Y MÉTRICA ============ -->
+    <section class="slide" data-title="Tipografía y métrica" id="v-02">
+      <div class="sheet-tag">04 / 10</div>
+      <div class="slide-inner">
+        <div class="head">
+          <p class="kicker">Fundamentos · Tipografía y métrica</p>
+          <h2 class="slide-title">Una sola familia, ocho pasos</h2>
+          <p class="sub">Inter en todo el producto. Lo que antes era una monoespaciada hoy es un <b>rol</b>: un dato se marca con cifras tabulares, no con otra familia.</p>
+        </div>
+        <div class="stage">
+          <div class="grid fill" style="grid-template-columns:1.35fr 1fr;">
+
+            <div class="panel type-panel">
+              <div class="panel__head">
+                <div><div class="panel__title">Escala tipográfica</div>
+                     <div class="panel__sub">Inter · 400 / 500 / 600 / 700</div></div>
+                <span class="panel__tag">8 PASOS</span>
+              </div>
+              <div class="type-row"><span class="type-px">34</span><div><span class="type-sample" style="font-size:34px; font-weight:600; letter-spacing:-0.02em; ">184.3K</span><span class="type-use">Valor KPI</span></div></div><div class="type-row"><span class="type-px">32</span><div><span class="type-sample" style="font-size:32px; font-weight:600; letter-spacing:-0.02em; ">Resumen general</span><span class="type-use">Título de página</span></div></div><div class="type-row"><span class="type-px">24</span><div><span class="type-sample" style="font-size:24px; font-weight:600; letter-spacing:-0.02em; ">847</span><span class="type-use">Total del donut</span></div></div><div class="type-row"><span class="type-px">20</span><div><span class="type-sample" style="font-size:20px; font-weight:600; letter-spacing:-0.01em; ">Numerus Verify</span><span class="type-use">Marca del sidebar</span></div></div><div class="type-row"><span class="type-px">18</span><div><span class="type-sample" style="font-size:18px; font-weight:600; letter-spacing:-0.01em; ">Conciliación por subvención</span><span class="type-use">Título de panel</span></div></div><div class="type-row"><span class="type-px">15</span><div><span class="type-sample" style="font-size:15px; font-weight:600; letter-spacing:-0.01em; ">Actividad reciente</span><span class="type-use">Panel compacto</span></div></div><div class="type-row"><span class="type-px">13</span><div><span class="type-sample" style="font-size:13px; font-weight:500; letter-spacing:0.02em; ">Ver todas las auditorías</span><span class="type-use">Nav item · botón · celda</span></div></div><div class="type-row"><span class="type-px">11</span><div><span class="type-sample" style="font-size:11px; font-weight:400; letter-spacing:0.02em; ">99.6% de cobertura activa</span><span class="type-use">Hint · pie de KPI</span></div></div><div class="type-row"><span class="type-px">10.5</span><div><span class="type-sample" style="font-size:10.5px; font-weight:600; letter-spacing:0.02em; text-transform:uppercase; letter-spacing:.09em; font-family:var(--font-code);">MONTO CONCILIADO</span><span class="type-use">Label KPI · badge · tag</span></div></div>
+            </div>
+
+            <div class="stack-fill" style="display:flex; flex-direction:column; gap:.75rem;">
+
+              <div class="panel">
+                <div class="panel__head" style="margin-bottom:.5rem; padding-bottom:.45rem;">
+                  <div><div class="panel__title" style="font-size:.86rem;">Cifras tabulares</div>
+                       <div class="panel__sub">Por qué una columna de montos se alinea</div></div>
+                  <span class="panel__tag" style="color:var(--ok-ink); background:var(--ok-wash); border-color:transparent;">tnum</span>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:.5rem;">
+                  <div>
+                    <div class="eyebrow" style="color:var(--err-ink);">✕ Proporcional</div>
+                    <div style="font-size:1.05rem; font-weight:600; color:var(--text-strong); line-height:1.35;">
+                      111.111<br>000.000<br>184.325
+                    </div>
+                    <div style="font-family:var(--font-code); font-size:.5rem; color:var(--err-ink); margin-top:.25rem;">97.62px vs 151.41px</div>
+                  </div>
+                  <div style="border-left:1px solid var(--border); padding-left:.5rem;">
+                    <div class="eyebrow" style="color:var(--ok-ink);">✓ Tabular</div>
+                    <div class="data" style="font-size:1.05rem; font-weight:600; color:var(--text-strong); line-height:1.35;">
+                      111.111<br>000.000<br>184.325
+                    </div>
+                    <div style="font-family:var(--font-code); font-size:.5rem; color:var(--ok-ink); margin-top:.25rem;">155.63px · idénticos</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <span class="eyebrow">Radios — cuatro escalones reales</span>
+                <div style="display:flex; gap:.4rem;"><div style="text-align:center; flex:1; min-width:0;"><div style="height:2.5rem; background:var(--brand-wash); border:1.5px solid var(--brand); border-radius:18px;"></div><div style="font-family:var(--font-code); font-size:.55rem; color:var(--text-strong); margin-top:.3rem; font-weight:600;">capsule</div><div style="font-family:var(--font-code); font-size:.5rem; color:var(--text-faint);">9999px</div><div style="font-size:.5rem; color:var(--text-muted); margin-top:.1rem;">Badge y pill</div></div><div style="text-align:center; flex:1; min-width:0;"><div style="height:2.5rem; background:var(--brand-wash); border:1.5px solid var(--brand); border-radius:16px;"></div><div style="font-family:var(--font-code); font-size:.55rem; color:var(--text-strong); margin-top:.3rem; font-weight:600;">panel</div><div style="font-family:var(--font-code); font-size:.5rem; color:var(--text-faint);">16px</div><div style="font-size:.5rem; color:var(--text-muted); margin-top:.1rem;">Panel / .glass</div></div><div style="text-align:center; flex:1; min-width:0;"><div style="height:2.5rem; background:var(--brand-wash); border:1.5px solid var(--brand); border-radius:12px;"></div><div style="font-family:var(--font-code); font-size:.55rem; color:var(--text-strong); margin-top:.3rem; font-weight:600;">card</div><div style="font-family:var(--font-code); font-size:.5rem; color:var(--text-faint);">12px</div><div style="font-size:.5rem; color:var(--text-muted); margin-top:.1rem;">Tarjeta KPI</div></div><div style="text-align:center; flex:1; min-width:0;"><div style="height:2.5rem; background:var(--brand-wash); border:1.5px solid var(--brand); border-radius:8px;"></div><div style="font-family:var(--font-code); font-size:.55rem; color:var(--text-strong); margin-top:.3rem; font-weight:600;">control</div><div style="font-family:var(--font-code); font-size:.5rem; color:var(--text-faint);">8px</div><div style="font-size:.5rem; color:var(--text-muted); margin-top:.1rem;">Botón, input, segmented</div></div><div style="text-align:center; flex:1; min-width:0;"><div style="height:2.5rem; background:var(--brand-wash); border:1.5px solid var(--brand); border-radius:4px;"></div><div style="font-family:var(--font-code); font-size:.55rem; color:var(--text-strong); margin-top:.3rem; font-weight:600;">micro</div><div style="font-family:var(--font-code); font-size:.5rem; color:var(--text-faint);">4px</div><div style="font-size:.5rem; color:var(--text-muted); margin-top:.1rem;">Tag, chip interno</div></div></div>
+              </div>
+
+              <div class="panel">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:.7rem;">
+                  <div>
+                    <span class="eyebrow">Espaciado — base 4</span>
+                    <div style="display:flex; flex-direction:column; gap:.22rem;"><div style="display:flex; align-items:center; gap:.5rem;"><span style="font-family:var(--font-code); font-size:.55rem; color:var(--text-faint); width:2.6rem;">space-1</span><span style="height:.7rem; width:4px; background:var(--brand); border-radius:2px; flex:none;"></span><span style="font-family:var(--font-code); font-size:.52rem; color:var(--text-muted);">4px</span></div><div style="display:flex; align-items:center; gap:.5rem;"><span style="font-family:var(--font-code); font-size:.55rem; color:var(--text-faint); width:2.6rem;">space-2</span><span style="height:.7rem; width:8px; background:var(--brand); border-radius:2px; flex:none;"></span><span style="font-family:var(--font-code); font-size:.52rem; color:var(--text-muted);">8px</span></div><div style="display:flex; align-items:center; gap:.5rem;"><span style="font-family:var(--font-code); font-size:.55rem; color:var(--text-faint); width:2.6rem;">space-3</span><span style="height:.7rem; width:12px; background:var(--brand); border-radius:2px; flex:none;"></span><span style="font-family:var(--font-code); font-size:.52rem; color:var(--text-muted);">12px</span></div><div style="display:flex; align-items:center; gap:.5rem;"><span style="font-family:var(--font-code); font-size:.55rem; color:var(--text-faint); width:2.6rem;">space-4</span><span style="height:.7rem; width:16px; background:var(--brand); border-radius:2px; flex:none;"></span><span style="font-family:var(--font-code); font-size:.52rem; color:var(--text-muted);">16px</span></div><div style="display:flex; align-items:center; gap:.5rem;"><span style="font-family:var(--font-code); font-size:.55rem; color:var(--text-faint); width:2.6rem;">space-6</span><span style="height:.7rem; width:24px; background:var(--brand); border-radius:2px; flex:none;"></span><span style="font-family:var(--font-code); font-size:.52rem; color:var(--text-muted);">24px</span></div><div style="display:flex; align-items:center; gap:.5rem;"><span style="font-family:var(--font-code); font-size:.55rem; color:var(--text-faint); width:2.6rem;">space-8</span><span style="height:.7rem; width:32px; background:var(--brand); border-radius:2px; flex:none;"></span><span style="font-family:var(--font-code); font-size:.52rem; color:var(--text-muted);">32px</span></div><div style="display:flex; align-items:center; gap:.5rem;"><span style="font-family:var(--font-code); font-size:.55rem; color:var(--text-faint); width:2.6rem;">space-10</span><span style="height:.7rem; width:40px; background:var(--brand); border-radius:2px; flex:none;"></span><span style="font-family:var(--font-code); font-size:.52rem; color:var(--text-muted);">40px</span></div><div style="display:flex; align-items:center; gap:.5rem;"><span style="font-family:var(--font-code); font-size:.55rem; color:var(--text-faint); width:2.6rem;">space-12</span><span style="height:.7rem; width:48px; background:var(--brand); border-radius:2px; flex:none;"></span><span style="font-family:var(--font-code); font-size:.52rem; color:var(--text-muted);">48px</span></div></div>
+                  </div>
+                  <div>
+                    <span class="eyebrow">Elevación</span>
+                    <div style="display:flex; flex-direction:column; gap:.5rem;">
+                      <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--r-card);
+                                  padding:.4rem .5rem; font-size:.6rem; color:var(--text-muted);">
+                        plano — 1px de borde<br><span style="font-family:var(--font-code); font-size:.5rem; color:var(--text-faint);">por defecto</span>
+                      </div>
+                      <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--r-card);
+                                  padding:.4rem .5rem; font-size:.6rem; color:var(--text-muted); box-shadow:var(--sh-raise);">
+                        --shadow-raise<br><span style="font-family:var(--font-code); font-size:.5rem; color:var(--text-faint);">hover, tarjeta</span>
+                      </div>
+                      <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--r-card);
+                                  padding:.4rem .5rem; font-size:.6rem; color:var(--text-muted); box-shadow:var(--sh-float);">
+                        --shadow-float<br><span style="font-family:var(--font-code); font-size:.5rem; color:var(--text-faint);">menú, paleta</span>
+                      </div>
+                    </div>
+                    <p class="note" style="margin-top:.45rem;">La profundidad viene del <b>borde</b>, no del blur.</p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="title-block"><span><b>Numerus Verify</b> · Planos UI/UX</span><span>Fundamentos · Métrica</span><span>03</span></div>
+    </section>
+
+    <!-- ============ 06 CONTROLES ============ -->
+    <section class="slide" data-title="Controles" id="e-01">
+      <div class="sheet-tag">05 / 10</div>
+      <div class="slide-inner">
+        <div class="head">
+          <p class="kicker">Componentes · Controles</p>
+          <h2 class="slide-title">Cuatro variantes, y la proporción es el punto</h2>
+          <p class="sub">Un <code>primary</code> por pantalla; todo lo demás <code>ghost</code>. Una barra con cinco botones azules no le dice al lector cuál apretar.</p>
+        </div>
+        <div class="stage">
+          <div class="grid fill" style="grid-template-columns:1.55fr 1fr 1fr;">
+
+            <div class="panel">
+              <div class="panel__head">
+                <div><div class="panel__title">Button</div>
+                     <div class="panel__sub">4 variantes × 5 estados</div></div>
+                <span class="panel__tag">shadcn/ui</span>
+              </div>
+              <div style="display:grid; grid-template-columns:4.3rem repeat(4,1fr); gap:.35rem; align-items:center;"><span></span><span class="eyebrow" style="margin:0; text-align:center;">Primary</span><span class="eyebrow" style="margin:0; text-align:center;">Ghost</span><span class="eyebrow" style="margin:0; text-align:center;">Subtle</span><span class="eyebrow" style="margin:0; text-align:center;">Danger</span><span style="font-family:var(--font-code); font-size:.55rem; color:var(--text-muted);">Default</span><div style="display:flex; justify-content:center;"><span class="btn btn--primary ">Guardar</span></div><div style="display:flex; justify-content:center;"><span class="btn btn--ghost ">Guardar</span></div><div style="display:flex; justify-content:center;"><span class="btn btn--subtle ">Guardar</span></div><div style="display:flex; justify-content:center;"><span class="btn btn--danger ">Guardar</span></div><span style="font-family:var(--font-code); font-size:.55rem; color:var(--text-muted);">Hover</span><div style="display:flex; justify-content:center;"><span class="btn btn--primary is-hover">Guardar</span></div><div style="display:flex; justify-content:center;"><span class="btn btn--ghost is-hover">Guardar</span></div><div style="display:flex; justify-content:center;"><span class="btn btn--subtle is-hover">Guardar</span></div><div style="display:flex; justify-content:center;"><span class="btn btn--danger is-hover">Guardar</span></div><span style="font-family:var(--font-code); font-size:.55rem; color:var(--text-muted);">Pressed</span><div style="display:flex; justify-content:center;"><span class="btn btn--primary is-pressed">Guardar</span></div><div style="display:flex; justify-content:center;"><span class="btn btn--ghost is-pressed">Guardar</span></div><div style="display:flex; justify-content:center;"><span class="btn btn--subtle is-pressed">Guardar</span></div><div style="display:flex; justify-content:center;"><span class="btn btn--danger is-pressed">Guardar</span></div><span style="font-family:var(--font-code); font-size:.55rem; color:var(--text-muted);">Disabled</span><div style="display:flex; justify-content:center;"><span class="btn btn--primary is-disabled">Guardar</span></div><div style="display:flex; justify-content:center;"><span class="btn btn--ghost is-disabled">Guardar</span></div><div style="display:flex; justify-content:center;"><span class="btn btn--subtle is-disabled">Guardar</span></div><div style="display:flex; justify-content:center;"><span class="btn btn--danger is-disabled">Guardar</span></div><span style="font-family:var(--font-code); font-size:.55rem; color:var(--text-muted);">Loading</span><div style="display:flex; justify-content:center;"><span class="btn btn--primary"><span class="spin"></span>Guardando</span></div><div style="display:flex; justify-content:center;"><span class="btn btn--ghost"><span class="spin"></span>Guardando</span></div><div style="display:flex; justify-content:center;"><span class="btn btn--subtle"><span class="spin"></span>Guardando</span></div><div style="display:flex; justify-content:center;"><span class="btn btn--danger"><span class="spin"></span>Guardando</span></div></div>
+              <div style="margin-top:.7rem; padding-top:.55rem; border-top:1px solid var(--border);
+                          display:flex; gap:.5rem; align-items:center; flex-wrap:wrap;">
+                <span class="btn btn--primary">＋ Nueva auditoría</span>
+                <span class="btn btn--ghost">Exportar</span>
+                <span class="btn btn--ghost" style="padding:.5rem .55rem;">⋯</span>
+                <span class="note" style="margin-left:auto;">Un solo primary. Así se ve una barra real.</span>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:.7rem;">
+              <div class="panel">
+                <div class="panel__head" style="margin-bottom:.4rem; padding-bottom:.4rem;">
+                  <div><div class="panel__title" style="font-size:.86rem;">Badge</div>
+                       <div class="panel__sub">Ícono + texto + color</div></div>
+                </div>
+                <div style="display:flex; align-items:center; gap:.45rem; padding:.24rem 0;"><span class="badge badge--ok">✓ Conforme</span><span style="font-family:var(--font-code); font-size:.5rem; color:var(--text-faint);">tone="ok"</span></div><div style="display:flex; align-items:center; gap:.45rem; padding:.24rem 0;"><span class="badge badge--warning">⚠ Revisión</span><span style="font-family:var(--font-code); font-size:.5rem; color:var(--text-faint);">tone="warning"</span></div><div style="display:flex; align-items:center; gap:.45rem; padding:.24rem 0;"><span class="badge badge--error">✕ Discrepancia</span><span style="font-family:var(--font-code); font-size:.5rem; color:var(--text-faint);">tone="error"</span></div><div style="display:flex; align-items:center; gap:.45rem; padding:.24rem 0;"><span class="badge badge--pending">◷ En curso</span><span style="font-family:var(--font-code); font-size:.5rem; color:var(--text-faint);">tone="pending"</span></div><div style="display:flex; align-items:center; gap:.45rem; padding:.24rem 0;"><span class="badge badge--neutral">– Sin dato</span><span style="font-family:var(--font-code); font-size:.5rem; color:var(--text-faint);">tone="neutral"</span></div>
+                <p class="note" style="margin-top:.4rem;">Cada tono lleva un <b>glifo distinto</b>: un lector
+                daltónico distingue “Conforme” de “Discrepancia” por forma, no por color.</p>
+              </div>
+
+              <div class="panel">
+                <span class="eyebrow">Segmented · Toggle · Chip</span>
+                <div style="display:flex; flex-direction:column; gap:.55rem;">
+                  <div style="display:flex; align-items:center; gap:.5rem;">
+                    <span class="seg"><span>SEMANA</span><span class="is-on">MES</span><span>AÑO</span></span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:.5rem;">
+                    <span class="tog is-on"></span>
+                    <span style="font-size:.7rem; color:var(--text);">Notificar discrepancias</span>
+                    <span class="tog" style="margin-left:.6rem;"></span>
+                    <span style="font-size:.7rem; color:var(--text-faint);">Resumen diario</span>
+                  </div>
+                  <div style="display:flex; gap:.3rem; flex-wrap:wrap;">
+                    <span class="chip is-on">SEP</span><span class="chip">PIE</span>
+                    <span class="chip">FICOM</span><span class="chip">Gratuidad</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel__head" style="margin-bottom:.5rem; padding-bottom:.45rem;">
+                <div><div class="panel__title" style="font-size:.86rem;">Input</div>
+                     <div class="panel__sub">5 estados</div></div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:.6rem;">
+                <div class="field"><span class="field__label">RBD</span>
+                  <div class="field__input" style="color:var(--text-faint);">Buscar por RBD…</div>
+                  <span class="field__hint">Rol Base de Datos, 5 dígitos</span></div>
+                <div class="field"><span class="field__label">RBD</span>
+                  <div class="field__input is-focus">25393</div>
+                  <span class="field__hint">Foco — anillo de 3px</span></div>
+                <div class="field"><span class="field__label">Monto (UF)</span>
+                  <div class="field__input is-error data">1.284,5O</div>
+                  <span class="field__hint field__hint--error">✕ Contiene un carácter no numérico</span></div>
+                <div class="field"><span class="field__label">Periodo</span>
+                  <div class="field__input is-disabled">Julio 2026 · cerrado</div>
+                  <span class="field__hint">Deshabilitado</span></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <div class="title-block"><span><b>Numerus Verify</b> · Planos UI/UX</span><span>Componentes · Controles</span><span>04</span></div>
+    </section>
+
+    <!-- ============ 07 SUPERFICIE Y DATOS ============ -->
+    <section class="slide" data-title="Superficie y datos" id="e-02">
+      <div class="sheet-tag">06 / 10</div>
+      <div class="slide-inner">
+        <div class="head">
+          <p class="kicker">Componentes · Superficie y datos</p>
+          <h2 class="slide-title">El panel, la tarjeta, la fila</h2>
+          <p class="sub">Tres primitivas reales — superficie, seleccionable y fila etiqueta/valor — resuelven las nueve presentaciones distintas del mockup.</p>
+        </div>
+        <div class="stage">
+
+          <div class="grid" style="grid-template-columns:repeat(4,1fr); margin-bottom:.2rem;"><div class="kpi"><div class="kpi__label">COLEGIOS AUDITADOS</div><div class="kpi__row"><span class="kpi__value" style="color:var(--text-strong);">847</span><span class="kpi__unit">/ 850</span></div><svg viewBox="0 0 90 24" style="width:100%;height:22px;"><polyline fill="none" stroke="var(--s1)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="2,8 14,12 26,10 38,20 50,18 62,26 74,24 88,30"/></svg><div class="kpi__foot">99.6% de cobertura activa</div></div><div class="kpi"><div class="kpi__label">MONTO CONCILIADO</div><div class="kpi__row"><span class="kpi__value" style="color:var(--text-strong);">184.3K</span><span class="kpi__unit">UF</span><span class="delta delta--warning" style="margin-left:auto;">&#9650; 4.2%</span></div><svg viewBox="0 0 90 24" style="width:100%;height:22px;"><polyline fill="none" stroke="var(--s2)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="2,10 14,8 26,16 38,14 50,24 62,20 74,28 88,32"/></svg></div><div class="kpi"><div class="kpi__label">DISCREPANCIAS ABIERTAS</div><div class="kpi__row"><span class="kpi__value" style="color:var(--err-ink);">12</span><span class="kpi__unit"></span><span class="delta delta--error" style="margin-left:auto;">&#9660; 12%</span></div><svg viewBox="0 0 90 24" style="width:100%;height:22px;"><polyline fill="none" stroke="var(--error)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="2,30 14,24 26,26 38,18 50,20 62,12 74,14 88,6"/></svg><div class="kpi__foot">3 críticas · 9 en revisión</div></div><div class="kpi kpi--accent"><div class="kpi__label">TASA CONCILIACIÓN</div><div class="kpi__row"><span class="kpi__value" style="color:var(--text-strong);">99.4</span><span class="kpi__unit">%</span><span class="delta delta--ok" style="margin-left:auto;">&#9650; 0.3%</span></div><svg viewBox="0 0 90 24" style="width:100%;height:22px;"><polyline fill="none" stroke="var(--s6)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="2,20 14,18 26,16 38,14 50,12 62,10 74,8 88,5"/></svg><div class="kpi__foot">meta: 99.0%</div></div></div>
+
+          <div class="grid" style="grid-template-columns:1.5fr 1fr 1fr; align-items:stretch; flex:1; min-height:0;">
+
+            <div class="panel" style="display:flex; flex-direction:column; min-height:0;">
+              <div class="panel__head">
+                <div><div class="panel__title">Últimas auditorías</div>
+                     <div class="panel__sub">DataTable · TanStack · 1.200 filas virtualizadas</div></div>
+                <span class="panel__tag">VER TODAS &#8594;</span>
+              </div>
+              <table class="tbl">
+                <thead><tr><th>RBD</th><th>Colegio</th><th style="text-align:right;">Monto UF</th><th>Estado</th></tr></thead>
+                <tbody><tr><td class="data" style="font-weight:600;">25393</td><td>Liceo San Andrés</td><td class="n data">1.284,50</td><td><span class="badge badge--ok">Conciliado</span></td></tr><tr><td class="data" style="font-weight:600;">18204</td><td>Colegio Los Aromos</td><td class="n data">942,10</td><td><span class="badge badge--warning">Revisión</span></td></tr><tr><td class="data" style="font-weight:600;">30112</td><td>Escuela Cordillera</td><td class="n data">2.011,75</td><td><span class="badge badge--error">Discrepancia</span></td></tr><tr><td class="data" style="font-weight:600;">27650</td><td>Colegio Nueva Alianza</td><td class="n data">1.560,00</td><td><span class="badge badge--ok">Conciliado</span></td></tr><tr><td class="data" style="font-weight:600;">19887</td><td>Instituto del Valle</td><td class="n data">870,30</td><td><span class="badge badge--ok">Conciliado</span></td></tr></tbody>
+              </table>
+            </div>
+
+            <div class="panel" style="display:flex; flex-direction:column; min-height:0;">
+              <div class="panel__head" style="margin-bottom:.4rem; padding-bottom:.45rem;">
+                <div><div class="panel__title" style="font-size:.86rem;">Actividad reciente</div></div>
+              </div>
+              <ul style="flex:1;"><li class="act"><span class="act__ico" style="background:var(--err-wash); color:var(--err-ink); font-size:.6rem;">&#10005;</span><div><div class="act__txt"><b>Discrepancia detectada</b> en RBD 30112</div><div class="act__time">HACE 12 MIN</div></div></li><li class="act"><span class="act__ico" style="background:var(--ok-wash); color:var(--ok-ink); font-size:.6rem;">&#10003;</span><div><div class="act__txt"><b>27 colegios</b> clasificados dentro de tolerancia</div><div class="act__time">HACE 1 H</div></div></li><li class="act"><span class="act__ico" style="background:var(--warn-wash); color:var(--warn-ink); font-size:.6rem;">&#9888;</span><div><div class="act__txt"><b>Revisión manual</b> asignada — RBD 18204</div><div class="act__time">HACE 3 H</div></div></li><li class="act"><span class="act__ico" style="background:var(--surface-hover); color:var(--text-muted); font-size:.6rem;">&#8211;</span><div><div class="act__txt"><b>PIE julio</b> — informe mensual exportado</div><div class="act__time">AYER, 18:04</div></div></li></ul>
+            </div>
+
+            <div class="stack-fill" style="display:flex; flex-direction:column; gap:.7rem; min-height:0;">
+              <div class="panel">
+                <span class="eyebrow">Stepper — done / current / pending</span>
+                <div>
+                  <div class="step"><span class="step__dot step__dot--done">&#10003;</span>
+                    <div><div class="step__t">Carga de asistencia</div><div class="step__s">847 archivos · completo</div></div></div>
+                  <div class="step"><span class="step__dot step__dot--now"></span>
+                    <div><div class="step__t">Cálculo Verify</div><div class="step__s">en curso · 62%</div></div></div>
+                  <div class="step"><span class="step__dot step__dot--wait"></span>
+                    <div><div class="step__t">Aprobación del auditor</div><div class="step__s">pendiente</div></div></div>
+                </div>
+              </div>
+              <div class="panel" style="flex:1; min-height:0;">
+                <span class="eyebrow">Variantes de panel</span>
+                <div style="display:flex; flex-direction:column; gap:.4rem;">
+                  <div style="border:1px solid var(--border); border-radius:var(--r-control); padding:.4rem .5rem;">
+                    <div style="font-size:.68rem; font-weight:600; color:var(--text-strong);">Panel base</div>
+                    <div class="note">1px de borde sobre superficie.</div>
+                  </div>
+                  <div style="border:1px solid var(--border); border-top:2px solid var(--ok);
+                              border-radius:var(--r-control); padding:.4rem .5rem;">
+                    <div style="font-size:.68rem; font-weight:600; color:var(--ok-ink);">Panel accent</div>
+                    <div class="note">Regla superior de estado.</div>
+                  </div>
+                  <div style="border:1px solid rgb(239 68 68/.4); background:var(--err-wash);
+                              border-radius:var(--r-control); padding:.4rem .5rem;">
+                    <div style="font-size:.68rem; font-weight:600; color:var(--err-ink);">Panel danger</div>
+                    <div class="note">Wash de estado como fondo.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <div class="title-block"><span><b>Numerus Verify</b> · Planos UI/UX</span><span>Componentes · Datos</span><span>05</span></div>
+    </section>
+
+    <!-- ============ 08 GRÁFICOS ============ -->
+    <section class="slide" data-title="Visualizaciones" id="g-01">
+      <div class="sheet-tag">07 / 10</div>
+      <div class="slide-inner">
+        <div class="head">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:1rem; flex-wrap:wrap;">
+            <div>
+              <p class="kicker">Datos · Visualizaciones</p>
+              <h2 class="slide-title">Cuatro en producción, nueve listas</h2>
+              <p class="sub">Todas dibujadas con las mismas seis series y los mismos tokens de grilla. Añadir una es una decisión de producto, no un proyecto.</p>
+            </div>
+            <div style="display:flex; gap:.4rem;">
+              <span class="pill-use pill-use--on" style="font-size:.58rem; padding:.28rem .55rem;">4 EN USO HOY</span>
+              <span class="pill-use pill-use--off" style="font-size:.58rem; padding:.28rem .55rem;">9 DISPONIBLES</span>
+            </div>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="grid fill is-rows" style="grid-template-columns:repeat(5,1fr);">
+            <div class="cbox"><div class="cbox__t">Donut<span class="pill-use pill-use--on">EN USO</span></div><div class="cbox__s">ESTADO DE DISCREPANCIAS</div><svg viewBox="0 0 100 100" style="height:118px;"><circle cx="50" cy="50" r="34" fill="none" stroke="var(--grid)" stroke-width="13"/><circle cx="50" cy="50" r="34" fill="none" stroke="var(--s1)" stroke-width="13" stroke-dasharray="166.63 47.00" stroke-dashoffset="0.00" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="34" fill="none" stroke="var(--warning)" stroke-width="13" stroke-dasharray="32.04 181.58" stroke-dashoffset="-166.63" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="34" fill="none" stroke="var(--error)" stroke-width="13" stroke-dasharray="14.95 198.67" stroke-dashoffset="-198.67" transform="rotate(-90 50 50)"/><text x="50" y="49" text-anchor="middle" font-size="16" font-weight="600" fill="var(--text-strong)" font-family="Inter" style="font-variant-numeric:tabular-nums;">847</text><text x="50" y="60" text-anchor="middle" font-size="6" fill="var(--text-faint)" font-family="Inter" letter-spacing="1">TOTAL</text></svg><div class="legend" style="margin-top:.3rem; font-size:.55rem;"><span><i style="background:var(--s1)"></i>Conciliados 78%</span><span><i style="background:var(--warning)"></i>Revisión 15%</span><span><i style="background:var(--error)"></i>Discrepancia 7%</span></div></div><div class="cbox"><div class="cbox__t">Área multi-serie<span class="pill-use pill-use--on">EN USO</span></div><div class="cbox__s">CONCILIACIÓN POR SUBVENCIÓN</div><svg viewBox="0 0 180 80" style="height:112px;"><line x1="6" x2="174" y1="10" y2="10" stroke="var(--grid)" stroke-width="1"/><line x1="6" x2="174" y1="25" y2="25" stroke="var(--grid)" stroke-width="1"/><line x1="6" x2="174" y1="40" y2="40" stroke="var(--grid)" stroke-width="1"/><line x1="6" x2="174" y1="55" y2="55" stroke="var(--grid)" stroke-width="1"/><line x1="6" x2="174" y1="68" y2="68" stroke="var(--grid)" stroke-width="1"/><polygon points="6,68 6.0,54.2 39.6,47.3 73.2,40.4 106.8,35.3 140.4,23.2 174.0,9.4 174,68" fill="var(--s1)" opacity=".10"/><polyline fill="none" stroke="var(--s1)" stroke-width="2" stroke-linecap="round" points="6.0,54.2 39.6,47.3 73.2,40.4 106.8,35.3 140.4,23.2 174.0,9.4"/><polyline fill="none" stroke="var(--s2)" stroke-width="2" stroke-linecap="round" points="6.0,61.1 39.6,57.7 73.2,54.2 106.8,43.9 140.4,37.0 174.0,26.7"/><polyline fill="none" stroke="var(--s5)" stroke-width="2" stroke-linecap="round" points="6.0,65.2 39.6,63.9 73.2,61.8 106.8,57.7 140.4,54.2 174.0,46.6"/><text x="6.0" y="78" font-size="5.5" fill="var(--text-faint)" font-family="Inter" text-anchor="middle">Feb</text><text x="39.6" y="78" font-size="5.5" fill="var(--text-faint)" font-family="Inter" text-anchor="middle">Mar</text><text x="73.2" y="78" font-size="5.5" fill="var(--text-faint)" font-family="Inter" text-anchor="middle">Abr</text><text x="106.8" y="78" font-size="5.5" fill="var(--text-faint)" font-family="Inter" text-anchor="middle">May</text><text x="140.4" y="78" font-size="5.5" fill="var(--text-faint)" font-family="Inter" text-anchor="middle">Jun</text><text x="174.0" y="78" font-size="5.5" fill="var(--text-faint)" font-family="Inter" text-anchor="middle">Jul</text></svg><div class="legend" style="margin-top:.25rem; font-size:.55rem;"><span><i style="background:var(--s1)"></i>SEP</span><span><i style="background:var(--s2)"></i>PIE</span><span><i style="background:var(--s5)"></i>FICOM</span></div></div><div class="cbox"><div class="cbox__t">Proyección<span class="pill-use pill-use--on">EN USO</span></div><div class="cbox__s">BANDA DE CONFIANZA + FORECAST</div><svg viewBox="0 0 180 80" style="height:112px;"><line x1="6" x2="174" y1="10" y2="10" stroke="var(--grid)" stroke-width="1"/><line x1="6" x2="174" y1="25" y2="25" stroke="var(--grid)" stroke-width="1"/><line x1="6" x2="174" y1="40" y2="40" stroke="var(--grid)" stroke-width="1"/><line x1="6" x2="174" y1="55" y2="55" stroke="var(--grid)" stroke-width="1"/><line x1="6" x2="174" y1="68" y2="68" stroke="var(--grid)" stroke-width="1"/><polygon points="88,30 106,20 126,12 146,5 166,-2 166,20 146,25 126,28 106,32" fill="var(--s1)" opacity=".13"/><line x1="88" y1="4" x2="88" y2="70" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="2 2"/><polyline fill="none" stroke="var(--s1)" stroke-width="2" points="6.0,51.0 23.6,44.9 41.2,41.5 58.8,35.4 76.4,31.9 94.0,25.9"/><polyline fill="none" stroke="var(--s1)" stroke-width="2" stroke-dasharray="4 3" points="88,25.9 106,26 126,20 146,15 166,9"/><circle cx="166" cy="9" r="2.6" fill="var(--s1)"/><text x="96" y="76" font-size="5.5" fill="var(--text-faint)" font-family="Inter">proyección</text></svg></div><div class="cbox"><div class="cbox__t">Sparkline<span class="pill-use pill-use--on">EN USO</span></div><div class="cbox__s">TENDENCIA EN LA TARJETA KPI</div><svg viewBox="0 0 180 46" style="height:74px;"><polyline fill="none" stroke="var(--s1)" stroke-width="2" stroke-linecap="round" points="4,34 24,28 44,31 64,20 84,24 104,13 124,17 144,8 174,4"/><polyline fill="none" stroke="var(--s4)" stroke-width="1.6" stroke-linecap="round" opacity=".8" points="4,40 24,38 44,34 64,36 84,30 104,32 124,26 144,28 174,22"/></svg></div><div class="cbox"><div class="cbox__t">Barras<span class="pill-use pill-use--off">DISPONIBLE</span></div><div class="cbox__s">COMPARACIÓN POR PERIODO</div><svg viewBox="0 0 180 80" style="height:112px;"><line x1="4" x2="176" y1="70" y2="70" stroke="var(--grid-strong)" stroke-width="1"/><rect x="8" y="36" width="18" height="34" rx="3" fill="var(--s1)" opacity="0.45"/><rect x="36" y="18" width="18" height="52" rx="3" fill="var(--s1)" opacity="0.56"/><rect x="64" y="26" width="18" height="44" rx="3" fill="var(--s1)" opacity="0.67"/><rect x="92" y="2" width="18" height="68" rx="3" fill="var(--s1)" opacity="0.78"/><rect x="120" y="12" width="18" height="58" rx="3" fill="var(--s1)" opacity="0.89"/><rect x="148" y="-6" width="18" height="76" rx="3" fill="var(--s1)" opacity="1.0"/></svg></div><div class="cbox"><div class="cbox__t">Barras apiladas<span class="pill-use pill-use--off">DISPONIBLE</span></div><div class="cbox__s">COMPOSICIÓN POR TIPO</div><svg viewBox="0 0 180 80" style="height:112px;"><line x1="4" x2="176" y1="70" y2="70" stroke="var(--grid-strong)" stroke-width="1"/><rect x="8" y="42" width="18" height="28" fill="var(--s1)"/><rect x="8" y="26" width="18" height="16" fill="var(--s4)"/><rect x="8" y="18" width="18" height="8" fill="var(--error)"/><rect x="36" y="36" width="18" height="34" fill="var(--s1)"/><rect x="36" y="22" width="18" height="14" fill="var(--s4)"/><rect x="36" y="16" width="18" height="6" fill="var(--error)"/><rect x="64" y="40" width="18" height="30" fill="var(--s1)"/><rect x="64" y="20" width="18" height="20" fill="var(--s4)"/><rect x="64" y="10" width="18" height="10" fill="var(--error)"/><rect x="92" y="30" width="18" height="40" fill="var(--s1)"/><rect x="92" y="18" width="18" height="12" fill="var(--s4)"/><rect x="92" y="13" width="18" height="5" fill="var(--error)"/><rect x="120" y="34" width="18" height="36" fill="var(--s1)"/><rect x="120" y="16" width="18" height="18" fill="var(--s4)"/><rect x="120" y="7" width="18" height="9" fill="var(--error)"/><rect x="148" y="24" width="18" height="46" fill="var(--s1)"/><rect x="148" y="14" width="18" height="10" fill="var(--s4)"/><rect x="148" y="10" width="18" height="4" fill="var(--error)"/></svg></div><div class="cbox"><div class="cbox__t">Gauge<span class="pill-use pill-use--off">DISPONIBLE</span></div><div class="cbox__s">KPI CONTRA META</div><svg viewBox="0 0 180 84" style="height:112px;"><path d="M28 70 A62 62 0 0 1 152 70" fill="none" stroke="var(--grid)" stroke-width="12" stroke-linecap="round"/><path d="M28 70 A62 62 0 0 1 152.0 68.8" fill="none" stroke="var(--s6)" stroke-width="12" stroke-linecap="round"/><text x="90" y="64" text-anchor="middle" font-size="19" font-weight="600" fill="var(--text-strong)" font-family="Inter" style="font-variant-numeric:tabular-nums;">99.4%</text><text x="90" y="78" text-anchor="middle" font-size="6" fill="var(--text-faint)" font-family="Inter">META 99.0%</text></svg></div><div class="cbox"><div class="cbox__t">Progreso radial<span class="pill-use pill-use--off">DISPONIBLE</span></div><div class="cbox__s">AVANCE POR SUBVENCIÓN</div><svg viewBox="0 0 180 68" style="height:100px;"><circle cx="32" cy="34" r="20" fill="none" stroke="var(--grid)" stroke-width="7"/><circle cx="32" cy="34" r="20" fill="none" stroke="var(--s1)" stroke-width="7" stroke-linecap="round" stroke-dasharray="98.0 27.6" transform="rotate(-90 32 34)"/><text x="32" y="37" text-anchor="middle" font-size="10" font-weight="600" fill="var(--text-strong)" font-family="Inter">78%</text><text x="32" y="62" text-anchor="middle" font-size="6" fill="var(--text-faint)" font-family="Inter">SEP</text><circle cx="90" cy="34" r="20" fill="none" stroke="var(--grid)" stroke-width="7"/><circle cx="90" cy="34" r="20" fill="none" stroke="var(--s4)" stroke-width="7" stroke-linecap="round" stroke-dasharray="67.9 57.8" transform="rotate(-90 90 34)"/><text x="90" y="37" text-anchor="middle" font-size="10" font-weight="600" fill="var(--text-strong)" font-family="Inter">54%</text><text x="90" y="62" text-anchor="middle" font-size="6" fill="var(--text-faint)" font-family="Inter">PIE</text><circle cx="148" cy="34" r="20" fill="none" stroke="var(--grid)" stroke-width="7"/><circle cx="148" cy="34" r="20" fill="none" stroke="var(--s6)" stroke-width="7" stroke-linecap="round" stroke-dasharray="114.4 11.3" transform="rotate(-90 148 34)"/><text x="148" y="37" text-anchor="middle" font-size="10" font-weight="600" fill="var(--text-strong)" font-family="Inter">91%</text><text x="148" y="62" text-anchor="middle" font-size="6" fill="var(--text-faint)" font-family="Inter">FICOM</text></svg></div><div class="cbox"><div class="cbox__t">Heatmap<span class="pill-use pill-use--off">DISPONIBLE</span></div><div class="cbox__s">ASISTENCIA POR DÍA / CURSO</div><svg viewBox="0 0 180 66" style="height:98px;"><rect x="6" y="6" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.49"/><rect x="15" y="6" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.36"/><rect x="25" y="6" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.74"/><rect x="34" y="6" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.30"/><rect x="44" y="6" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.65"/><rect x="54" y="6" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.52"/><rect x="63" y="6" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.29"/><rect x="73" y="6" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.63"/><rect x="82" y="6" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.28"/><rect x="92" y="6" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.58"/><rect x="102" y="6" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.30"/><rect x="111" y="6" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.32"/><rect x="121" y="6" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.57"/><rect x="130" y="6" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.87"/><rect x="140" y="6" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.34"/><rect x="150" y="6" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.42"/><rect x="159" y="6" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.72"/><rect x="169" y="6" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.96"/><rect x="6" y="17" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.68"/><rect x="15" y="17" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.55"/><rect x="25" y="17" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.98"/><rect x="34" y="17" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.28"/><rect x="44" y="17" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.89"/><rect x="54" y="17" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.47"/><rect x="63" y="17" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.36"/><rect x="73" y="17" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.34"/><rect x="82" y="17" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.48"/><rect x="92" y="17" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.86"/><rect x="102" y="17" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.39"/><rect x="111" y="17" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.69"/><rect x="121" y="17" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.73"/><rect x="130" y="17" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.53"/><rect x="140" y="17" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.66"/><rect x="150" y="17" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.30"/><rect x="159" y="17" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.29"/><rect x="169" y="17" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.40"/><rect x="6" y="28" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.76"/><rect x="15" y="28" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.57"/><rect x="25" y="28" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.49"/><rect x="34" y="28" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.69"/><rect x="44" y="28" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.59"/><rect x="54" y="28" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.47"/><rect x="63" y="28" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.85"/><rect x="73" y="28" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.77"/><rect x="82" y="28" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.43"/><rect x="92" y="28" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.68"/><rect x="102" y="28" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.64"/><rect x="111" y="28" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.91"/><rect x="121" y="28" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.80"/><rect x="130" y="28" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.47"/><rect x="140" y="28" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.99"/><rect x="150" y="28" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.34"/><rect x="159" y="28" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.56"/><rect x="169" y="28" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.82"/><rect x="6" y="39" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.36"/><rect x="15" y="39" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.62"/><rect x="25" y="39" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.28"/><rect x="34" y="39" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.75"/><rect x="44" y="39" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.82"/><rect x="54" y="39" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.68"/><rect x="63" y="39" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.91"/><rect x="73" y="39" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.49"/><rect x="82" y="39" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.77"/><rect x="92" y="39" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.70"/><rect x="102" y="39" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.68"/><rect x="111" y="39" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.59"/><rect x="121" y="39" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.88"/><rect x="130" y="39" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.96"/><rect x="140" y="39" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.61"/><rect x="150" y="39" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.75"/><rect x="159" y="39" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.30"/><rect x="169" y="39" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.78"/><rect x="6" y="50" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.74"/><rect x="15" y="50" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.99"/><rect x="25" y="50" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.87"/><rect x="34" y="50" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.46"/><rect x="44" y="50" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.54"/><rect x="54" y="50" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.75"/><rect x="63" y="50" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.27"/><rect x="73" y="50" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.60"/><rect x="82" y="50" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.38"/><rect x="92" y="50" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.34"/><rect x="102" y="50" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.29"/><rect x="111" y="50" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.83"/><rect x="121" y="50" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.35"/><rect x="130" y="50" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.44"/><rect x="140" y="50" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.54"/><rect x="150" y="50" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.90"/><rect x="159" y="50" width="8" height="8" rx="2" fill="var(--grid)" opacity="0.31"/><rect x="169" y="50" width="8" height="8" rx="2" fill="var(--s1)" opacity="0.59"/></svg></div><div class="cbox"><div class="cbox__t">Waterfall<span class="pill-use pill-use--off">DISPONIBLE</span></div><div class="cbox__s">DE BRUTO A LÍQUIDO</div><svg viewBox="0 0 180 80" style="height:112px;"><line x1="4" x2="176" y1="70" y2="70" stroke="var(--grid-strong)" stroke-width="1"/><rect x="10" y="26" width="22" height="44" rx="2" fill="var(--s1)"/><line x1="32" y1="26" x2="40" y2="26" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="2 2"/><rect x="40" y="14" width="22" height="12" rx="2" fill="var(--s6)"/><line x1="62" y1="14" x2="70" y2="14" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="2 2"/><rect x="70" y="14" width="22" height="9" rx="2" fill="var(--error)"/><line x1="92" y1="23" x2="100" y2="23" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="2 2"/><rect x="100" y="8" width="22" height="15" rx="2" fill="var(--s6)"/><line x1="122" y1="8" x2="130" y2="8" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="2 2"/><rect x="130" y="8" width="22" height="6" rx="2" fill="var(--error)"/><line x1="152" y1="14" x2="160" y2="14" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="2 2"/><rect x="160" y="14" width="22" height="56" rx="2" fill="var(--brand-deep)"/></svg></div><div class="cbox"><div class="cbox__t">Bullet<span class="pill-use pill-use--off">DISPONIBLE</span></div><div class="cbox__s">REAL CONTRA OBJETIVO</div><svg viewBox="0 0 180 66" style="height:98px;"><rect x="34" y="10" width="130" height="9" rx="3" fill="var(--grid)"/><rect x="34" y="10" width="101" height="9" rx="3" fill="var(--s1)"/><line x1="125" y1="8" x2="125" y2="21" stroke="var(--text-strong)" stroke-width="2"/><text x="4" y="17" font-size="6.5" fill="var(--text-muted)" font-family="Inter">SEP</text><rect x="34" y="30" width="130" height="9" rx="3" fill="var(--grid)"/><rect x="34" y="30" width="70" height="9" rx="3" fill="var(--s1)"/><line x1="118" y1="28" x2="118" y2="41" stroke="var(--text-strong)" stroke-width="2"/><text x="4" y="37" font-size="6.5" fill="var(--text-muted)" font-family="Inter">PIE</text><rect x="34" y="50" width="130" height="9" rx="3" fill="var(--grid)"/><rect x="34" y="50" width="118" height="9" rx="3" fill="var(--s1)"/><line x1="138" y1="48" x2="138" y2="61" stroke="var(--text-strong)" stroke-width="2"/><text x="4" y="57" font-size="6.5" fill="var(--text-muted)" font-family="Inter">FICOM</text></svg></div><div class="cbox"><div class="cbox__t">Ranking<span class="pill-use pill-use--off">DISPONIBLE</span></div><div class="cbox__s">TOP COLEGIOS POR MONTO</div><svg viewBox="0 0 180 66" style="height:98px;"><rect x="52" y="6" width="110" height="8" rx="2" fill="var(--s3)" opacity="1.00"/><text x="48" y="13" font-size="6" fill="var(--text-muted)" font-family="Inter" text-anchor="end">Los Aromos</text><rect x="52" y="18" width="93" height="8" rx="2" fill="var(--s3)" opacity="0.87"/><text x="48" y="25" font-size="6" fill="var(--text-muted)" font-family="Inter" text-anchor="end">San Andrés</text><rect x="52" y="30" width="73" height="8" rx="2" fill="var(--s3)" opacity="0.74"/><text x="48" y="37" font-size="6" fill="var(--text-muted)" font-family="Inter" text-anchor="end">Cordillera</text><rect x="52" y="42" width="56" height="8" rx="2" fill="var(--s3)" opacity="0.61"/><text x="48" y="49" font-size="6" fill="var(--text-muted)" font-family="Inter" text-anchor="end">Del Valle</text><rect x="52" y="54" width="39" height="8" rx="2" fill="var(--s3)" opacity="0.48"/><text x="48" y="61" font-size="6" fill="var(--text-muted)" font-family="Inter" text-anchor="end">N. Alianza</text></svg></div><div class="cbox"><div class="cbox__t">Treemap<span class="pill-use pill-use--off">DISPONIBLE</span></div><div class="cbox__s">PESO RELATIVO DE CADA SUBVENCIÓN</div><svg viewBox="0 0 180 66" style="height:98px;"><rect x="2" y="2" width="94" height="62" rx="3" fill="var(--s1)" opacity=".85"/><rect x="99" y="2" width="52" height="30" rx="3" fill="var(--s2)" opacity=".85"/><rect x="99" y="35" width="52" height="29" rx="3" fill="var(--s3)" opacity=".85"/><rect x="154" y="2" width="24" height="30" rx="3" fill="var(--s4)" opacity=".85"/><rect x="154" y="35" width="24" height="29" rx="3" fill="var(--s5)" opacity=".85"/><text x="8" y="20" font-size="8" font-weight="600" fill="#fff" font-family="Inter">SEP</text><text x="8" y="31" font-size="6" fill="#fff" opacity=".85" font-family="Inter">58%</text><text x="104" y="18" font-size="6.5" font-weight="600" fill="#fff" font-family="Inter">PIE</text></svg></div>
+          </div>
+        </div>
+      </div>
+      <div class="title-block"><span><b>Numerus Verify</b> · Planos UI/UX</span><span>Datos · Visualizaciones</span><span>06</span></div>
+    </section>
+
+    <!-- ============ 09 BEM SOBRE EL COMPONENTE ============ -->
+    <section class="slide" data-title="BEM sobre el componente" id="b-01">
+      <div class="sheet-tag">08 / 10</div>
+      <div class="slide-inner">
+        <div class="head">
+          <p class="kicker">Nomenclatura · BEM</p>
+          <h2 class="slide-title">Cada parte de la tarjeta tiene un nombre</h2>
+          <p class="sub">Dos guiones bajos para elemento, dos medios para modificador. Y nunca un elemento dentro de otro: si necesita partes propias, ya es un bloque nuevo.</p>
+        </div>
+        <div class="stage">
+          <div class="grid fill" style="grid-template-columns:1fr 1.05fr 1.15fr;">
+
+            <!-- La tarjeta real, anotada -->
+            <div style="display:flex; flex-direction:column; gap:.9rem; align-items:center; justify-content:center;">
+              <div class="anatomy-wrap" style="width:100%; max-width:300px;">
+                <div class="ring-b" style="background:var(--surface); border:1px solid var(--border);
+                     border-radius:var(--r-card); border-top:2px solid var(--ok); padding:.85rem .9rem;
+                     display:flex; flex-direction:column; gap:.45rem;">
+                  <div class="ring-e" style="font-family:var(--font-code); font-size:.6rem; font-weight:600;
+                       letter-spacing:.09em; text-transform:uppercase; color:var(--text-muted);">MONTO CONCILIADO</div>
+                  <div style="display:flex; align-items:baseline; gap:.4rem;">
+                    <span class="ring-m data" style="font-size:1.9rem; font-weight:600; letter-spacing:-.02em;
+                          color:var(--err-ink); line-height:1;">184.3K</span>
+                    <span style="font-size:.72rem; color:var(--text-muted);">UF</span>
+                    <span class="delta delta--error" style="margin-left:auto;">&#9660; 12%</span>
+                  </div>
+                  <svg viewBox="0 0 120 26" style="width:100%; height:24px;">
+                    <polyline fill="none" stroke="var(--error)" stroke-width="2" stroke-linecap="round"
+                      points="2,22 18,17 34,19 50,11 66,14 82,7 98,10 118,4"/></svg>
+                  <div class="ring-e" style="font-size:.63rem; color:var(--text-faint);">3 críticas · 9 en revisión</div>
+                </div>
+              </div>
+              <div class="legend" style="justify-content:center;">
+                <span><i style="background:var(--brand-ink)"></i>bloque</span>
+                <span><i style="background:#0f766e"></i>elemento</span>
+                <span><i style="background:#c2410c"></i>modificador</span>
+              </div>
+            </div>
+
+            <!-- Los nombres -->
+            <div style="display:flex; flex-direction:column; gap:.4rem; justify-content:space-evenly;">
+              <div class="panel panel--flat" style="padding:.55rem .7rem;">
+                <span class="anno anno--b">.kpi-card</span>
+                <div class="note" style="margin-left:1.25rem;">El bloque. La tarjeta entera, con sentido propio.</div>
+              </div>
+              <div class="panel panel--flat" style="padding:.55rem .7rem;">
+                <span class="anno anno--e">.kpi-card__label</span>
+                <div class="note" style="margin-left:1.25rem;">La etiqueta. Fuera de la tarjeta no existe.</div>
+              </div>
+              <div class="panel panel--flat" style="padding:.55rem .7rem;">
+                <span class="anno anno--e">.kpi-card__value</span>
+                <div class="note" style="margin-left:1.25rem;">El dato. Cifras tabulares, siempre.</div>
+              </div>
+              <div class="panel panel--flat" style="padding:.55rem .7rem; border-color:#f0c9b0; background:#fff8f3;">
+                <span class="anno anno--m">.kpi-card__value--danger</span>
+                <div class="note" style="margin-left:1.25rem;">Modificador <b>de un elemento</b>: solo el valor cambia de color.</div>
+              </div>
+              <div class="panel panel--flat" style="padding:.55rem .7rem; border-color:#f0c9b0; background:#fff8f3;">
+                <span class="anno anno--m">.kpi-card--accent</span>
+                <div class="note" style="margin-left:1.25rem;">Modificador <b>del bloque</b>: la regla verde de arriba.</div>
+              </div>
+              <div class="panel panel--flat" style="padding:.55rem .7rem;">
+                <span class="anno anno--e">.is-stale</span>
+                <div class="note" style="margin-left:1.25rem;">Clase de <b>estado</b>, no modificador: la decide un signal en runtime.</div>
+              </div>
+            </div>
+
+            <!-- Modificador vs estado, mostrado -->
+            <div style="display:flex; flex-direction:column; gap:.6rem; justify-content:space-evenly;">
+              <div class="panel">
+                <span class="eyebrow">La misma tarjeta, cuatro combinaciones</span>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:.5rem;">
+                  <div class="kpi"><div class="kpi__label">BASE</div>
+                    <div class="kpi__row"><span class="kpi__value" style="font-size:1.15rem;">184.3K</span></div>
+                    <div class="kpi__foot" style="font-family:var(--font-code); font-size:.52rem;">.kpi-card</div></div>
+                  <div class="kpi kpi--accent"><div class="kpi__label">ACCENT</div>
+                    <div class="kpi__row"><span class="kpi__value" style="font-size:1.15rem;">99.4%</span></div>
+                    <div class="kpi__foot" style="font-family:var(--font-code); font-size:.52rem; color:#c2410c;">--accent</div></div>
+                  <div class="kpi"><div class="kpi__label">VALUE--DANGER</div>
+                    <div class="kpi__row"><span class="kpi__value" style="font-size:1.15rem; color:var(--err-ink);">12</span></div>
+                    <div class="kpi__foot" style="font-family:var(--font-code); font-size:.52rem; color:#c2410c;">__value--danger</div></div>
+                  <div class="kpi is-stale"><div class="kpi__label">IS-STALE</div>
+                    <div class="kpi__row"><span class="kpi__value" style="font-size:1.15rem;">847</span></div>
+                    <div class="kpi__foot" style="font-family:var(--font-code); font-size:.52rem;">.is-stale</div></div>
+                </div>
+              </div>
+              <div class="panel panel--flat" style="background:var(--surface-sunk);">
+                <span class="eyebrow">Modificador vs. estado</span>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:.5rem;">
+                  <div>
+                    <div style="font-size:.66rem; font-weight:600; color:#c2410c;">Modificador</div>
+                    <p class="note">Lo decide <b>quien usa</b> el componente. Se escribe en el template y no cambia.</p>
+                  </div>
+                  <div style="border-left:1px solid var(--border); padding-left:.5rem;">
+                    <div style="font-size:.66rem; font-weight:600; color:var(--brand-ink);">Estado</div>
+                    <p class="note">Lo decide <b>el runtime</b>. Entra y sale solo: <code>.is-loading</code>, <code>.is-stale</code>.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="grid" style="grid-template-columns:1.35fr 1fr; flex:none;">
+            <div class="panel panel--flat" style="background:var(--surface-sunk);">
+              <span class="eyebrow">El mismo componente, escrito</span>
+              <div class="code" style="height:auto; font-size:.63rem;">&lt;div class="<span class="tok-b">kpi-card</span> <span class="tok-m">kpi-card--accent</span>" [class.<span class="tok-e">is-stale</span>]="esViejo()"&gt;
+  &lt;span   class="<span class="tok-b">kpi-card</span><span class="tok-e">__label</span>"&gt;Monto conciliado&lt;/span&gt;
+  &lt;strong class="<span class="tok-b">kpi-card</span><span class="tok-e">__value</span> <span class="tok-m">kpi-card__value--danger</span>"&gt;184.3K&lt;/strong&gt;
+  &lt;small  class="<span class="tok-b">kpi-card</span><span class="tok-e">__foot</span>"&gt;3 críticas · 9 en revisión&lt;/small&gt;
+&lt;/div&gt;</div>
+            </div>
+            <div class="panel panel--flat" style="background:var(--surface-sunk);">
+              <span class="eyebrow">Nunca un elemento dentro de otro elemento</span>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:.6rem;">
+                <div style="border:1px solid rgb(239 68 68/.4); background:var(--err-wash);
+                            border-radius:var(--r-control); padding:.5rem .55rem;">
+                  <div style="font-size:.62rem; font-weight:700; color:var(--err-ink); margin-bottom:.3rem;">&#10005; Mal</div>
+                  <code style="font-size:.6rem; color:var(--err-ink);">.kpi-card__foot__icon</code>
+                  <p class="note" style="margin-top:.3rem;">Dos elementos encadenados. No existe en BEM.</p>
+                </div>
+                <div style="border:1px solid rgb(34 197 94/.4); background:var(--ok-wash);
+                            border-radius:var(--r-control); padding:.5rem .55rem;">
+                  <div style="font-size:.62rem; font-weight:700; color:var(--ok-ink); margin-bottom:.3rem;">&#10003; Bien</div>
+                  <code style="font-size:.6rem; color:var(--ok-ink);">.status-dot</code>
+                  <p class="note" style="margin-top:.3rem;">Si necesita partes propias, <b>ya es un bloque nuevo</b>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="title-block"><span><b>Numerus Verify</b> · Planos UI/UX</span><span>Nomenclatura · BEM</span><span>07</span></div>
+    </section>
+
+    <!-- ============ 10 UN COMPONENTE = UN BLOQUE ============ -->
+    <section class="slide" data-title="Un componente = un bloque" id="b-02">
+      <div class="sheet-tag">09 / 10</div>
+      <div class="slide-inner">
+        <div class="head">
+          <p class="kicker">Nomenclatura · Regla de oro</p>
+          <h2 class="slide-title">Un componente Angular = un bloque BEM</h2>
+          <p class="sub">Un archivo <code>.scss</code> = un bloque = un solo selector de primer nivel. El selector es <code>app-kpi-card</code>; la clase raíz es <code>kpi-card</code>, sin repetir el prefijo, porque el elemento HTML ya lo lleva.</p>
+        </div>
+        <div class="stage">
+          <div class="grid fill" style="grid-template-columns:.85fr .85fr 1.05fr .95fr;">
+
+            <div>
+              <span class="eyebrow">kpi-card.ts</span>
+              <div class="code">@<span class="tok-k">Component</span>({
+  selector: <span class="tok-b">'app-kpi-card'</span>,
+  templateUrl: <span class="tok-s">'./kpi-card.html'</span>,
+  styleUrl: <span class="tok-s">'./kpi-card.scss'</span>,
+  changeDetection:
+    ChangeDetectionStrategy.OnPush,
+})
+<span class="tok-k">export class</span> KpiCard {
+  label = input.required&lt;string&gt;();
+  value = input.required&lt;string&gt;();
+  accent = input(false);
+}</div>
+            </div>
+
+            <div>
+              <span class="eyebrow">kpi-card.html</span>
+              <div class="code">&lt;div <span class="tok-k">class</span>=<span class="tok-s">"</span><span class="tok-b">kpi-card</span><span class="tok-s">"</span>
+     [class.<span class="tok-b">kpi-card</span><span class="tok-m">--accent</span>]=<span class="tok-s">"accent()"</span>&gt;
+
+  &lt;span <span class="tok-k">class</span>=<span class="tok-s">"</span><span class="tok-b">kpi-card</span><span class="tok-e">__label</span><span class="tok-s">"</span>&gt;
+    {{ label() }}
+  &lt;/span&gt;
+
+  &lt;strong <span class="tok-k">class</span>=<span class="tok-s">"</span><span class="tok-b">kpi-card</span><span class="tok-e">__value</span><span class="tok-s">"</span>&gt;
+    {{ value() }}
+  &lt;/strong&gt;
+&lt;/div&gt;</div>
+            </div>
+
+            <div>
+              <span class="eyebrow">kpi-card.scss — anotado</span>
+              <div class="code"><span class="tok-m">:host</span> { display: block; }  <span class="tok-s">// el anfitrión declara su display</span>
+
+.<span class="tok-b">kpi-card</span> {                     <span class="tok-s">// Bloque</span>
+  padding: var(<span class="tok-v">--space-4</span>) var(<span class="tok-v">--space-6</span>);
+  border: 1px solid var(<span class="tok-v">--color-border</span>);
+  border-radius: var(<span class="tok-v">--radius-card</span>);
+  background: var(<span class="tok-v">--color-surface</span>);
+
+  &amp;<span class="tok-e">__label</span> {                  <span class="tok-s">// .kpi-card__label</span>
+    font-size: 0.6875rem;
+    letter-spacing: 0.09em;
+    color: var(<span class="tok-v">--color-text-muted</span>);
+  }
+
+  &amp;<span class="tok-e">__value</span> {                  <span class="tok-s">// .kpi-card__value</span>
+    font-size: 2rem;
+    font-variant-numeric: tabular-nums;
+
+    &amp;<span class="tok-m">--danger</span> { color: var(<span class="tok-v">--color-state-danger</span>); }
+  }
+
+  &amp;<span class="tok-m">--accent</span> {                 <span class="tok-s">// modificador del bloque</span>
+    border-block-start: 2px solid var(<span class="tok-v">--color-state-ok</span>);
+  }
+
+  &amp;.<span class="tok-e">is-stale</span> { opacity: 0.7; } <span class="tok-s">// estado</span>
+}</div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:.6rem;">
+              <span class="eyebrow" style="margin:0;">El resultado, en la pantalla</span>
+              <div class="kpi kpi--accent" style="padding:.85rem .9rem;">
+                <div class="kpi__label">TASA CONCILIACIÓN</div>
+                <div class="kpi__row"><span class="kpi__value">99.4</span><span class="kpi__unit">%</span>
+                  <span class="delta delta--ok" style="margin-left:auto;">&#9650; 0.3%</span></div>
+                <svg viewBox="0 0 120 26" style="width:100%; height:24px;">
+                  <polyline fill="none" stroke="var(--s6)" stroke-width="2" stroke-linecap="round"
+                    points="2,20 18,18 34,16 50,14 66,12 82,10 98,8 118,4"/></svg>
+                <div class="kpi__foot">meta: 99.0%</div>
+              </div>
+              <div class="panel panel--flat" style="background:var(--surface-sunk); padding:.6rem .7rem;">
+                <span class="eyebrow" style="margin-bottom:.35rem;">Las tres reglas que no se negocian</span>
+                <ul style="display:flex; flex-direction:column; gap:.4rem;">
+                  <li class="note"><b>Dos niveles</b> de anidamiento como máximo.</li>
+                  <li class="note">Cero <code>!important</code>, cero selectores de tipo.</li>
+                  <li class="note">Todo valor repetible sale de un <b>token</b>, nunca de un literal.</li>
+                </ul>
+                <p class="note" style="margin-top:.5rem; padding-top:.45rem; border-top:1px solid var(--border);">
+                  <b>Cualquier <code>.scss</code> del proyecto se lee igual que este.</b>
+                </p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <div class="title-block"><span><b>Numerus Verify</b> · Planos UI/UX</span><span>Nomenclatura · Bloque</span><span>08</span></div>
+    </section>
+
+    <!-- ============ 11 PANTALLA COMPLETA ============ -->
+    <section class="slide" data-title="Una pantalla completa" id="s-01">
+      <div class="sheet-tag">10 / 10</div>
+      <div class="slide-inner">
+        <div class="head">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:1rem; flex-wrap:wrap;">
+            <div>
+              <p class="kicker">Resultado</p>
+              <h2 class="slide-title">Todo junto: la vista Resumen</h2>
+              <p class="sub">Los mismos tokens, los mismos componentes, los mismos gráficos. Esta es la pantalla que ya está construida — no una idealización.</p>
+            </div>
+            <div style="display:flex; gap:.4rem; flex-wrap:wrap;">
+              <span class="chip is-on">21 tokens</span><span class="chip is-on">9 componentes</span><span class="chip is-on">3 gráficos</span>
+            </div>
+          </div>
+        </div>
+        <div class="stage" style="justify-content:stretch;">
+          <div class="mock">
+            <div class="mock__side">
+              <div class="mock__brand"><span class="mock__mark"></span>Numerus Verify</div>
+              <div class="mock__navlbl">NAVEGACIÓN</div>
+              <div class="mock__nav is-on"><span style="width:.42rem;height:.42rem;border-radius:2px;background:currentColor;opacity:.7;"></span>Resumen</div><div class="mock__nav"><span style="width:.42rem;height:.42rem;border-radius:2px;background:currentColor;opacity:.7;"></span>Asistencia</div><div class="mock__nav"><span style="width:.42rem;height:.42rem;border-radius:2px;background:currentColor;opacity:.7;"></span>Financiamiento</div><div class="mock__nav"><span style="width:.42rem;height:.42rem;border-radius:2px;background:currentColor;opacity:.7;"></span>Simulación</div><div class="mock__nav"><span style="width:.42rem;height:.42rem;border-radius:2px;background:currentColor;opacity:.7;"></span>Planificación</div><div class="mock__nav"><span style="width:.42rem;height:.42rem;border-radius:2px;background:currentColor;opacity:.7;"></span>Reportes</div><div class="mock__nav"><span style="width:.42rem;height:.42rem;border-radius:2px;background:currentColor;opacity:.7;"></span>Configuración</div>
+              <div style="margin-top:auto; border-top:1px solid var(--border); padding-top:.4rem;
+                          font-family:var(--font-code); font-size:.44rem; color:var(--text-faint);">
+                SOSTENEDOR · 850 RBD</div>
+            </div>
+            <div class="mock__main">
+              <div class="mock__top">
+                <div>
+                  <div class="mock__crumb">RESUMEN GENERAL · JULIO 2026</div>
+                  <div class="mock__h1">Home</div>
+                </div>
+                <span class="seg" style="transform:scale(.82); transform-origin:right top;">
+                  <span>SEMANA</span><span class="is-on">MES</span><span>AÑO</span></span>
+              </div>
+
+              <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:.35rem;"><div style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:.4rem .45rem;"><div style="font-family:var(--font-code); font-size:.44rem; letter-spacing:.08em; color:var(--text-muted);">COLEGIOS AUDITADOS</div><div style="display:flex; align-items:baseline; gap:.2rem; margin-top:.15rem;"><span class="data" style="font-size:.92rem; font-weight:600; color:var(--text-strong); line-height:1;">847</span><span style="font-size:.45rem; color:var(--text-muted);">/ 850</span></div></div><div style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:.4rem .45rem;"><div style="font-family:var(--font-code); font-size:.44rem; letter-spacing:.08em; color:var(--text-muted);">MONTO CONCILIADO</div><div style="display:flex; align-items:baseline; gap:.2rem; margin-top:.15rem;"><span class="data" style="font-size:.92rem; font-weight:600; color:var(--text-strong); line-height:1;">184.3K</span><span style="font-size:.45rem; color:var(--text-muted);">UF</span><span class="delta delta--warning" style="font-size:.5rem; margin-left:auto;">&#9650; 4.2%</span></div></div><div style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:.4rem .45rem;"><div style="font-family:var(--font-code); font-size:.44rem; letter-spacing:.08em; color:var(--text-muted);">DISCREPANCIAS</div><div style="display:flex; align-items:baseline; gap:.2rem; margin-top:.15rem;"><span class="data" style="font-size:.92rem; font-weight:600; color:var(--err-ink); line-height:1;">12</span><span style="font-size:.45rem; color:var(--text-muted);"></span><span class="delta delta--error" style="font-size:.5rem; margin-left:auto;">&#9660; 12%</span></div></div><div style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:.4rem .45rem;"><div style="font-family:var(--font-code); font-size:.44rem; letter-spacing:.08em; color:var(--text-muted);">TASA CONCILIACIÓN</div><div style="display:flex; align-items:baseline; gap:.2rem; margin-top:.15rem;"><span class="data" style="font-size:.92rem; font-weight:600; color:var(--text-strong); line-height:1;">99.4</span><span style="font-size:.45rem; color:var(--text-muted);">%</span><span class="delta delta--ok" style="font-size:.5rem; margin-left:auto;">&#9650; 0.3%</span></div></div></div>
+
+              <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:.4rem; flex:1; min-height:0;">
+                <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px;
+                            padding:.45rem .5rem; display:flex; flex-direction:column; min-height:0;">
+                  <div style="display:flex; justify-content:space-between; align-items:flex-start;
+                              border-bottom:1px solid var(--border); padding-bottom:.3rem; margin-bottom:.3rem;">
+                    <div><div style="font-size:.58rem; font-weight:600; color:var(--text-strong);">Conciliación por subvención</div>
+                         <div style="font-size:.44rem; color:var(--text-muted);">Monto acumulado mensual, en miles de UF</div></div>
+                    <span class="panel__tag" style="font-size:.42rem; padding:.1rem .25rem;">6 MESES</span>
+                  </div>
+                  <div style="flex:1; min-height:0; display:flex; align-items:center; justify-content:center;"><svg viewBox="0 0 250 78" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;max-height:150px;"><line x1="6" x2="244" y1="8" y2="8" stroke="var(--grid)" stroke-width="1"/><line x1="6" x2="244" y1="22" y2="22" stroke="var(--grid)" stroke-width="1"/><line x1="6" x2="244" y1="36" y2="36" stroke="var(--grid)" stroke-width="1"/><line x1="6" x2="244" y1="50" y2="50" stroke="var(--grid)" stroke-width="1"/><line x1="6" x2="244" y1="66" y2="66" stroke="var(--grid)" stroke-width="1"/><polygon points="6,66 6.0,52.7 53.6,46.0 101.2,39.3 148.8,34.3 196.4,22.7 244.0,9.3 244,66" fill="var(--s1)" opacity=".10"/><polyline fill="none" stroke="var(--s1)" stroke-width="2" points="6.0,52.7 53.6,46.0 101.2,39.3 148.8,34.3 196.4,22.7 244.0,9.3"/><polyline fill="none" stroke="var(--s2)" stroke-width="2" points="6.0,59.3 53.6,56.0 101.2,52.7 148.8,42.7 196.4,36.0 244.0,26.0"/><polyline fill="none" stroke="var(--s5)" stroke-width="2" points="6.0,63.3 53.6,62.0 101.2,60.0 148.8,56.0 196.4,52.7 244.0,45.3"/><text x="6.0" y="75" font-size="4.2" fill="var(--text-faint)" font-family="Inter" text-anchor="middle">Feb</text><text x="53.6" y="75" font-size="4.2" fill="var(--text-faint)" font-family="Inter" text-anchor="middle">Mar</text><text x="101.2" y="75" font-size="4.2" fill="var(--text-faint)" font-family="Inter" text-anchor="middle">Abr</text><text x="148.8" y="75" font-size="4.2" fill="var(--text-faint)" font-family="Inter" text-anchor="middle">May</text><text x="196.4" y="75" font-size="4.2" fill="var(--text-faint)" font-family="Inter" text-anchor="middle">Jun</text><text x="244.0" y="75" font-size="4.2" fill="var(--text-faint)" font-family="Inter" text-anchor="middle">Jul</text></svg></div>
+                  <div class="legend" style="font-size:.44rem; margin-top:.15rem;">
+                    <span><i style="background:var(--s1)"></i>SEP</span>
+                    <span><i style="background:var(--s2)"></i>PIE</span>
+                    <span><i style="background:var(--s5)"></i>FICOM</span></div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px;
+                            padding:.45rem .5rem; display:flex; flex-direction:column; align-items:center; min-height:0;">
+                  <div style="align-self:stretch; border-bottom:1px solid var(--border); padding-bottom:.3rem; margin-bottom:.3rem;">
+                    <div style="font-size:.58rem; font-weight:600; color:var(--text-strong);">Estado de discrepancias</div>
+                    <div style="font-size:.44rem; color:var(--text-muted);">847 auditorías totales</div></div>
+                  <svg viewBox="0 0 80 80" style="width:78px;height:78px;"><circle cx="40" cy="40" r="26" fill="none" stroke="var(--grid)" stroke-width="10"/><circle cx="40" cy="40" r="26" fill="none" stroke="var(--s1)" stroke-width="10" stroke-dasharray="127.42 35.94" stroke-dashoffset="0.00" transform="rotate(-90 40 40)"/><circle cx="40" cy="40" r="26" fill="none" stroke="var(--warning)" stroke-width="10" stroke-dasharray="24.50 138.86" stroke-dashoffset="-127.42" transform="rotate(-90 40 40)"/><circle cx="40" cy="40" r="26" fill="none" stroke="var(--error)" stroke-width="10" stroke-dasharray="11.44 151.93" stroke-dashoffset="-151.93" transform="rotate(-90 40 40)"/><text x="40" y="40" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text-strong)" font-family="Inter" style="font-variant-numeric:tabular-nums;">847</text><text x="40" y="49" text-anchor="middle" font-size="4.5" fill="var(--text-faint)" font-family="Inter">TOTAL</text></svg>
+                  <ul style="width:100%; margin-top:.25rem;">
+                    <li style="display:flex; justify-content:space-between; align-items:center; padding:.16rem 0; border-bottom:1px solid var(--border);">
+                      <span style="display:flex; align-items:center; gap:.25rem; font-size:.48rem; font-weight:600;">
+                        <i style="width:.32rem;height:.32rem;border-radius:50%;background:var(--s1);display:inline-block;"></i>Conciliados</span>
+                      <span class="data" style="font-size:.48rem; color:var(--text-muted);">78%</span></li>
+                    <li style="display:flex; justify-content:space-between; align-items:center; padding:.16rem 0; border-bottom:1px solid var(--border);">
+                      <span style="display:flex; align-items:center; gap:.25rem; font-size:.48rem; font-weight:600;">
+                        <i style="width:.32rem;height:.32rem;border-radius:50%;background:var(--warning);display:inline-block;"></i>En revisión</span>
+                      <span class="data" style="font-size:.48rem; color:var(--text-muted);">15%</span></li>
+                    <li style="display:flex; justify-content:space-between; align-items:center; padding:.16rem 0;">
+                      <span style="display:flex; align-items:center; gap:.25rem; font-size:.48rem; font-weight:600;">
+                        <i style="width:.32rem;height:.32rem;border-radius:50%;background:var(--error);display:inline-block;"></i>Discrepancia</span>
+                      <span class="data" style="font-size:.48rem; color:var(--text-muted);">7%</span></li>
+                  </ul>
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:.4rem;">
+                <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:.45rem .5rem;">
+                  <div style="display:flex; justify-content:space-between; align-items:center;
+                              border-bottom:1px solid var(--border); padding-bottom:.28rem; margin-bottom:.15rem;">
+                    <div style="font-size:.58rem; font-weight:600; color:var(--text-strong);">Últimas auditorías</div>
+                    <span class="panel__tag" style="font-size:.42rem; padding:.1rem .25rem;">VER TODAS &#8594;</span>
+                  </div>
+                  <table style="width:100%; border-collapse:collapse;"><tbody><tr><td class="data" style="font-weight:600; font-size:.5rem; padding:.2rem .3rem; border-bottom:1px solid var(--border);">25393</td><td style="font-size:.5rem; padding:.2rem .3rem; border-bottom:1px solid var(--border);">Liceo San Andrés</td><td class="data" style="font-size:.5rem; text-align:right; padding:.2rem .3rem; border-bottom:1px solid var(--border);">1.284,50</td><td style="padding:.2rem .3rem; border-bottom:1px solid var(--border);"><span class="badge badge--ok" style="font-size:.42rem; padding:.1rem .3rem;">Conciliado</span></td></tr><tr><td class="data" style="font-weight:600; font-size:.5rem; padding:.2rem .3rem; border-bottom:1px solid var(--border);">18204</td><td style="font-size:.5rem; padding:.2rem .3rem; border-bottom:1px solid var(--border);">Colegio Los Aromos</td><td class="data" style="font-size:.5rem; text-align:right; padding:.2rem .3rem; border-bottom:1px solid var(--border);">942,10</td><td style="padding:.2rem .3rem; border-bottom:1px solid var(--border);"><span class="badge badge--warning" style="font-size:.42rem; padding:.1rem .3rem;">Revisión</span></td></tr><tr><td class="data" style="font-weight:600; font-size:.5rem; padding:.2rem .3rem; border-bottom:1px solid var(--border);">30112</td><td style="font-size:.5rem; padding:.2rem .3rem; border-bottom:1px solid var(--border);">Escuela Cordillera</td><td class="data" style="font-size:.5rem; text-align:right; padding:.2rem .3rem; border-bottom:1px solid var(--border);">2.011,75</td><td style="padding:.2rem .3rem; border-bottom:1px solid var(--border);"><span class="badge badge--error" style="font-size:.42rem; padding:.1rem .3rem;">Discrepancia</span></td></tr><tr><td class="data" style="font-weight:600; font-size:.5rem; padding:.2rem .3rem; border-bottom:1px solid var(--border);">27650</td><td style="font-size:.5rem; padding:.2rem .3rem; border-bottom:1px solid var(--border);">Colegio Nueva Alianza</td><td class="data" style="font-size:.5rem; text-align:right; padding:.2rem .3rem; border-bottom:1px solid var(--border);">1.560,00</td><td style="padding:.2rem .3rem; border-bottom:1px solid var(--border);"><span class="badge badge--ok" style="font-size:.42rem; padding:.1rem .3rem;">Conciliado</span></td></tr></tbody></table>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:.45rem .5rem;">
+                  <div style="font-size:.58rem; font-weight:600; color:var(--text-strong);
+                              border-bottom:1px solid var(--border); padding-bottom:.28rem; margin-bottom:.2rem;">Actividad reciente</div>
+                  <div style="display:flex; gap:.3rem; align-items:flex-start; padding:.16rem 0;">
+                    <span style="width:.85rem;height:.85rem;border-radius:4px;background:var(--err-wash);color:var(--err-ink);
+                                 display:grid;place-items:center;font-size:.42rem;flex:none;">&#10005;</span>
+                    <div><div style="font-size:.48rem; color:var(--text-muted);"><b style="color:var(--text-strong);">Discrepancia detectada</b> en RBD 30112</div>
+                         <div style="font-family:var(--font-code); font-size:.4rem; color:var(--text-faint);">HACE 12 MIN</div></div>
+                  </div>
+                  <div style="display:flex; gap:.3rem; align-items:flex-start; padding:.16rem 0;">
+                    <span style="width:.85rem;height:.85rem;border-radius:4px;background:var(--ok-wash);color:var(--ok-ink);
+                                 display:grid;place-items:center;font-size:.42rem;flex:none;">&#10003;</span>
+                    <div><div style="font-size:.48rem; color:var(--text-muted);"><b style="color:var(--text-strong);">27 colegios</b> clasificados dentro de tolerancia</div>
+                         <div style="font-family:var(--font-code); font-size:.4rem; color:var(--text-faint);">HACE 1 H</div></div>
+                  </div>
+                  <div style="display:flex; gap:.3rem; align-items:flex-start; padding:.16rem 0;">
+                    <span style="width:.85rem;height:.85rem;border-radius:4px;background:var(--warn-wash);color:var(--warn-ink);
+                                 display:grid;place-items:center;font-size:.42rem;flex:none;">&#9888;</span>
+                    <div><div style="font-size:.48rem; color:var(--text-muted);"><b style="color:var(--text-strong);">Revisión manual</b> asignada — RBD 18204</div>
+                         <div style="font-family:var(--font-code); font-size:.4rem; color:var(--text-faint);">HACE 3 H</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="title-block"><span><b>Numerus Verify</b> · Planos UI/UX</span><span>Resultado · Pantalla</span><span>10</span></div>
+    </section>
+
+    <!-- ============ 12 ESTADOS, ACCESIBILIDAD Y CIERRE ============ -->
+    <section class="slide" data-title="Estados y accesibilidad" id="f-01">
+      <div class="slide-inner">
+        <div class="head">
+          <p class="kicker">Rigor</p>
+          <h2 class="slide-title">Lo que se olvida — y aquí no</h2>
+          <p class="sub">Una pantalla no son cuatro estados de datos: son cuatro pantallas. Se diseñan las cuatro, no solo la que sale bien en la demo.</p>
+        </div>
+        <div class="stage">
+          <div class="grid fill" style="grid-template-columns:1.5fr 1fr;">
+
+            <div class="panel states-panel">
+              <div class="panel__head">
+                <div><div class="panel__title">Los cuatro estados de cada panel</div>
+                     <div class="panel__sub">El mismo componente, cuatro respuestas</div></div>
+                <span class="panel__tag">OBLIGATORIO</span>
+              </div>
+              <div class="grid" style="grid-template-columns:repeat(4,1fr);">
+
+                <div style="border:1px solid var(--border); border-radius:var(--r-card); padding:.6rem; min-height:120px;">
+                  <div class="eyebrow" style="color:var(--pend-ink);">Cargando</div>
+                  <div style="display:flex; flex-direction:column; gap:.35rem;">
+                    <span style="height:.55rem; width:60%; background:var(--surface-hover); border-radius:3px;"></span>
+                    <span style="height:1.3rem; width:80%; background:var(--surface-hover); border-radius:3px;"></span>
+                    <span style="height:.45rem; width:45%; background:var(--surface-hover); border-radius:3px;"></span>
+                  </div>
+                  <p class="note" style="margin-top:.5rem;">Skeleton con la <b>forma final</b>, no un spinner centrado.</p>
+                </div>
+
+                <div style="border:1px solid var(--border); border-radius:var(--r-card); padding:.6rem; min-height:120px;
+                            display:flex; flex-direction:column;">
+                  <div class="eyebrow">Vacío</div>
+                  <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:.3rem; text-align:center; padding-top:.4rem;">
+                    <span style="width:1.6rem;height:1.6rem;border-radius:50%;background:var(--surface-hover);
+                                 display:grid;place-items:center;color:var(--text-faint);font-size:.7rem;">&#8709;</span>
+                    <div style="font-size:.62rem; font-weight:600; color:var(--text-strong);">Sin discrepancias</div>
+                    <span class="btn btn--ghost" style="padding:.25rem .5rem; font-size:.55rem;">Cargar periodo</span>
+                  </div>
+                </div>
+
+                <div style="border:1px solid rgb(239 68 68/.4); background:var(--err-wash);
+                            border-radius:var(--r-card); padding:.6rem; min-height:120px; display:flex; flex-direction:column;">
+                  <div class="eyebrow" style="color:var(--err-ink);">Error</div>
+                  <div style="flex:1; display:flex; flex-direction:column; justify-content:flex-start; gap:.3rem;">
+                    <div style="font-size:.62rem; font-weight:600; color:var(--err-ink);">No se pudo leer el archivo</div>
+                    <p class="note">Fila 412: RBD no numérico.</p>
+                    <span class="btn btn--danger" style="padding:.25rem .5rem; font-size:.55rem;">Reintentar</span>
+                  </div>
+                </div>
+
+                <div style="border:1px solid var(--border); border-top:2px solid var(--ok);
+                            border-radius:var(--r-card); padding:.6rem; min-height:120px;">
+                  <div class="eyebrow" style="color:var(--ok-ink);">Con datos</div>
+                  <div class="kpi__label">MONTO CONCILIADO</div>
+                  <div class="kpi__row"><span class="kpi__value" style="font-size:1.25rem;">184.3K</span>
+                    <span class="kpi__unit">UF</span></div>
+                  <svg viewBox="0 0 100 22" style="width:100%; height:20px; margin-top:.25rem;">
+                    <polyline fill="none" stroke="var(--s6)" stroke-width="2" stroke-linecap="round"
+                      points="2,18 16,15 30,16 44,10 58,12 72,7 86,8 98,3"/></svg>
+                </div>
+              </div>
+
+              <div style="margin-top:.8rem; padding-top:.6rem; border-top:1px solid var(--border);">
+                <span class="eyebrow">Y el estado que casi nadie diseña</span>
+                <div style="display:flex; gap:.5rem; flex-wrap:wrap; align-items:center;">
+                  <span class="badge badge--warning">&#9888; Datos de hace 3 días</span>
+                  <span class="note">El dato viejo se marca. Un número sin fecha es un número en el que no se puede confiar.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="stack-fill" style="display:flex; flex-direction:column; gap:.7rem;">
+              <div class="panel">
+                <div class="panel__head" style="margin-bottom:.5rem; padding-bottom:.45rem;">
+                  <div><div class="panel__title" style="font-size:.86rem;">Accesibilidad mínima</div>
+                       <div class="panel__sub">Verificada, no asumida</div></div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:.45rem;">
+                  <div style="display:flex; align-items:center; gap:.5rem;">
+                    <span style="background:#fff; color:#22222c; border:1px solid var(--border);
+                                 padding:.2rem .45rem; border-radius:4px; font-size:.66rem;">Texto normal</span>
+                    <span class="badge badge--ok">14.8:1</span>
+                    <span class="note" style="margin-left:auto;">AA exige 4.5:1</span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:.5rem;">
+                    <span style="background:var(--brand); color:#fff; padding:.2rem .45rem;
+                                 border-radius:4px; font-size:.66rem;">Botón primario</span>
+                    <span class="badge badge--ok">5.9:1</span>
+                    <span class="note" style="margin-left:auto;">Blanco sobre #2563EB</span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:.5rem;">
+                    <span style="background:var(--ok-wash); color:var(--ok-ink); padding:.2rem .45rem;
+                                 border-radius:4px; font-size:.66rem;">Badge conforme</span>
+                    <span class="badge badge--ok">5.2:1</span>
+                    <span class="note" style="margin-left:auto;">Ink oscurecido a propósito</span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:.5rem; opacity:.85;">
+                    <span style="background:var(--ok-wash); color:#4ade80; padding:.2rem .45rem;
+                                 border-radius:4px; font-size:.66rem;">Ink del tema oscuro</span>
+                    <span class="badge badge--error">1.9:1</span>
+                    <span class="note" style="margin-left:auto;">Por eso son tokens distintos</span>
+                  </div>
+                </div>
+                <div style="margin-top:.6rem; padding-top:.5rem; border-top:1px solid var(--border);
+                            display:flex; flex-direction:column; gap:.3rem;">
+                  <div style="display:flex; align-items:center; gap:.45rem;">
+                    <span class="field__input is-focus" style="padding:.2rem .45rem; font-size:.6rem;">Foco visible</span>
+                    <span class="note">Anillo de 3px en todo control.</span>
+                  </div>
+                  <p class="note"><b>Nunca color solo:</b> cada estado lleva ícono y etiqueta.</p>
+                  <p class="note">Objetivos táctiles de 44px. Gráficos con <code>aria-hidden</code> y la leyenda como texto.</p>
+                </div>
+              </div>
+
+              <div class="panel" style="border-color:var(--brand-tint); background:var(--brand-wash);">
+                <span class="eyebrow" style="color:var(--brand-ink);">Lo que se lleva de aquí</span>
+                <div style="display:flex; flex-direction:column; gap:.4rem;">
+                  <div style="display:flex; gap:.5rem; align-items:baseline;">
+                    <span class="data" style="font-size:1.3rem; font-weight:700; color:var(--brand); line-height:1;">21</span>
+                    <span class="note" style="flex:1;">tokens de color nombrados por rol — el tema se cambia sin tocar un componente.</span>
+                  </div>
+                  <div style="display:flex; gap:.5rem; align-items:baseline;">
+                    <span class="data" style="font-size:1.3rem; font-weight:700; color:var(--brand); line-height:1;">13</span>
+                    <span class="note" style="flex:1;">visualizaciones sobre la misma paleta: 4 en producción, 9 listas para cuando las pida.</span>
+                  </div>
+                  <div style="display:flex; gap:.5rem; align-items:baseline;">
+                    <span class="data" style="font-size:1.3rem; font-weight:700; color:var(--brand); line-height:1;">1</span>
+                    <span class="note" style="flex:1;">convención de nombres — cualquier <code>.scss</code> del proyecto se lee igual que el resto.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <div class="title-block"><span><b>Numerus Verify</b> · Planos UI/UX</span><span>Rigor · Estados</span><span>&#9679;</span></div>
+    </section>
+
+  </div></div>
+
+  <div class="chrome-bottom">
+    <button class="menu-btn" id="menuToggle" aria-haspopup="true" aria-expanded="false">Índice (M)</button>
+    <div class="nav-btns">
+      <button class="nav-btn" id="prevBtn" aria-label="Lámina anterior">&#8592; Anterior</button>
+      <span class="counter" id="counter"></span>
+      <button class="nav-btn" id="nextBtn" aria-label="Lámina siguiente">Siguiente &#8594;</button>
+    </div>
+  </div>
+
+  <div class="menu-overlay" id="menuOverlay">
+    <div class="menu-head">
+      <h2 class="slide-title" style="font-size:1.3rem;">Índice</h2>
+      <button class="menu-btn" id="menuClose">Cerrar (Esc)</button>
+    </div>
+    <div class="menu-grid" id="menuBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var track  = document.getElementById('track');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total  = slides.length;
+  var idx    = 0;
+
+  try {
+    var saved = window.localStorage.getItem('numerus-uiux-slide');
+    if (saved !== null) {
+      var n = parseInt(saved, 10);
+      if (!isNaN(n) && n >= 0 && n < total) idx = n;
+    }
+  } catch (e) {}
+
+  function render(){
+    track.style.transform = 'translateX(' + (-idx * 100) + 'vw)';
+    document.getElementById('progressFill').style.width = ((idx + 1) / total * 100) + '%';
+    document.getElementById('counter').textContent = (idx + 1) + ' / ' + total;
+    document.getElementById('prevBtn').disabled = idx === 0;
+    document.getElementById('nextBtn').disabled = idx === total - 1;
+    try { window.localStorage.setItem('numerus-uiux-slide', String(idx)); } catch (e) {}
+  }
+  function goTo(i){ idx = Math.max(0, Math.min(total - 1, i)); render(); }
+  function goToId(id){
+    var el = document.getElementById(id);
+    if (el) { goTo(slides.indexOf(el)); closeMenu(); }
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', function(){ goTo(idx - 1); });
+  document.getElementById('nextBtn').addEventListener('click', function(){ goTo(idx + 1); });
+  document.querySelectorAll('[data-goto]').forEach(function(btn){
+    btn.addEventListener('click', function(){ goToId(btn.getAttribute('data-goto')); });
+  });
+
+  var overlay  = document.getElementById('menuOverlay');
+  var menuBody = document.getElementById('menuBody');
+
+  function buildMenu(){
+    var groups = [
+      {prefix:'p-', title:'01 · Proceso'},
+      {prefix:'v-', title:'02–04 · Fundamentos'},
+      {prefix:'e-', title:'05–06 · Componentes'},
+      {prefix:'g-', title:'07 · Visualizaciones'},
+      {prefix:'b-', title:'08–09 · BEM'},
+      {prefix:'s-', title:'10 · Pantalla'},
+      {prefix:'f-', title:'Rigor'}
+    ];
+    var html = '';
+    groups.forEach(function(g){
+      var list = slides.filter(function(s){ return s.id && s.id.indexOf(g.prefix) === 0; });
+      if (!list.length) return;
+      html += '<div><p class="eyebrow">' + g.title + '</p><ul class="menu-list">';
+      list.forEach(function(s){
+        html += '<li><button data-jumpid="' + s.id + '"><span class="tag">' +
+                s.id.toUpperCase().replace('-', '\u00B7') + '</span><span>' +
+                s.getAttribute('data-title') + '</span></button></li>';
+      });
+      html += '</ul></div>';
+    });
+    menuBody.innerHTML = html;
+    menuBody.querySelectorAll('[data-jumpid]').forEach(function(btn){
+      btn.addEventListener('click', function(){ goToId(btn.getAttribute('data-jumpid')); });
+    });
+  }
+  function openMenu(){ overlay.classList.add('open'); document.getElementById('menuToggle').setAttribute('aria-expanded','true'); }
+  function closeMenu(){ overlay.classList.remove('open'); document.getElementById('menuToggle').setAttribute('aria-expanded','false'); }
+  document.getElementById('menuToggle').addEventListener('click', function(){
+    overlay.classList.contains('open') ? closeMenu() : openMenu();
+  });
+  document.getElementById('menuClose').addEventListener('click', closeMenu);
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') { closeMenu(); return; }
+    if (e.key === 'm' || e.key === 'M') { overlay.classList.contains('open') ? closeMenu() : openMenu(); return; }
+    if (overlay.classList.contains('open')) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); goTo(idx + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); goTo(idx - 1); }
+    else if (e.key === 'Home') { goTo(0); }
+    else if (e.key === 'End') { goTo(total - 1); }
+  });
+
+  var x0 = null;
+  document.addEventListener('touchstart', function(e){ x0 = e.changedTouches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 60) { dx < 0 ? goTo(idx + 1) : goTo(idx - 1); }
+    x0 = null;
+  }, {passive:true});
+
+  buildMenu();
+  render();
+})();
+</script>

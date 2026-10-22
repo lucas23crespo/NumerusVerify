@@ -45,6 +45,13 @@ migrar el modelo de permisos de un sistema con 850 tenants en producción es un 
 
 ---
 
+**Nota (2026-10-22) — el selector del prototipo no cierra esta decisión.** La revisión del
+CEO del 19-oct pide un selector de dos niveles en ambas áreas: sostenedor (nombre + RUT) y
+colegio ("RBD - Nombre colegio"). El prototipo web lo implementa como **filtro de
+presentación sobre datos de demostración** (`apps/web/src/lib/tenant.ts`, `lib/cartera.ts`).
+Agrupar colegios bajo sostenedores en la UI no define la unidad de tenancy ni el modelo de
+permisos: sigue abierto.
+
 ## 🔴 D-02 — Catálogo de roles y permisos
 
 **Por qué importa.** Los mockups nombran exactamente dos roles: **Administrador** y

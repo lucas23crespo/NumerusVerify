@@ -1,18 +1,25 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { DrawerRow } from '@/components/subvencion/pieces';
+import { useTenantScope } from '@/components/shell/tenant-context';
+import { CompareThree, DrawerRow, KpiStrip } from '@/components/subvencion/pieces';
 import { Panel } from '@/components/ui/card';
 import { TextInput } from '@/components/ui/form';
 import { WarningIcon } from '@/components/ui/icons';
 import { Table, Td, Th, Tr } from '@/components/ui/table';
 import {
-  ATTENDANCE_ROWS,
-  ATTENDANCE_SELECTED,
-  ATTENDANCE_TOTAL_ROWS,
   type AttendanceSource,
-} from '@/lib/asistencia';
+  attendancePermille,
+  type Colegio,
+  type Curso,
+  DIAS_JULIO,
+  formatPermille,
+  matriculaOf,
+  pendingCursos,
+} from '@/lib/cartera';
 import { cn } from '@/lib/cn';
+import { SERIES } from '@/lib/demo-data';
+import { scopedColegios } from '@/lib/tenant';
 
 const SOURCE_CHIP: Record<AttendanceSource | 'SIGE', string> = {
   ELEV: 'bg-brand-wash text-brand-ink',
@@ -26,7 +33,7 @@ function SourceChip({ source }: { source: AttendanceSource | 'SIGE' }) {
   return (
     <span
       className={cn(
-        'inline-block rounded-micro px-2 py-0.5 font-mono text-[9.5px] font-semibold',
+        'inline-block rounded-[6px] px-2 py-0.5 text-[12px] font-semibold',
         SOURCE_CHIP[source],
       )}
     >
@@ -35,36 +42,124 @@ function SourceChip({ source }: { source: AttendanceSource | 'SIGE' }) {
   );
 }
 
-function StateChip({ state }: { state: 'VALIDADO' | 'INCOMPLETO' }) {
+function StateChip({ ok }: { ok: boolean }) {
   return (
     <span
       className={cn(
-        'inline-block rounded-micro px-2 py-0.5 font-mono text-[9.5px] font-semibold',
-        state === 'VALIDADO'
-          ? 'bg-state-ok-wash text-state-ok-ink'
-          : 'bg-state-warning-wash text-state-warning-ink',
+        'inline-block rounded-[6px] px-2 py-0.5 text-[12px] font-semibold',
+        ok ? 'bg-state-ok-wash text-state-ok-ink' : 'bg-state-warning-wash text-state-warning-ink',
       )}
     >
-      {state}
+      {ok ? 'Validado' : 'Incompleto'}
     </span>
   );
 }
 
+type Row = { col: Colegio; cur: Curso };
+
+/** Tenths of a percent for one course, or null while the reading is missing. */
+function pct(cur: Curso, source: 'real' | 'sige'): number | null {
+  const value = cur[source];
+  return value === null ? null : Math.round((value * 1000) / (cur.matricula * cur.dias));
+}
+
+const show = (value: number | null) => (value === null ? 'Pendiente' : `${formatPermille(value)}%`);
+
 /**
- * The Real / SIGE source switch and the two tables under it.
- *
- * A radio group rather than two `div`s with an `.active` class, as the mockup
- * has them: these are mutually exclusive views of the same roster, which is
- * what a radio group says natively and what arrow-key navigation comes free
- * with. The panel below is swapped in React rather than toggled with
- * `style.display`, so the hidden table is not in the accessibility tree at all.
- *
- * A client component because of that switch; everything above it on the page
- * stays a server component.
+ * Asistencia for the selected scope: the KPIs, Real against SIGE, and the two
+ * course tables. Everything is derived from the courses of the demo cartera,
+ * so the Home's "Asistencia Real 91,0 %" and this screen's are the same Σ/Σ.
  */
-export function AttendanceSourceTables() {
+export function AsistenciaScreen() {
+  const { scope } = useTenantScope();
+  const colegios = scopedColegios(scope);
+  const rows: Row[] = colegios.flatMap((col) => col.cursos.map((cur) => ({ col, cur })));
+  const pending = pendingCursos(colegios);
+  const openColegios = new Set(pending.map((p) => p.col.rbd));
+  const real = attendancePermille(colegios, 'real');
+  const sige = attendancePermille(colegios, 'sige');
+  const gap = real - sige;
+
+  return (
+    <>
+      <KpiStrip
+        entries={[
+          {
+            value: `${formatPermille(real)}%`,
+            label: 'Asistencia Real',
+            note: `SIGE ${formatPermille(sige)}% · fuente separada`,
+            tone: 'brand',
+            accent: SERIES.verify,
+          },
+          {
+            value: matriculaOf(colegios).toLocaleString('es-CL'),
+            label: 'Matrícula total',
+            note: `${colegios.length} ${colegios.length === 1 ? 'colegio' : 'colegios'}`,
+            tone: 'neutral',
+            accent: SERIES.mineduc,
+          },
+          {
+            value: String(DIAS_JULIO),
+            label: 'Días trabajados',
+            note: 'Julio 2026',
+            tone: 'neutral',
+            accent: SERIES.gratuidad,
+          },
+          {
+            value: `${rows.length - pending.length} / ${rows.length}`,
+            label: 'Cursos con lectura',
+            note: 'Registros del período',
+            tone: 'neutral',
+            accent: SERIES.ficom,
+          },
+          {
+            value: String(openColegios.size),
+            label: 'Colegios sin cerrar',
+            note: openColegios.size ? `${pending.length} cursos sin lectura` : 'Período completo',
+            tone: openColegios.size ? 'warning' : 'ok',
+            accent: SERIES.warning,
+          },
+        ]}
+      />
+
+      <Panel
+        title="Asistencia Real vs. SIGE"
+        subtitle="Verify calcula con Asistencia Real y compara contra SIGE para detectar diferencias."
+        className="mb-[18px]"
+      >
+        <CompareThree
+          verify={`${formatPermille(real)}%`}
+          mineduc={`${formatPermille(sige)}%`}
+          diff={`${gap >= 0 ? '+' : '−'}${formatPermille(Math.abs(gap))} pp`}
+          diffTone={Math.abs(gap) >= 15 ? 'warning' : 'ok'}
+          labels={['Asistencia Real (usada por Verify)', 'Asistencia SIGE', 'Diferencia']}
+        />
+      </Panel>
+
+      <SourceTables rows={rows} pending={pending} />
+    </>
+  );
+}
+
+/**
+ * The Real / SIGE switch and the two tables under it — a radio group, since
+ * these are mutually exclusive views of the same courses. Real and SIGE are
+ * never merged into one column (CEO review).
+ */
+function SourceTables({ rows, pending }: { rows: Row[]; pending: Row[] }) {
   const name = useId();
   const [source, setSource] = useState<'real' | 'sige'>('real');
+  const [query, setQuery] = useState('');
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+
+  const needle = query.trim().toLowerCase();
+  const visible = needle
+    ? rows.filter(({ col, cur }) =>
+        `${col.nombre} ${col.rbd} ${cur.curso}`.toLowerCase().includes(needle),
+      )
+    : rows;
+  const keyOf = ({ col, cur }: Row) => `${col.rbd}-${cur.curso}`;
+  const selected = rows.find((row) => keyOf(row) === selectedKey) ?? rows[0];
 
   return (
     <>
@@ -79,7 +174,7 @@ export function AttendanceSourceTables() {
           <label
             key={value}
             className={cn(
-              '-mb-px cursor-pointer border-b-2 px-4 py-2.5 text-[13px] font-semibold transition-colors',
+              '-mb-px cursor-pointer border-b-2 px-4 py-2.5 text-[15px] font-medium transition-colors',
               source === value
                 ? 'border-b-brand text-text-strong'
                 : 'border-b-transparent text-text-muted hover:text-text',
@@ -98,190 +193,183 @@ export function AttendanceSourceTables() {
         ))}
       </fieldset>
 
-      {source === 'real' ? <RealPanel /> : <SigePanel />}
+      <div className="grid items-start gap-[18px] xl:grid-cols-[1fr_340px]">
+        <Panel className="min-w-0">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <TextInput
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              aria-label="Buscar colegio, RBD o curso"
+              placeholder="Buscar colegio, RBD o curso…"
+              className="max-w-[260px]"
+            />
+            {source === 'sige' && (
+              <p className="text-[13px] text-text-muted">
+                Fuente única: SIGE (MINEDUC) — sin edición manual
+              </p>
+            )}
+          </div>
+
+          <Table
+            caption={
+              source === 'real'
+                ? 'Asistencia Real por curso, con su fuente y estado de validación.'
+                : 'Asistencia informada por SIGE por curso.'
+            }
+          >
+            <thead>
+              <tr>
+                <Th>Colegio</Th>
+                <Th>Curso</Th>
+                <Th numeric>Matrícula</Th>
+                <Th numeric>Días</Th>
+                <Th numeric>Asistencias</Th>
+                <Th numeric>{source === 'real' ? '% Real' : '% SIGE'}</Th>
+                {source === 'real' ? <Th>Fuente</Th> : <Th numeric>Dif. vs Real</Th>}
+                {source === 'real' && <Th>Estado</Th>}
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((row) => {
+                const { col, cur } = row;
+                const value = cur[source];
+                const p = pct(cur, source);
+                const realP = pct(cur, 'real');
+                const isSelected = selected && keyOf(selected) === keyOf(row);
+                return (
+                  <Tr key={keyOf(row)}>
+                    <Td className="whitespace-nowrap">
+                      <button
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => setSelectedKey(keyOf(row))}
+                        className={cn(
+                          'cursor-pointer text-left font-medium',
+                          isSelected ? 'text-brand-ink' : 'text-text-strong',
+                        )}
+                      >
+                        {col.nombre}
+                        <span className="block text-[12.5px] font-normal text-text-muted">
+                          RBD {col.rbd}
+                        </span>
+                      </button>
+                    </Td>
+                    <Td className="whitespace-nowrap">{cur.curso}</Td>
+                    <Td numeric>{cur.matricula}</Td>
+                    <Td numeric>{cur.dias}</Td>
+                    <Td numeric>{value === null ? '—' : value.toLocaleString('es-CL')}</Td>
+                    <Td
+                      numeric
+                      className={
+                        p === null
+                          ? 'text-state-warning-ink'
+                          : source === 'real'
+                            ? 'font-semibold text-brand-ink'
+                            : undefined
+                      }
+                    >
+                      {show(p)}
+                    </Td>
+                    {source === 'real' ? (
+                      <Td>
+                        <SourceChip source={col.fuente} />
+                      </Td>
+                    ) : (
+                      <Td numeric className="text-text-muted">
+                        {p === null || realP === null
+                          ? '—'
+                          : `${p - realP >= 0 ? '+' : '−'}${formatPermille(Math.abs(p - realP))} pp`}
+                      </Td>
+                    )}
+                    {source === 'real' && (
+                      <Td>
+                        <StateChip ok={cur.real !== null} />
+                      </Td>
+                    )}
+                  </Tr>
+                );
+              })}
+              {visible.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="p-8 text-center text-text-muted">
+                    Sin cursos para “{query}”.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </Table>
+
+          <p className="mt-4 border-t border-border pt-3 text-[13px] text-text-muted">
+            {visible.length} de {rows.length} cursos · julio 2026
+          </p>
+
+          {pending.length > 0 && (
+            <p className="mt-4 flex items-start gap-2.5 rounded-[14px] border border-state-warning/40 bg-state-warning-wash p-3.5 text-[14px] text-text">
+              <WarningIcon
+                width="16"
+                height="16"
+                aria-hidden="true"
+                className="mt-0.5 shrink-0 text-state-warning-ink"
+              />
+              {pending.length} {pending.length === 1 ? 'curso sin lectura' : 'cursos sin lectura'} —
+              no se puede cerrar julio hasta completar{' '}
+              {[...new Set(pending.map((p) => p.col.nombre))].join(', ')}.
+            </p>
+          )}
+
+          {source === 'sige' && (
+            <p className="mt-4 rounded-[14px] border border-border bg-surface-sunk p-3.5 text-[14px] leading-relaxed text-text-muted">
+              SIGE se sincroniza desde MINEDUC — no admite carga manual ni edición. Las diferencias
+              con Asistencia Real suelen deberse a rezago de actualización o registros aún no
+              reflejados en SIGE.
+            </p>
+          )}
+        </Panel>
+
+        {selected && <CursoDrawer row={selected} />}
+      </div>
     </>
   );
 }
 
-function RealPanel() {
+function CursoDrawer({ row }: { row: Row }) {
+  const { col, cur } = row;
+  const p = pct(cur, 'real');
   return (
-    <div className="grid items-start gap-4 xl:grid-cols-[1fr_320px]">
-      <Panel className="min-w-0">
-        <div className="mb-4 flex flex-wrap items-center gap-2">
-          <TextInput
-            type="search"
-            aria-label="Buscar colegio o curso"
-            placeholder="Buscar colegio o curso…"
-            className="max-w-[240px]"
-          />
-        </div>
+    <Panel
+      title={`${col.nombre} — ${cur.curso}`}
+      className="xl:sticky xl:top-6"
+      tag={<SourceChip source={col.fuente} />}
+    >
+      <p className="mb-3 text-[13px] text-text-muted">RBD {col.rbd} · julio 2026</p>
+      <DrawerRow label="Matrícula" value={String(cur.matricula)} />
+      <DrawerRow label="Días trabajados" value={String(cur.dias)} />
+      <DrawerRow
+        label="Asistencias Real"
+        value={cur.real === null ? 'Pendiente' : cur.real.toLocaleString('es-CL')}
+      />
+      <DrawerRow
+        label="Asistencias SIGE"
+        value={cur.sige === null ? 'Pendiente' : cur.sige.toLocaleString('es-CL')}
+      />
 
-        <Table caption="Asistencia real por curso, con su fuente y estado de validación.">
-          <thead>
-            <tr>
-              <Th>Colegio</Th>
-              <Th>Curso</Th>
-              <Th>Nivel</Th>
-              <Th numeric>Matrícula</Th>
-              <Th numeric>Días trab.</Th>
-              <Th numeric>Asist. total</Th>
-              <Th numeric>%</Th>
-              <Th>Fuente</Th>
-              <Th>Estado</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {ATTENDANCE_ROWS.map((row) => (
-              <Tr key={`${row.colegio}-${row.curso}`}>
-                <Td className="font-semibold whitespace-nowrap text-text-strong">{row.colegio}</Td>
-                <Td className="whitespace-nowrap">{row.curso}</Td>
-                <Td>{row.nivel}</Td>
-                <Td numeric>{row.matricula}</Td>
-                <Td numeric>{row.dias}</Td>
-                <Td numeric>{row.real.total}</Td>
-                <Td
-                  numeric
-                  className={
-                    row.pendiente ? 'text-state-warning-ink' : 'font-semibold text-brand-ink'
-                  }
-                >
-                  {row.real.pct}
-                </Td>
-                <Td>
-                  <SourceChip source={row.real.fuente} />
-                </Td>
-                <Td>
-                  <StateChip state={row.real.estado} />
-                </Td>
-              </Tr>
-            ))}
-          </tbody>
-        </Table>
-
-        <p className="mt-4 border-t border-border pt-3 font-mono text-[11px] text-text-faint uppercase">
-          Mostrando {ATTENDANCE_ROWS.length} de {ATTENDANCE_TOTAL_ROWS} registros
+      {/* The percentage is derived, never typed. Saying so on the surface is the
+          point: every financing figure rests on it. */}
+      <div className="my-4 rounded-[14px] bg-[image:var(--fill-brand-soft)] p-3.5 text-center text-white">
+        <p className="text-[12px] font-semibold tracking-[1.2px] uppercase opacity-90">
+          % Real calculado
         </p>
-
-        {/* The consequence of the incomplete rows above, stated where it lands
-            rather than left for the user to work out. */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-control border border-state-warning/40 bg-state-warning-wash p-3.5">
-          <p className="flex items-center gap-2.5 text-[12.5px] text-text">
-            <WarningIcon
-              width="16"
-              height="16"
-              aria-hidden="true"
-              className="shrink-0 text-state-warning-ink"
-            />
-            2 colegios con datos incompletos — no se puede cerrar el período de Agosto hasta validar
-            Colegio Santa María.
-          </p>
-        </div>
-      </Panel>
-
-      <Panel
-        title={`${ATTENDANCE_SELECTED.colegio} — ${ATTENDANCE_SELECTED.curso}`}
-        className="xl:sticky xl:top-24"
-        tag={<SourceChip source={ATTENDANCE_SELECTED.fuente} />}
-      >
-        <p className="mb-3 font-mono text-[10.5px] text-text-faint">
-          {ATTENDANCE_SELECTED.periodo}
-        </p>
-
-        <DrawerRow label="Matrícula" value={ATTENDANCE_SELECTED.matricula} />
-        <DrawerRow label="Días trabajados" value={ATTENDANCE_SELECTED.dias} />
-        <DrawerRow label="Asistencia acumulada" value={ATTENDANCE_SELECTED.acumulada} />
-
-        {/* The percentage is derived, never typed. Saying so on the surface is
-            the point of the panel: it is the number the whole financing rests
-            on, and a field that looks editable invites someone to "fix" it. */}
-        <div className="my-4 rounded-control bg-brand-wash p-3 text-center">
-          <p className="font-mono text-[9px] tracking-[0.06em] text-brand-ink uppercase">
-            % calculado por Verify
-          </p>
-          <p className="mt-1 font-display text-[24px] font-semibold tabular-nums text-brand-ink">
-            {ATTENDANCE_SELECTED.pct}
-          </p>
-          <p className="mt-1 text-[10px] text-text-muted">{ATTENDANCE_SELECTED.formula}</p>
-        </div>
-
-        <p className="mb-2 font-mono text-[10px] tracking-[0.06em] text-text-faint uppercase">
-          Historial de cambios
-        </p>
-        {ATTENDANCE_SELECTED.historial.map((entry) => (
-          <div key={entry.strong} className="border-b border-border py-2.5 last:border-b-0">
-            <p className="text-[11.5px] text-text">
-              <b className="font-semibold text-text-strong">{entry.strong}</b>
-              {entry.rest}
-            </p>
-            <p className="mt-1 font-mono text-[9.5px] text-text-faint">{entry.meta}</p>
-          </div>
-        ))}
-
-        <p className="mt-4 rounded-control border border-state-warning/40 bg-state-warning-wash p-3 text-[11px] leading-relaxed text-text">
-          Este cambio afecta cálculos posteriores. Se recalculará el promedio de asistencia y los
-          cálculos de financiamiento asociados.
-        </p>
-      </Panel>
-    </div>
-  );
-}
-
-function SigePanel() {
-  return (
-    <Panel>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <TextInput
-          type="search"
-          aria-label="Buscar colegio o curso"
-          placeholder="Buscar colegio o curso…"
-          className="max-w-[240px]"
-        />
-        <p className="font-mono text-[10.5px] text-text-muted">
-          Fuente única: SIGE (MINEDUC) — sin edición manual
+        <p className="mt-1 text-[26px] font-medium tabular-nums">{show(p)}</p>
+        <p className="mt-1 text-[13px] opacity-85">
+          {cur.real === null
+            ? 'Sin lectura: el curso bloquea el cierre del período'
+            : `${cur.real.toLocaleString('es-CL')} ÷ (${cur.matricula} × ${cur.dias}) — no editable manualmente`}
         </p>
       </div>
-
-      <Table caption="Asistencia informada por SIGE, comparada contra la asistencia real.">
-        <thead>
-          <tr>
-            <Th>Colegio</Th>
-            <Th>Curso</Th>
-            <Th>Nivel</Th>
-            <Th numeric>Matrícula</Th>
-            <Th numeric>Días trab.</Th>
-            <Th numeric>Asist. total</Th>
-            <Th numeric>% SIGE</Th>
-            <Th numeric>% Real</Th>
-            <Th numeric>Dif.</Th>
-          </tr>
-        </thead>
-        <tbody>
-          {ATTENDANCE_ROWS.map((row) => (
-            <Tr key={`${row.colegio}-${row.curso}`}>
-              <Td className="font-semibold whitespace-nowrap text-text-strong">{row.colegio}</Td>
-              <Td className="whitespace-nowrap">{row.curso}</Td>
-              <Td>{row.nivel}</Td>
-              <Td numeric>{row.matricula}</Td>
-              <Td numeric>{row.dias}</Td>
-              <Td numeric>{row.sige.total}</Td>
-              <Td numeric className={row.pendiente ? 'text-state-warning-ink' : undefined}>
-                {row.sige.pct}
-              </Td>
-              <Td numeric className={row.pendiente ? undefined : 'text-brand-ink'}>
-                {row.real.pct}
-              </Td>
-              <Td numeric className={row.pendiente ? undefined : 'text-state-warning-ink'}>
-                {row.sige.diff}
-              </Td>
-            </Tr>
-          ))}
-        </tbody>
-      </Table>
-
-      <p className="mt-4 rounded-control border border-border bg-surface-sunk p-3 text-[11.5px] leading-relaxed text-text-muted">
-        SIGE se sincroniza automáticamente desde MINEDUC — no admite carga manual ni edición. Las
-        diferencias con Asistencia Real se explican principalmente por rezago de actualización o
-        registros aún no reflejados en SIGE.
+      <p className="rounded-[14px] bg-[image:var(--fill-alert-soft)] p-3 text-[13px] leading-relaxed font-medium text-white">
+        Corregir este dato deja rastro (quién y cuándo) y recalcula el promedio y el financiamiento
+        asociados.
       </p>
     </Panel>
   );

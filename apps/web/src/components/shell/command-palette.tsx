@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { type SearchEntry, searchEntries } from '@/lib/search-index';
-import { ArrowRightIcon, DocumentIcon } from '../ui/icons';
+import { ArrowRightIcon, SchoolIcon } from '../ui/icons';
+import { useTenantScope } from './tenant-context';
 
 /**
  * ⌘K / Ctrl-K palette: type an RBD or a name, hit Enter, you are there.
@@ -26,7 +27,8 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
 
   const [query, setQuery] = useState('');
   const [cursor, setCursor] = useState(0);
-  const results = searchEntries(query);
+  const { area, scope, setScope } = useTenantScope();
+  const results = searchEntries(query, area);
 
   // `open` is a prop, but showModal/close are imperative. Sync the two.
   useEffect(() => {
@@ -69,9 +71,14 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     (entry: SearchEntry | undefined) => {
       if (!entry) return;
       onClose();
+      // Picking a colegio scopes the screen to it — the same thing the sidebar
+      // selector does — and lands on the area's Home.
+      if (entry.rbd) {
+        setScope({ sostenedorId: area === 'portal' ? scope.sostenedorId : null, rbd: entry.rbd });
+      }
       router.push(entry.href);
     },
-    [onClose, router],
+    [area, onClose, router, scope.sostenedorId, setScope],
   );
 
   return (
@@ -98,7 +105,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         )}
       >
         <div className="flex items-center gap-3 border-b border-border px-4">
-          <span aria-hidden="true" className="font-mono text-[13px] text-brand-ink">
+          <span aria-hidden="true" className="font-data text-[14px] text-brand-ink">
             ⌘
           </span>
           {/* autoFocus is deliberate: the user pressed ⌘K precisely to start
@@ -136,14 +143,14 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               'placeholder:text-text-muted',
             )}
           />
-          <kbd className="shrink-0 rounded-micro border border-border bg-surface-hover px-2 py-1 font-mono text-[10px] text-text-muted">
+          <kbd className="shrink-0 rounded-micro border border-border bg-surface-hover px-2 py-1 font-data text-[12px] text-text-muted">
             ESC
           </kbd>
         </div>
 
         {results.length === 0 ? (
-          <p className="px-4 py-9 text-center text-[13px] text-text-muted">
-            Sin resultados para <span className="font-mono text-text-muted">{query}</span>
+          <p className="px-4 py-9 text-center text-[14px] text-text-muted">
+            Sin resultados para <span className="font-data text-text-muted">{query}</span>
           </p>
         ) : (
           // A plain div, not a <ul>: `role="listbox"` would be overriding the
@@ -185,21 +192,21 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                     )}
                   >
                     {entry.kind === 'establecimiento' ? (
-                      <DocumentIcon width="14" height="14" />
+                      <SchoolIcon width="14" height="14" />
                     ) : (
                       <ArrowRightIcon width="14" height="14" />
                     )}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13.5px] font-semibold text-text-strong">
+                    <span className="block truncate text-[14.5px] font-semibold text-text-strong">
                       {entry.title}
                     </span>
-                    <span className="block truncate font-mono text-[10.5px] text-text-muted">
+                    <span className="block truncate font-data text-[12px] text-text-muted">
                       {entry.detail}
                     </span>
                   </span>
                   {active && (
-                    <kbd className="shrink-0 rounded-micro border border-border bg-surface-hover px-2 py-1 font-mono text-[10px] text-text-muted">
+                    <kbd className="shrink-0 rounded-micro border border-border bg-surface-hover px-2 py-1 font-data text-[12px] text-text-muted">
                       ↵
                     </kbd>
                   )}
@@ -209,7 +216,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
           </div>
         )}
 
-        <p className="border-t border-border px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.1em] text-text-faint">
+        <p className="border-t border-border px-4 py-2.5 font-data text-[12px] uppercase tracking-[0.1em] text-text-faint">
           ↑↓ navegar · ↵ abrir · esc cerrar
         </p>
       </div>

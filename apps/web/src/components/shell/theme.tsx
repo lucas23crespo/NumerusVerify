@@ -22,7 +22,7 @@ export const THEME_STORAGE_KEY = 'numerus-theme';
  * and under some embedded webviews, and an exception here would kill the
  * script before `<body>` exists.
  */
-export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('${THEME_STORAGE_KEY}');if(!t){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}})()`;
+export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('${THEME_STORAGE_KEY}');if(t!=='dark'){t='light'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}})()`;
 
 const ThemeContext = createContext<{ theme: Theme; toggle: () => void } | null>(null);
 
@@ -35,12 +35,12 @@ const ThemeContext = createContext<{ theme: Theme; toggle: () => void } | null>(
  * produces a hydration mismatch — the server cannot know what is in the
  * visitor's `localStorage`, so it must not try.
  *
- * That is also why the initial state is `'dark'` and corrected in an effect
+ * That is also why the initial state is `'light'` and corrected in an effect
  * rather than read from `localStorage` in the initialiser: the initialiser
  * runs on the server too.
  */
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>('dark');
+  const [theme, setTheme] = useState<Theme>('light');
 
   useEffect(() => {
     // `dataset` is an index signature, so `noPropertyAccessFromIndexSignature`
@@ -91,8 +91,8 @@ export function ThemeToggle({ className }: { className?: string }) {
       aria-label={label}
       aria-pressed={theme === 'light'}
       className={cn(
-        'grid size-9 shrink-0 cursor-pointer place-items-center rounded-control',
-        'text-text-muted transition-colors hover:bg-surface-hover hover:text-text-strong',
+        'grid size-[38px] shrink-0 cursor-pointer place-items-center rounded-capsule',
+        'border border-border bg-surface text-text transition-colors hover:bg-surface-hover',
         className,
       )}
     >

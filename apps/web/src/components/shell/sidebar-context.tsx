@@ -13,6 +13,9 @@ type SidebarContextValue = {
    * the rail collapsed would watch it animate open and shut on every reload.
    */
   readonly ready: boolean;
+  /** Phones only: whether the off-canvas drawer is open. Never persisted. */
+  readonly mobileOpen: boolean;
+  readonly setMobileOpen: (open: boolean) => void;
 };
 
 const SidebarContext = createContext<SidebarContextValue | null>(null);
@@ -31,6 +34,7 @@ const SidebarContext = createContext<SidebarContextValue | null>(null);
 export function SidebarProvider({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [ready, setReady] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -53,7 +57,11 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  return <SidebarContext value={{ collapsed, toggle, ready }}>{children}</SidebarContext>;
+  return (
+    <SidebarContext value={{ collapsed, toggle, ready, mobileOpen, setMobileOpen }}>
+      {children}
+    </SidebarContext>
+  );
 }
 
 export function useSidebar(): SidebarContextValue {

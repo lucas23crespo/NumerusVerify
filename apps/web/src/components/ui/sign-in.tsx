@@ -1,21 +1,27 @@
 'use client';
 
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useId, useState } from 'react';
 import { cn } from '@/lib/cn';
-import { BrandMark, EyeIcon, EyeOffIcon, GoogleIcon, SparkleIcon } from './icons';
+import {
+  ArrowUpRightIcon,
+  BrandMark,
+  ChainIcon,
+  EyeIcon,
+  EyeOffIcon,
+  GoogleIcon,
+  LayersIcon,
+  ShieldIcon,
+} from './icons';
 
 /**
  * The content of the hero panel beside the form.
  *
- * Deliberately NOT testimonials. The reference design puts customer quotes in
- * this slot; inventing quotes and headshots for a real client's sign-in screen
- * would be fabricating endorsements, so every string here is a statement taken
- * from the product's own inviolable rules (CLAUDE.md §2) — true by
- * construction.
- *
- * `headlineLead` is set in italic and `headlineRest` in regular, which is the
- * two-weight treatment the reference uses on its title.
+ * Deliberately NOT testimonials. Inventing quotes and headshots for a real
+ * client's sign-in screen would be fabricating endorsements, so every string
+ * here is a statement taken from the product's own inviolable rules
+ * (CLAUDE.md §2) — true by construction.
  */
 export type Hero = {
   headlineLead: string;
@@ -24,18 +30,16 @@ export type Hero = {
   card: { title: string; text: string };
 };
 
-/** A form field's outline. Focus moves the border to the brand, not a ring, so
- * the control does not change size and shift the fields beneath it. */
-const FieldShell = ({ children }: { children: ReactNode }) => (
-  <div
-    className={cn(
-      'rounded-control border border-border bg-surface',
-      'transition-colors focus-within:border-brand',
-    )}
-  >
-    {children}
-  </div>
-);
+/** Three guarantees from CLAUDE.md §2, shown as chips on the hero. */
+const GUARANTEES = [
+  { icon: ChainIcon, label: 'Cadena de cálculo completa' },
+  { icon: LayersIcon, label: 'Snapshot inmutable con hash' },
+  { icon: ShieldIcon, label: 'Aprobación humana registrada' },
+] as const;
+
+const INPUT =
+  'min-h-12 w-full rounded-[12px] border border-border bg-surface px-3.5 text-[15px] text-text ' +
+  'transition-colors placeholder:text-text-faint focus:border-brand focus:outline-none';
 
 export interface SignInPageProps {
   title?: ReactNode;
@@ -47,6 +51,11 @@ export interface SignInPageProps {
   leaving?: boolean;
 }
 
+/**
+ * Sign-in, in the language of the approved home: the rail's wordmark, the
+ * home's heading, capsule controls, and the hero card's blue gradient as the
+ * panel beside the form.
+ */
 export function SignInPage({
   title = 'Numerus Verify',
   description = 'Auditoría y conciliación de subvenciones escolares.',
@@ -67,73 +76,80 @@ export function SignInPage({
       )}
     >
       {/* Left: the form */}
-      <section className="flex flex-1 items-center justify-center p-8">
-        <div className="w-full max-w-md">
+      <section className="flex flex-1 items-center justify-center px-6 py-10 md:px-10">
+        <div className="w-full max-w-[420px]">
           <div className="animate-element flex items-center gap-2.5">
-            <BrandMark id="mark-signin" width="30" height="30" aria-hidden="true" />
-            <span className="font-display text-[15px] font-semibold tracking-[-0.01em] text-text-strong">
-              Grupo Numerus
+            <BrandMark
+              width="38"
+              height="38"
+              className="shrink-0 rounded-[12px] shadow-[0_4px_14px_#2057ed55]"
+            />
+            <span className="text-[20px] leading-tight font-semibold tracking-[-0.6px] text-text-strong">
+              numerus
+              <small className="mt-px block text-[11px] font-normal tracking-[2.5px] text-text-muted">
+                VERIFY
+              </small>
             </span>
           </div>
 
+          <p
+            style={{ animationDelay: '80ms' }}
+            className="animate-element mt-12 text-[13px] font-semibold tracking-[1.6px] text-brand-ink uppercase"
+          >
+            Inteligencia financiera
+          </p>
           <h1
-            style={{ animationDelay: '100ms' }}
-            className="animate-element mt-8 font-display text-[38px] leading-[1.1] font-semibold tracking-[-0.03em] text-text-strong"
+            style={{ animationDelay: '120ms' }}
+            className="animate-element mt-2 text-[34px] leading-tight font-medium tracking-[-1.15px] text-text-strong"
           >
             {title}
           </h1>
           <p
             style={{ animationDelay: '180ms' }}
-            className="animate-element mt-3 text-[14px] text-text-muted"
+            className="animate-element mt-[7px] text-[15px] text-text-muted"
           >
             {description}
           </p>
 
           <form
-            className="mt-8 space-y-4"
+            className="mt-8 space-y-5"
             onSubmit={(event) => {
               event.preventDefault();
               onEnter?.();
             }}
           >
             <div style={{ animationDelay: '260ms' }} className="animate-element">
-              <label htmlFor={emailId} className="text-[12.5px] font-medium text-text-muted">
+              <label htmlFor={emailId} className="mb-2 block text-[14px] font-medium text-text">
                 Correo electrónico
               </label>
-              <div className="mt-1.5">
-                <FieldShell>
-                  <input
-                    id={emailId}
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="nombre@gruponumerus.cl"
-                    className="w-full rounded-control bg-transparent p-3.5 text-[13.5px] text-text placeholder:text-text-faint focus:outline-none"
-                  />
-                </FieldShell>
-              </div>
+              <input
+                id={emailId}
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="nombre@gruponumerus.cl"
+                className={INPUT}
+              />
             </div>
 
-            <div style={{ animationDelay: '340ms' }} className="animate-element">
-              <label htmlFor={passwordId} className="text-[12.5px] font-medium text-text-muted">
+            <div style={{ animationDelay: '320ms' }} className="animate-element">
+              <label htmlFor={passwordId} className="mb-2 block text-[14px] font-medium text-text">
                 Contraseña
               </label>
-              <div className="relative mt-1.5">
-                <FieldShell>
-                  <input
-                    id={passwordId}
-                    name="password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="current-password"
-                    placeholder="••••••••"
-                    className="w-full rounded-control bg-transparent p-3.5 pr-12 text-[13.5px] text-text placeholder:text-text-faint focus:outline-none"
-                  />
-                </FieldShell>
+              <div className="relative">
+                <input
+                  id={passwordId}
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  placeholder="••••••••"
+                  className={cn(INPUT, 'pr-12')}
+                />
                 <button
                   type="button"
                   onClick={() => setShowPassword((value) => !value)}
                   aria-pressed={showPassword}
-                  className="absolute inset-y-0 right-3 flex cursor-pointer items-center rounded-micro text-text-muted transition-colors outline-none hover:text-text-strong "
+                  className="absolute inset-y-0 right-3 flex cursor-pointer items-center text-text-muted transition-colors hover:text-text-strong"
                 >
                   {showPassword ? (
                     <EyeOffIcon width="18" height="18" />
@@ -148,41 +164,39 @@ export function SignInPage({
             </div>
 
             <label
-              style={{ animationDelay: '420ms' }}
-              className="animate-element flex cursor-pointer items-center gap-2.5 text-[13px]"
+              style={{ animationDelay: '380ms' }}
+              className="animate-element flex cursor-pointer items-center gap-2.5 text-[14px] text-text"
             >
               <input
                 type="checkbox"
                 name="rememberMe"
-                className="size-4 shrink-0 cursor-pointer appearance-none rounded-[5px] border border-border bg-surface-hover transition-colors checked:border-brand checked:bg-brand  focus-visible:outline-none"
+                className="size-[18px] shrink-0 cursor-pointer appearance-none rounded-[6px] border border-border-strong bg-surface transition-colors checked:border-brand checked:bg-brand"
               />
-              <span className="text-text">Mantener la sesión iniciada</span>
+              Mantener la sesión iniciada
             </label>
 
             <button
               type="submit"
-              style={{ animationDelay: '500ms' }}
-              className="animate-element w-full cursor-pointer rounded-control bg-brand py-3.5 text-[14px] font-medium text-text-on-brand shadow-brand transition-colors hover:bg-brand-deep"
+              style={{ animationDelay: '440ms' }}
+              className="animate-element min-h-12 w-full cursor-pointer rounded-[24px] border border-brand bg-brand text-[15px] font-medium text-white shadow-[inset_0_1px_0_#ffffff30,0_6px_16px_#2057ed30] transition-colors hover:bg-brand-deep"
             >
               Entrar
             </button>
           </form>
 
           <div
-            style={{ animationDelay: '580ms' }}
-            className="animate-element relative my-6 flex items-center justify-center"
+            style={{ animationDelay: '500ms' }}
+            className="animate-element my-6 flex items-center gap-3 text-[13px] text-text-muted"
           >
-            <span className="w-full border-t border-border" />
-            <span className="absolute bg-canvas px-3 font-mono text-[10.5px] tracking-[0.08em] text-text-muted uppercase">
-              o continuar con
-            </span>
+            <span className="h-px flex-1 bg-border" />o continúa con
+            <span className="h-px flex-1 bg-border" />
           </div>
 
           <button
             type="button"
             onClick={onEnter}
-            style={{ animationDelay: '640ms' }}
-            className="animate-element flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-control border border-border py-3.5 text-[14px] font-medium text-text transition-colors outline-none hover:bg-surface-hover "
+            style={{ animationDelay: '560ms' }}
+            className="animate-element flex min-h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-[24px] border border-border bg-surface text-[15px] font-medium text-text transition-colors hover:bg-surface-hover"
           >
             <GoogleIcon />
             Continuar con Google
@@ -191,112 +205,98 @@ export function SignInPage({
           {/* Every control above enters the same demo. Saying so is cheaper
               than a client believing the prototype checked a credential. */}
           <p
-            style={{ animationDelay: '720ms' }}
-            className="animate-element mt-6 rounded-control bg-state-pending-wash px-3.5 py-2.5 text-center font-mono text-[10.5px] leading-relaxed tracking-[0.06em] text-state-pending-ink uppercase"
+            style={{ animationDelay: '620ms' }}
+            className="animate-element mt-6 flex items-center justify-center gap-2 text-center text-[13px] text-text-muted"
           >
+            <span aria-hidden="true" className="size-[5px] shrink-0 rounded-full bg-brand-soft" />
             Prototipo · sin autenticación — cualquier acceso entra a la demo
           </p>
+
+          {/* The two areas are separate products for separate people, so the
+              way into the Consola is here, before choosing — never a switch
+              inside the Portal's own menu (CEO review, 2026-10-19). */}
+          <Link
+            href="/consola"
+            style={{ animationDelay: '680ms' }}
+            className="animate-element mt-6 flex items-center justify-between gap-3 rounded-[16px] border border-border bg-surface px-4 py-3.5 shadow-raise transition-colors hover:border-brand"
+          >
+            <span>
+              <span className="block text-[12px] font-semibold tracking-[1.4px] text-text-muted uppercase">
+                Equipo Numerus
+              </span>
+              <span className="block text-[15px] font-medium text-text-strong">
+                Entrar a la Consola
+              </span>
+            </span>
+            <ArrowUpRightIcon
+              width="18"
+              height="18"
+              aria-hidden="true"
+              className="text-brand-ink"
+            />
+          </Link>
         </div>
       </section>
 
-      {/* Right: the lit sheet.
+      {/* Right: the hero card of the approved home, at full height.
 
-          This panel is BLACK ON BOTH THEMES, on purpose. It is a graphic, not a
-          surface: the brand gradient from the palette sheet — black, deep blue,
-          Vivid Blue, periwinkle — is the one place the brand is shown at full
-          bleed, and it only works over a dark floor. That is why every string
-          inside it is `text-white`/`text-white/xx` rather than a text token:
-          those tokens invert with the theme, and inverted text here would be
-          black-on-blue. This is the single exception to the "no raw white"
-          rule, and it is exempt because the ground under it never changes. */}
-      <section className="relative hidden flex-1 p-4 md:block">
-        <div className="animate-slide-right absolute inset-4 overflow-hidden rounded-panel border border-border">
-          {/*
-            The sheet, in four layers.
-
-            1. A ramp that stays near-black through the top 45% and only opens
-               into blue below it. A ramp that brightens early is what makes a
-               panel like this read as a flat wash of colour.
-            2. Three blobs, each SMALLER than the panel and parked in its lower
-               half, drifting on 14s / 18s / 23s. Sub-panel size is the point:
-               an oversized blob only ever shows its middle, which is a flat
-               field, and no amount of animation rescues that.
-            3. A veil that pins the top back to black whatever the blobs do, so
-               the headline always sits on a dark, high-contrast field.
-
-            The periods share no small common multiple, so the composite never
-            visibly repeats, and the reduced-motion block in globals.css stops
-            all three.
-          */}
-          <div
+          A graphic on a fixed blue gradient, identical in both themes — which
+          is why the text inside uses raw white rather than text tokens: those
+          invert with the theme, and inverted text here would be dark-on-blue.
+          This is the documented exception to the "no raw white" rule. */}
+      <section className="relative hidden flex-1 p-3.5 md:block">
+        <div
+          className={cn(
+            'animate-slide-right absolute inset-3.5 overflow-hidden rounded-[24px]',
+            'border border-[#6f8fff66] shadow-[0_16px_40px_#2057ed2e]',
+            'bg-[radial-gradient(ellipse_at_100%_105%,#8b7dff_0%,transparent_45%),radial-gradient(ellipse_at_82%_-5%,#4f8dff_0%,transparent_50%),linear-gradient(130deg,#0a2275_0%,#2057ed_52%,#4a3fe6_100%)]',
+          )}
+        >
+          {/* The faint grid of the hero, fading in from the left. */}
+          <span
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(179deg,#000000_0%,#050810_45%,#0a1f52_70%,#123a9e_88%,#1d4ed8_100%)]"
-          />
-
-          <div
-            aria-hidden="true"
-            className="absolute top-[46%] -left-[18%] h-[62%] w-[78%] animate-[drift-a_14s_ease-in-out_infinite] rounded-full bg-[radial-gradient(circle,rgb(96_165_250/0.8),transparent_66%)] blur-[70px]"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute top-[58%] -right-[14%] h-[58%] w-[70%] animate-[drift-b_18s_ease-in-out_infinite] rounded-full bg-[radial-gradient(circle,rgb(37_99_235/0.85),transparent_64%)] blur-[80px]"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute top-[70%] left-[16%] h-[52%] w-[64%] animate-[drift-c_23s_ease-in-out_infinite] rounded-full bg-[radial-gradient(circle,rgb(56_189_248/0.45),transparent_62%)] blur-[75px]"
-          />
-
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0.95)_0%,rgb(0_0_0/0.72)_24%,rgb(0_0_0/0.28)_46%,transparent_62%)]"
+            className="pointer-events-none absolute inset-0 opacity-[0.14] [background-image:linear-gradient(#ffffff26_1px,transparent_1px),linear-gradient(90deg,#ffffff26_1px,transparent_1px)] [background-size:36px_36px] [mask-image:linear-gradient(90deg,transparent_10%,#000)]"
           />
 
           {hero && (
-            <div className="relative flex h-full flex-col items-center px-10 pt-16 pb-12">
+            <div className="relative flex h-full flex-col px-12 pt-14 pb-10 text-white">
               <h2
-                style={{ animationDelay: '420ms' }}
-                className="animate-element max-w-[16ch] text-center font-display text-[40px] leading-[1.12] font-semibold tracking-[-0.03em] text-white"
+                style={{ animationDelay: '380ms' }}
+                className="animate-element max-w-[15ch] text-[44px] leading-[1.08] font-medium tracking-[-1.6px]"
               >
-                <em className="font-normal italic">{hero.headlineLead}</em> {hero.headlineRest}
+                {hero.headlineLead} {hero.headlineRest}
               </h2>
               <p
-                style={{ animationDelay: '540ms' }}
-                className="animate-element mt-5 max-w-[38ch] text-center text-[14.5px] leading-relaxed text-white/70"
+                style={{ animationDelay: '460ms' }}
+                className="animate-element mt-5 max-w-[44ch] text-[16px] leading-relaxed text-[#d3defc]"
               >
                 {hero.subtitle}
               </p>
 
-              {/* The floating card. `hero-float` is deliberately gentle — a card
-                  that visibly bobs pulls the eye off the form. */}
-              <div
-                style={{ animationDelay: '680ms' }}
-                className="animate-element mt-auto w-full max-w-[26rem]"
+              <ul
+                style={{ animationDelay: '540ms' }}
+                className="animate-element mt-7 flex flex-wrap gap-2"
               >
-                <div
-                  className={cn(
-                    'relative overflow-hidden rounded-panel border border-white/14 p-7',
-                    // Dark and fairly opaque: it sits on the brightest part of
-                    // the sheet, and the body copy inside has to stay readable
-                    // there. The one surviving frosted panel in the app — it
-                    // has a gradient to frost, which no dashboard card does.
-                    'bg-[rgb(0_0_20/0.55)] shadow-[0_30px_70px_-24px_rgb(0_0_0/0.85)]',
-                    'backdrop-blur-[26px] backdrop-saturate-150',
-                    'animate-[hero-float_9s_ease-in-out_infinite]',
-                  )}
-                >
-                  {/* The sweep of light across the glass. */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 animate-[hero-sheen_11s_ease-in-out_infinite] bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.1),transparent)]"
-                  />
-                  <SparkleIcon width="20" height="20" className="text-brand-tint" />
-                  <h3 className="mt-6 text-[21px] leading-[1.25] font-semibold tracking-[-0.02em] text-white">
-                    {hero.card.title}
-                  </h3>
-                  <p className="mt-3.5 text-[13.5px] leading-relaxed text-white/72">
-                    {hero.card.text}
-                  </p>
-                </div>
+                {GUARANTEES.map(({ icon: Icon, label }) => (
+                  <li
+                    key={label}
+                    className="flex items-center gap-2 rounded-[14px] border border-[#ffffff1f] bg-[#ffffff12] px-3 py-2 text-[14px]"
+                  >
+                    <Icon width="15" height="15" aria-hidden="true" className="text-[#8edcff]" />
+                    {label}
+                  </li>
+                ))}
+              </ul>
+
+              <div
+                style={{ animationDelay: '620ms' }}
+                className="animate-element mt-auto rounded-[18px] border border-[#ffffff26] bg-[#0a1a55]/45 p-6 backdrop-blur-md"
+              >
+                <p className="flex items-center gap-2 text-[12px] font-semibold tracking-[1.4px] text-[#d3defc] uppercase">
+                  <ShieldIcon width="15" height="15" aria-hidden="true" />
+                  {hero.card.title}
+                </p>
+                <p className="mt-3 text-[15px] leading-relaxed text-[#e6ecff]">{hero.card.text}</p>
               </div>
             </div>
           )}

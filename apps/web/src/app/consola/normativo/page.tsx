@@ -44,7 +44,7 @@ export default function CentroControlNormativoPage() {
         title="Centro de Control Normativo"
         subtitle="Gobernanza del modelo normativo que impulsa los cálculos de Verify."
         action={
-          <p className="font-mono text-[11px] text-text-muted">
+          <p className="font-data text-[12.5px] text-text-muted">
             Fecha del sistema: {NORMATIVE_VERSION.systemDate}
           </p>
         }
@@ -94,12 +94,12 @@ export default function CentroControlNormativoPage() {
         <dl className="mb-5 flex flex-wrap gap-x-8 gap-y-4">
           {MODEL_COVERAGE.map((entry) => (
             <div key={entry.label}>
-              <dt className="font-mono text-[10px] tracking-[0.05em] text-text-faint uppercase">
+              <dt className="font-data text-[12px] tracking-[0.05em] text-text-faint uppercase">
                 {entry.label}
               </dt>
               <dd className="mt-1 font-display text-[20px] font-semibold tabular-nums text-text-strong">
                 {entry.count}{' '}
-                <span className="text-[11px] font-normal text-text-muted">factores</span>
+                <span className="text-[12.5px] font-normal text-text-muted">factores</span>
               </dd>
             </div>
           ))}
@@ -107,9 +107,9 @@ export default function CentroControlNormativoPage() {
 
         <FlowChain steps={CALC_CHAIN} />
 
-        <p className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3.5 text-[11.5px] text-text-muted">
+        <p className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3.5 text-[13px] text-text-muted">
           <span>Última validación integral: {LAST_INTEGRAL_VALIDATION.when}</span>
-          <span className="font-mono font-semibold text-state-ok-ink">
+          <span className="font-data font-semibold text-state-ok-ink">
             Resultado: {LAST_INTEGRAL_VALIDATION.result}
           </span>
         </p>
@@ -121,8 +121,8 @@ export default function CentroControlNormativoPage() {
             {QUICK_ACCESS.map((entry) => (
               <Link key={entry.href} href={entry.href} className="block">
                 <Card lift className="h-full bg-surface-sunk p-3.5">
-                  <p className="text-[12px] font-semibold text-text-strong">{entry.label}</p>
-                  <p className="mt-1 text-[10.5px] leading-snug text-text-muted">{entry.note}</p>
+                  <p className="text-[13px] font-semibold text-text-strong">{entry.label}</p>
+                  <p className="mt-1 text-[12px] leading-snug text-text-muted">{entry.note}</p>
                 </Card>
               </Link>
             ))}
@@ -139,7 +139,7 @@ export default function CentroControlNormativoPage() {
         </Panel>
       </div>
 
-      <p className="mt-4 flex flex-wrap justify-between gap-3 rounded-card border border-border bg-surface-sunk px-5 py-3.5 text-[11.5px] text-text-muted">
+      <p className="mt-4 flex flex-wrap justify-between gap-3 rounded-card border border-border bg-surface-sunk px-5 py-3.5 text-[13px] text-text-muted">
         <span>
           El modelo normativo de Verify es la fuente única de verdad que determina los cálculos de
           financiamiento escolar.

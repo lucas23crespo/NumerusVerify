@@ -35,8 +35,8 @@ export default function IntegracionElevPage() {
           label="Última sincronización"
           hint="Corre cada mañana antes del cálculo de promedios"
           control={
-            <span className="font-mono text-[13px] text-text">
-              Hoy, 06:15 — 850 colegios, 21 días de julio
+            <span className="font-data text-[14px] text-text">
+              Hoy, 06:15 — {ELEV_AVERAGES.length} colegios, 21 días de julio
             </span>
           }
         />
@@ -44,7 +44,7 @@ export default function IntegracionElevPage() {
           <span className="mt-0.5 shrink-0 text-state-warning">
             <WarningIcon width="16" height="16" />
           </span>
-          <p className="text-[12.5px] leading-relaxed text-text-muted">
+          <p className="text-[14px] leading-relaxed text-text-muted">
             Elev registra asistencia de <b className="font-semibold text-text">alumnos</b>. Para
             asistencia de trabajadores (RRHH), la integración correspondiente es Zentime, que está
             fuera del alcance de Numerus Verify.
@@ -61,11 +61,11 @@ export default function IntegracionElevPage() {
             into the snapshot. The prototype cannot show that history because
             no versioning exists yet — saying so beats implying it is settled. */}
         <Card className="mt-3 mb-1 border-brand bg-brand-wash px-4 py-3">
-          <p className="text-[12px] leading-relaxed text-text-muted">
+          <p className="text-[13px] leading-relaxed text-text-muted">
             Estos parámetros afectan el monto calculado, así que forman parte de la cadena de
             reglas: cada cambio va versionado con su rango de vigencia y congelado en el snapshot de
             la ejecución. El versionado todavía no está implementado — ver{' '}
-            <span className="font-mono text-[11px]">docs/30-decisiones-pendientes.md</span>.
+            <span className="font-data text-[12.5px]">docs/30-decisiones-pendientes.md</span>.
           </p>
         </Card>
 
@@ -95,11 +95,11 @@ export default function IntegracionElevPage() {
             <div className="min-w-0">
               <label
                 htmlFor="elev-min-days"
-                className="text-[13.5px] font-semibold text-text-strong"
+                className="text-[14.5px] font-semibold text-text-strong"
               >
                 Umbral mínimo de días registrados
               </label>
-              <p className="mt-0.5 text-[12px] text-text-muted">
+              <p className="mt-0.5 text-[13px] text-text-muted">
                 Días mínimos con datos para calcular un promedio válido
               </p>
             </div>
@@ -107,7 +107,7 @@ export default function IntegracionElevPage() {
               id="elev-min-days"
               defaultValue="15"
               inputMode="numeric"
-              className="max-w-[120px] shrink-0 font-mono"
+              className="max-w-[120px] shrink-0 font-data"
             />
           </div>
           <SettingRow

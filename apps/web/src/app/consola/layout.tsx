@@ -1,28 +1,26 @@
 import type { ReactNode } from 'react';
-import { ConsolaShell } from '@/components/consola/consola-shell';
+import { AppShell } from '@/components/shell/app-shell';
 import { SidebarProvider } from '@/components/shell/sidebar-context';
+import { TenantProvider } from '@/components/shell/tenant-context';
 
 /**
  * The Consola's layout.
  *
- * A sibling of `(dashboard)`, not a child: this area has its own shell, its own
- * navigation and — once auth exists — its own role gate. Nothing here should be
- * reachable by a sostenedor's own users, and keeping the two trees apart at the
- * routing level is what makes that check a single place rather than a
- * per-screen habit.
+ * A sibling of `(dashboard)`, not a child: this area has its own tree and —
+ * once auth exists — its own role gate, which belongs HERE, in one place.
+ * Nothing in it should be reachable by a sostenedor's own users.
  *
- * `SidebarProvider` is shared with the Portal, so the collapse preference
- * follows you across areas: collapsing the rail is a statement about your
- * screen, not about which product you happen to be in.
- *
- * No `TenantProvider`, though. The Portal is always scoped to one sostenedor;
- * the Consola reads across the whole cartera by definition, so a tenant scope
- * here would be a control that lies about what you are looking at.
+ * It has a `TenantProvider` of its own since the CEO review (2026-10-19): the
+ * Consola reads the role's cartera by default ("Toda mi cartera") and can be
+ * narrowed to one sostenedor and one colegio. Its scope is stored apart from
+ * the Portal's, so the two never leak into each other.
  */
 export default function ConsolaLayout({ children }: { children: ReactNode }) {
   return (
-    <SidebarProvider>
-      <ConsolaShell>{children}</ConsolaShell>
-    </SidebarProvider>
+    <TenantProvider area="consola">
+      <SidebarProvider>
+        <AppShell area="consola">{children}</AppShell>
+      </SidebarProvider>
+    </TenantProvider>
   );
 }

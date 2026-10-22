@@ -25,16 +25,16 @@ export default function SeguridadPage() {
     >
       <Panel
         title="Autenticación"
-        subtitle="Protege el acceso a datos financieros de los 850 colegios"
+        subtitle="Protege el acceso a los datos financieros de tus colegios"
       >
         <div className="mt-2">
           <SettingRow
             label="Verificación en dos pasos (2FA)"
-            hint="Obligatoria para roles Administrador y Auditor"
+            hint="Obligatoria para el rol Administrador"
             control={<Toggle label="Verificación en dos pasos" defaultOn showStatus />}
           />
           <div className="flex items-center justify-between gap-6 border-b border-border py-4">
-            <label htmlFor="twofa-method" className="text-[13.5px] font-semibold text-text-strong">
+            <label htmlFor="twofa-method" className="text-[14.5px] font-semibold text-text-strong">
               Método de 2FA
             </label>
             <Select
@@ -91,7 +91,7 @@ export default function SeguridadPage() {
                           {session.dispositivo}
                         </span>
                         {session.nota && (
-                          <span className="mt-0.5 block font-mono text-[11px] text-text-muted">
+                          <span className="mt-0.5 block font-data text-[12.5px] text-text-muted">
                             {session.nota}
                           </span>
                         )}
@@ -112,7 +112,7 @@ export default function SeguridadPage() {
                       <span className="text-text-muted">—</span>
                     ) : (
                       <Button
-                        className="border-state-error/40 bg-state-error-wash px-3 py-1.5 text-[11px] text-state-error-ink hover:bg-state-error-wash"
+                        className="border-state-error/40 bg-state-error-wash px-3 py-1.5 text-[12.5px] text-state-error-ink hover:bg-state-error-wash"
                         aria-label={`Cerrar sesión en ${session.dispositivo}`}
                       >
                         Cerrar sesión

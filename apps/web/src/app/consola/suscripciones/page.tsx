@@ -35,7 +35,7 @@ export default function SuscripcionesPage() {
       <nav aria-label="Vista" className="mb-4 flex flex-wrap gap-1 border-b border-border">
         <span
           aria-current="page"
-          className="-mb-px border-b-2 border-b-brand px-4 py-2.5 text-[13px] font-semibold text-text-strong"
+          className="-mb-px border-b-2 border-b-brand px-4 py-2.5 text-[14px] font-semibold text-text-strong"
         >
           Resumen
         </span>
@@ -43,7 +43,7 @@ export default function SuscripcionesPage() {
           <span
             key={tab}
             title="Vista no diseñada todavía"
-            className="-mb-px cursor-not-allowed border-b-2 border-b-transparent px-4 py-2.5 text-[13px] font-semibold text-text-faint"
+            className="-mb-px cursor-not-allowed border-b-2 border-b-transparent px-4 py-2.5 text-[14px] font-semibold text-text-faint"
           >
             {tab}
           </span>
@@ -84,17 +84,17 @@ export default function SuscripcionesPage() {
                   >
                     {row.name}
                   </Link>
-                  <span className="block font-mono text-[10px] text-text-muted">{row.rut}</span>
+                  <span className="block font-data text-[12px] text-text-muted">{row.rut}</span>
                 </Td>
                 <Td className="whitespace-nowrap">{row.plan}</Td>
-                <Td className="font-mono text-[11px] whitespace-nowrap">{row.tarifa}</Td>
+                <Td className="font-data text-[12.5px] whitespace-nowrap">{row.tarifa}</Td>
                 <Td className="whitespace-nowrap">{row.colegios}</Td>
                 <Td>
-                  <span className="block font-mono font-semibold text-text-strong">
+                  <span className="block font-data font-semibold text-text-strong">
                     {row.licencias}
                   </span>
                   <span
-                    className={`block font-mono text-[10px] ${
+                    className={`block font-data text-[12px] ${
                       row.licenciasEstado === 'Asignadas'
                         ? 'text-text-muted'
                         : 'text-state-warning-ink'
@@ -106,11 +106,11 @@ export default function SuscripcionesPage() {
                 <Td>
                   <NormBadge state={row.estado} />
                 </Td>
-                <Td className="text-[11px] whitespace-nowrap">{row.vigencia}</Td>
+                <Td className="text-[12.5px] whitespace-nowrap">{row.vigencia}</Td>
                 <Td>
                   <span className="block whitespace-nowrap text-text-strong">{row.renovacion}</span>
                   {row.renovacionDias && (
-                    <span className="block font-mono text-[10px] text-text-muted">
+                    <span className="block font-data text-[12px] text-text-muted">
                       {row.renovacionDias}
                     </span>
                   )}
@@ -123,8 +123,8 @@ export default function SuscripcionesPage() {
           </tbody>
         </Table>
 
-        <p className="mt-4 border-t border-border pt-3 font-mono text-[11px] text-text-faint uppercase">
-          Mostrando {SUBSCRIPTION_ROWS.length} de 155 suscripciones
+        <p className="mt-4 border-t border-border pt-3 font-data text-[12.5px] text-text-faint uppercase">
+          {SUBSCRIPTION_ROWS.length} suscripciones · datos de demostración
         </p>
       </Panel>
     </>

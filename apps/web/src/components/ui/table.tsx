@@ -12,7 +12,7 @@ import { cn } from '@/lib/cn';
 export function Table({ caption, children }: { caption: string; children: ReactNode }) {
   return (
     <div className="-mx-1 overflow-x-auto px-1">
-      <table className="w-full border-collapse text-[13px]">
+      <table className="w-full border-collapse text-[14.5px]">
         <caption className="sr-only">{caption}</caption>
         {children}
       </table>
@@ -25,7 +25,8 @@ export function Th({ children, numeric = false }: { children: ReactNode; numeric
     <th
       scope="col"
       className={cn(
-        'border-b border-border px-2.5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.05em] text-text-faint',
+        'bg-surface-hover px-2.5 py-[11px] text-[13px] font-medium whitespace-nowrap text-text-muted',
+        'first:rounded-l-[9px] last:rounded-r-[9px]',
         numeric ? 'text-right' : 'text-left',
       )}
     >
@@ -49,10 +50,10 @@ export function Td({
   return (
     <td
       className={cn(
-        'border-b border-border px-2.5 py-3.5 text-text',
+        'border-b border-border px-2.5 py-[13px] text-text',
         // Every datum is mono (docs/10-tokens-de-diseno.md); numbers are also
         // tabular so columns line up on the decimal.
-        numeric && 'text-right font-mono tabular-nums',
+        numeric && 'text-right font-data tabular-nums',
         className,
       )}
     >

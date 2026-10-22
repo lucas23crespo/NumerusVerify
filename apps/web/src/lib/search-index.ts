@@ -11,39 +11,42 @@
  * target scale is 850–1.200 of them, so a fixed sidebar can never be the way
  * you reach one. Typing `30112` has to be the fast path.
  *
- * The establecimiento entries are DERIVED from the existing fixtures rather
- * than written fresh: inventing a roster of schools here would put names on
- * screen that no mockup backs. When the API arrives this module is replaced by
- * a query, and the shape below is what it has to return.
+ * The establecimiento entries come from the demo cartera (`cartera.ts`), the
+ * same rows the Homes and the scope selector read. When the API arrives this
+ * module is replaced by a query, and the shape below is what it has to return.
  */
 
-import { RECENT_AUDITS, SIGE_PAYMENT_ORDERS, VALIDATION_ROWS } from './demo-data';
-import { INTEGRATIONS_NAV, NAV_GROUPS, SETTINGS_NAV } from './navigation';
+import { COLEGIOS, colegiosOf, PORTAL_SOSTENEDOR_ID, sostenedorById } from './cartera';
+import { CONSOLA_NAV } from './consola-navigation';
+import { INTEGRATIONS_NAV, NAV_GROUPS, type NavGroup, SETTINGS_NAV } from './navigation';
+import type { AreaId } from './tenant';
 
 export type SearchEntry = {
   readonly id: string;
   /** What the row reads as. */
   readonly title: string;
-  /** The mono line under the title: an RBD, or the section a route sits in. */
+  /** The second line: "RBD - sostenedor", or the section a route sits in. */
   readonly detail: string;
   readonly href: string;
   readonly kind: 'establecimiento' | 'destino';
+  /** Set on establecimientos: picking one scopes the screen to this RBD. */
+  readonly rbd?: string;
   /** Extra text matched against the query but never displayed. */
   readonly keywords: string;
 };
 
-function destinations(): SearchEntry[] {
+function fromTree(groups: readonly NavGroup[], areaLabel: string): SearchEntry[] {
   // A group either owns a route or owns children, so both shapes have to
   // reach the index — a single-route group like Simulación has no `items` and
   // would otherwise be unsearchable.
-  const fromGroups = NAV_GROUPS.flatMap((group) => {
+  return groups.flatMap((group) => {
     if (!group.items) {
       return group.href
         ? [
             {
               id: `destino:${group.href}`,
               title: group.label,
-              detail: 'Portal Cliente',
+              detail: areaLabel,
               href: group.href,
               kind: 'destino' as const,
               keywords: group.label,
@@ -51,7 +54,6 @@ function destinations(): SearchEntry[] {
           ]
         : [];
     }
-
     return group.items.map((item) => ({
       id: `destino:${item.href}`,
       title: item.label,
@@ -61,6 +63,12 @@ function destinations(): SearchEntry[] {
       keywords: `${item.label} ${group.label}`,
     }));
   });
+}
+
+function destinations(area: AreaId): SearchEntry[] {
+  // Each area only ever indexes its own tree: the Portal's palette must not
+  // offer "Factores Maestros", and the Consola's must not offer client screens.
+  if (area === 'consola') return fromTree(CONSOLA_NAV, 'Consola');
 
   const fromSettings = [...SETTINGS_NAV, ...INTEGRATIONS_NAV].map((item) => ({
     id: `destino:${item.href}`,
@@ -73,38 +81,31 @@ function destinations(): SearchEntry[] {
 
   // Both lists carry `/configuracion/general`; the sidebar entry wins.
   const seen = new Set<string>();
-  return [...fromGroups, ...fromSettings].filter((entry) => {
+  return [...fromTree(NAV_GROUPS, 'Portal Cliente'), ...fromSettings].filter((entry) => {
     if (seen.has(entry.href)) return false;
     seen.add(entry.href);
     return true;
   });
 }
 
-function establecimientos(): SearchEntry[] {
-  const rows = [...RECENT_AUDITS, ...VALIDATION_ROWS, ...SIGE_PAYMENT_ORDERS];
-  const byRbd = new Map<string, SearchEntry>();
-
-  for (const row of rows) {
-    if (byRbd.has(row.rbd)) continue;
-    byRbd.set(row.rbd, {
-      id: `rbd:${row.rbd}`,
-      title: row.colegio,
-      detail: `RBD ${row.rbd}`,
-      // No per-establecimiento screen exists yet, so the palette lands on the
-      // roster rather than a route that would 404 (docs/11-inventario-funcional.md).
-      href: '/colegios',
-      kind: 'establecimiento',
-      keywords: `${row.colegio} ${row.rbd} colegio establecimiento`,
-    });
-  }
-
-  return [...byRbd.values()];
+function establecimientos(area: AreaId): SearchEntry[] {
+  // The Portal searches its own sostenedor's colegios and nobody else's.
+  const pool = area === 'portal' ? colegiosOf(PORTAL_SOSTENEDOR_ID) : COLEGIOS;
+  return pool.map((col) => ({
+    id: `rbd:${col.rbd}`,
+    title: `${col.rbd} - ${col.nombre}`,
+    detail: sostenedorById(col.sostenedorId)?.nombre ?? '',
+    href: area === 'portal' ? '/resumen' : '/consola',
+    kind: 'establecimiento' as const,
+    rbd: col.rbd,
+    keywords: `${col.nombre} ${col.rbd} ${col.comuna} colegio establecimiento`,
+  }));
 }
 
-export const SEARCH_ENTRIES: readonly SearchEntry[] = [
-  ...establecimientos(),
-  ...destinations(),
-] as const;
+const ENTRIES: Record<AreaId, readonly SearchEntry[]> = {
+  portal: [...establecimientos('portal'), ...destinations('portal')],
+  consola: [...establecimientos('consola'), ...destinations('consola')],
+};
 
 /** Strips accents and case so `cordillera` finds `Escuela Cordillera`. */
 function fold(value: string): string {
@@ -122,13 +123,14 @@ function fold(value: string): string {
  * are close is a liability in a product about reconciling exact figures.
  * Prefix beats word-start beats substring, and that is the whole ranking.
  */
-export function searchEntries(query: string, limit = 8): readonly SearchEntry[] {
+export function searchEntries(query: string, area: AreaId, limit = 8): readonly SearchEntry[] {
+  const entries = ENTRIES[area];
   const needle = fold(query.trim());
-  if (!needle) return SEARCH_ENTRIES.slice(0, limit);
+  if (!needle) return entries.slice(0, limit);
 
   const scored: { entry: SearchEntry; score: number }[] = [];
 
-  for (const entry of SEARCH_ENTRIES) {
+  for (const entry of entries) {
     const title = fold(entry.title);
     const haystack = fold(`${entry.title} ${entry.detail} ${entry.keywords}`);
 

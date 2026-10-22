@@ -48,17 +48,23 @@
    * — `--color-brand-lift` is used instead: same hue, the luminance the dark
    * canvas needs.
    */
-  --color-brand: #2563eb;
-  --color-brand-deep: #1d4ed8;
-  --color-brand-lift: #3b82f6;
-  --color-brand-soft: #60a5fa;
-  --color-brand-tint: #bfdbfe;
+  --color-brand: #2057ed;
+  --color-brand-deep: #1748ce;
+  --color-brand-lift: #4a7dff;
+  --color-brand-soft: #7d9fff;
+  --color-brand-tint: #c9d7ff;
 
   /* --- semantic state ----------------------------------------------- */
   /* Every state MUST also carry an icon and a label. Never colour alone. */
-  --color-state-ok: #22c55e;
-  --color-state-warning: #f59e0b;
-  --color-state-error: #ef4444;
+  /*
+   * NO RED. The approved home (CEO review, 2026-10-19) carries alerts in
+   * orange: `error` is the critical orange, `warning` the moderate light
+   * orange. The token names stay — they are roles, and every screen already
+   * reads them — only the paint changes.
+   */
+  --color-state-ok: #1f9d6b;
+  --color-state-warning: #f3bd86;
+  --color-state-error: #dd7426;
   --color-state-pending: #38bdf8;
   --color-state-neutral: #8b8b8b;
 
@@ -84,12 +90,47 @@
   --color-series-5: #a855f7; /* violet         — FICOM */
   --color-series-6: #10b981; /* emerald        — gratuidad / conforme */
 
+  /*
+   * --- the black rail and the ink panel --------------------------------
+   *
+   * The sidebar is black and the coverage gauge sits on a deep navy panel in
+   * BOTH themes, as in the approved home. They are graphics rather than page
+   * surfaces, which is why they live here with the invariants and not in the
+   * theme blocks — and why text on them uses these `rail-*` tokens, never the
+   * page's text tokens.
+   */
+  --color-rail: #171b24;
+  --color-rail-line: #303644;
+  --color-rail-raised: #202632;
+  --color-rail-raised-line: #343c4b;
+  --color-rail-hover: #262e3d;
+  --color-rail-text: #e9edf6;
+  --color-rail-muted: #b6c0d3;
+  --color-rail-faint: #8f9bb2;
+  --color-on-ink: #f1f5ff;
+  --color-on-ink-muted: #a9b6cc;
+
+  /*
+   * --- the hero chart, on the blue gradient --------------------------------
+   *
+   * The approved home's own bar colours (white, ice blue, lilac) plus two
+   * light tones from the same brand family. All five are light enough to read
+   * against the gradient, and close enough to read as one product. Graphic
+   * colours, identical in both themes.
+   */
+  --color-hero-1: #ffffff;
+  --color-hero-2: #8edcff;
+  --color-hero-3: #c7acff;
+  --color-hero-4: #a9c4ff;
+  --color-hero-5: #a493ff;
+
   /* --- radii -------------------------------------------------------- */
   /* Compact, developer-ergonomic. Pills are for badges only, never buttons. */
-  --radius-micro: 4px;
-  --radius-control: 8px;
-  --radius-card: 12px;
-  --radius-panel: 16px;
+  /* Soft and round, as in the approved home: 24px cards, capsule buttons. */
+  --radius-micro: 6px;
+  --radius-control: 12px;
+  --radius-card: 20px;
+  --radius-panel: 24px;
   --radius-capsule: 9999px;
 
   /* --- elevation ---------------------------------------------------- */
@@ -101,24 +142,29 @@
    */
   --shadow-raise: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px -12px rgb(0 0 0 / 0.18);
   --shadow-float: 0 12px 32px -8px rgb(0 0 0 / 0.28), 0 2px 8px -2px rgb(0 0 0 / 0.16);
-  --shadow-brand: 0 8px 24px -10px rgb(37 99 235 / 0.65);
+  --shadow-brand: 0 6px 16px rgb(32 87 237 / 0.19);
 
   /* --- typography --------------------------------------------------- */
   /*
-   * Inter carries every text role; JetBrains Mono carries every DATUM — rbd,
-   * montos, fechas, porcentajes, ids. Both are self-hosted by next/font in
-   * `layout.tsx`, which is what injects the `-face` variables below, so there
-   * is no request to Google and no layout shift.
+   * ONE webfont in the whole product: DM Sans, the face of the approved home.
+   * There is no second family, and adding one is a decision that has now been
+   * made and reverted twice.
    *
-   * ONE sans across the whole product, both areas. Display and UI share the
-   * family — the roles differ by weight, size and tracking — but stay separate
-   * tokens so a display face could be swapped in later without touching body
-   * copy. That swap has been tried once and reverted: the two areas have to
-   * look like one application, and a second family is not what separates them.
+   * What used to be a monospace face is now a ROLE, not a family. A datum —
+   * rbd, montos, fechas, porcentajes, ids — is marked as a datum by TABULAR
+   * FIGURES, weight and tracking. Proportional figures do not align in a money
+   * column, which is why `--font-data` is a utility that carries `tnum` with
+   * it, and not just a family token.
+   *
+   * Display and UI share the family — the roles differ by weight, size and
+   * tracking — but stay separate tokens so a display face could be swapped in
+   * later without touching body copy.
    */
   --font-display: var(--font-ui-face), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-ui: var(--font-ui-face), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-data: var(--font-ui-face), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  /* Real code only. The platform's own mono, so it costs zero bytes. */
+  --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 /*
@@ -133,45 +179,55 @@
  * separating. Widening them makes every panel look like a button.
  */
 @theme {
-  --color-canvas: #08080f;
-  --color-canvas-sunk: #050509;
-  --color-surface: #0f0f18;
-  --color-surface-raised: #16161f;
-  --color-surface-hover: #1d1d28;
-  --color-surface-sunk: #0a0a12;
+  --color-canvas: #0c1220;
+  --color-canvas-sunk: #090e19;
+  --color-surface: #172236;
+  --color-surface-raised: #1b273c;
+  --color-surface-hover: #1e2b41;
+  --color-surface-sunk: #131c2d;
 
-  --color-border: #22222e;
-  --color-border-strong: #2e2e3d;
-  --color-border-focus: #3b82f6;
+  --color-border: #2a3950;
+  --color-border-strong: #364866;
+  --color-border-focus: #4a7dff;
 
   /* Chart chrome — gridlines and axis rules. A surface-family token, so it is
      one of the few things inside a chart that DOES flip with the theme: a grid
      is drawn on the page, not on the data. The series colours above never do. */
-  --color-grid: #1a1a24;
-  --color-grid-strong: #2a2a38;
+  --color-grid: #223047;
+  --color-grid-strong: #2f405c;
+
+  /* Surfaces of two home cards: the edge of "Requieren tu atención" and the
+     tinted "Estado de auditorías" panel. Surface family, so they flip. */
+  --color-attention-line: #5a4128;
+  /* The gauge's panel: deep navy on light, one step lifted on dark so it
+     still reads as a panel against the navy canvas. Text on it is always the
+     invariant `on-ink` pair. */
+  --color-ink-panel: #1f2f4f;
+  --color-breakdown: #202c44;
+  --color-breakdown-line: #33415d;
 
   --color-text-strong: #ffffff;
-  --color-text: #efefef;
-  --color-text-muted: #9a9aa8;
-  --color-text-faint: #6b6b7a;
+  --color-text: #f1f5ff;
+  --color-text-muted: #a0aec6;
+  --color-text-faint: #75839c;
   --color-text-on-brand: #ffffff;
 
   /* The fill behind a state chip — the state colour at low alpha, so one
      token per state covers chip, dot and left rule. */
-  --color-state-ok-wash: rgb(34 197 94 / 0.14);
-  --color-state-warning-wash: rgb(245 158 11 / 0.14);
-  --color-state-error-wash: rgb(239 68 68 / 0.14);
+  --color-state-ok-wash: rgb(31 157 107 / 0.18);
+  --color-state-warning-wash: #352d26;
+  --color-state-error-wash: #33281f;
   --color-state-pending-wash: rgb(56 189 248 / 0.14);
-  --color-brand-wash: rgb(59 130 246 / 0.16);
+  --color-brand-wash: #233859;
 
   /* Text sitting ON a wash. On dark the state hue is already bright enough to
      read; on light it has to be darkened, which is why this is a token and not
      just the state colour reused. */
-  --color-state-ok-ink: #4ade80;
-  --color-state-warning-ink: #fbbf24;
-  --color-state-error-ink: #f87171;
+  --color-state-ok-ink: #5fd3a2;
+  --color-state-warning-ink: #f2bd83;
+  --color-state-error-ink: #f5b27a;
   --color-state-pending-ink: #7dd3fc;
-  --color-brand-ink: #93c5fd;
+  --color-brand-ink: #7d9fff;
 }
 
 /*
@@ -183,47 +239,52 @@
  * surface or a text token.
  */
 [data-theme="light"] {
-  --color-canvas: #f4f4f7;
-  --color-canvas-sunk: #ebebf0;
+  --color-canvas: #f2f4f8;
+  --color-canvas-sunk: #e9edf3;
   --color-surface: #ffffff;
   --color-surface-raised: #ffffff;
-  --color-surface-hover: #f2f2f6;
-  --color-surface-sunk: #fafafb;
+  --color-surface-hover: #f6f7f9;
+  --color-surface-sunk: #f6f7f9;
 
-  --color-border: #e4e4ea;
-  --color-border-strong: #d3d3dc;
-  --color-border-focus: #2563eb;
+  --color-border: #e6e9f0;
+  --color-border-strong: #d2d8e4;
+  --color-border-focus: #2057ed;
 
-  --color-grid: #ececf1;
-  --color-grid-strong: #d8d8e0;
+  --color-grid: #edf0f5;
+  --color-grid-strong: #dde2eb;
 
-  --color-text-strong: #08080f;
-  --color-text: #22222c;
-  --color-text-muted: #62626f;
-  --color-text-faint: #8b8b8b;
+  --color-attention-line: #f5d9bf;
+  --color-ink-panel: #0e192d;
+  --color-breakdown: #dfe7f7;
+  --color-breakdown-line: #c9d6ee;
+
+  --color-text-strong: #0e1420;
+  --color-text: #171b24;
+  --color-text-muted: #6c7383;
+  --color-text-faint: #8d93a1;
   --color-text-on-brand: #ffffff;
 
-  --color-state-ok-wash: rgb(34 197 94 / 0.12);
-  --color-state-warning-wash: rgb(245 158 11 / 0.16);
-  --color-state-error-wash: rgb(239 68 68 / 0.1);
+  --color-state-ok-wash: #e6f5ee;
+  --color-state-warning-wash: #fdf3e8;
+  --color-state-error-wash: #fdf1e6;
   --color-state-pending-wash: rgb(56 189 248 / 0.14);
-  --color-brand-wash: rgb(37 99 235 / 0.08);
+  --color-brand-wash: #edf2ff;
 
   /* Darkened so small text on a pale wash still clears AA. The dark theme's
      #4ade80 measures 1.9:1 on this fill — a fail — which is exactly why these
      are separate tokens rather than `--color-state-ok` reused. */
-  --color-state-ok-ink: #15803d;
-  --color-state-warning-ink: #a16207;
-  --color-state-error-ink: #b91c1c;
+  --color-state-ok-ink: #157a52;
+  --color-state-warning-ink: #a85f1f;
+  --color-state-error-ink: #a8561a;
   --color-state-pending-ink: #0369a1;
-  --color-brand-ink: #1d4ed8;
+  --color-brand-ink: #2057ed;
 
   /* A shadow tuned for black-on-white loses its shape on white-on-black and
      vice versa; the light theme takes a slightly deeper cast because there is
      no ambient darkness to help it. */
-  --shadow-raise: 0 1px 2px rgb(16 16 32 / 0.04), 0 8px 24px -14px rgb(16 16 32 / 0.16);
+  --shadow-raise: 0 4px 24px rgb(36 56 88 / 0.04);
   --shadow-float: 0 16px 40px -12px rgb(16 16 32 / 0.16), 0 2px 8px -2px rgb(16 16 32 / 0.08);
-  --shadow-brand: 0 8px 24px -10px rgb(37 99 235 / 0.35);
+  --shadow-brand: 0 6px 16px rgb(32 87 237 / 0.19);
 }
 
 /*
@@ -234,7 +295,15 @@
   /* The brand gradient from the palette sheet: black → deep → vivid →
      periwinkle. Used on the logo mark, the sign-in hero and nothing else.
      It is the same in both themes — it is a graphic, not a surface. */
-  --brand-gradient: linear-gradient(135deg, #1d4ed8 0%, #2563eb 48%, #60a5fa 100%);
+  --brand-gradient: linear-gradient(135deg, #1748ce 0%, #2057ed 48%, #7d9fff 100%);
+
+  /* The hero card of the approved home: deep navy → brand → violet, lit from
+     two corners. A graphic, identical in both themes. */
+  --hero-gradient:
+    radial-gradient(ellipse at 100% 105%, #8b7dff 0%, transparent 45%),
+    radial-gradient(ellipse at 82% -5%, #4f8dff 0%, transparent 50%),
+    linear-gradient(130deg, #0a2275 0%, #2057ed 52%, #4a3fe6 100%);
+
   --brand-gradient-wide: linear-gradient(
     120deg,
     #000000 0%,
@@ -243,15 +312,22 @@
     #60a5fa 100%
   );
 
+  /* Soft solid fills for cards that carry white text: they start at the full
+     brand / critical tone and lighten across, so the card reads as coloured
+     without shouting. Graphics, identical in both themes. */
+  --fill-brand-soft: linear-gradient(120deg, #2f63ef 0%, #5b8dff 100%);
+  --fill-alert-soft: linear-gradient(120deg, #db7a35 0%, #eb9e63 100%);
+  --fill-ok-soft: linear-gradient(120deg, #1f9d6b 0%, #45b98a 100%);
+
   /* How long a theme flip takes. Long enough to read as a transition rather
      than a flash, short enough not to feel like a page load. */
   --theme-swap: 180ms;
 
-  color-scheme: dark;
+  color-scheme: light;
 }
 
-[data-theme="light"] {
-  color-scheme: light;
+[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 /*
@@ -268,6 +344,18 @@
   to {
     opacity: 1;
     transform: translate(-50%, 0) scale(1);
+  }
+}
+
+/* The ring around the alert tile of "Requieren tu atención". */
+@keyframes attention-pulse {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
   }
 }
 
@@ -297,64 +385,6 @@
     opacity: 1;
     filter: blur(0);
     transform: translateX(0);
-  }
-}
-
-/*
- * The drifting mesh behind the sign-in hero. Three blobs on periods that share
- * no small common multiple — 19s, 23s, 31s — so the composite never visibly
- * repeats and the eye cannot find the loop.
- *
- * Travel is a percentage of each blob's OWN box, so it only reads as movement
- * while the blob is smaller than the panel holding it: an oversized blob shows
- * you nothing but its middle, and its middle is a flat field.
- */
-@keyframes drift-a {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(26%, -16%, 0) scale(1.22);
-  }
-}
-
-@keyframes drift-b {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1.05);
-  }
-  50% {
-    transform: translate3d(-30%, 14%, 0) scale(1.3);
-  }
-}
-
-@keyframes drift-c {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(18%, 22%, 0) scale(1.18);
-  }
-}
-
-/* The hero card breathing on the sheet. Small on purpose: a card that visibly
-   bobs pulls the eye off the form, which is the thing to actually be read. */
-@keyframes hero-float {
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-/* A slow sweep of light across the glass, left to right. */
-@keyframes hero-sheen {
-  0% {
-    transform: translateX(-120%) skewX(-14deg);
-  }
-  60%,
-  100% {
-    transform: translateX(320%) skewX(-14deg);
   }
 }
 
@@ -392,6 +422,18 @@
   }
 }
 
+/*
+ * The DATUM role. Family + tabular figures in one utility, on purpose: the
+ * whole reason a mono was here was column alignment, and a family token alone
+ * would not carry it. Use `font-data` on rbd, montos, fechas, porcentajes and
+ * ids. Do NOT use it on prose.
+ */
+@utility font-data {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
 @layer base {
   /*
    * A flat floor. The theme flip animates the two properties that actually
@@ -402,7 +444,10 @@
   }
 
   body {
-    background-color: var(--color-canvas);
+    /* The one soft blue glow from the approved home, top right. */
+    background:
+      radial-gradient(ellipse at 70% 0%, rgb(32 87 237 / 0.1), transparent 55%) no-repeat,
+      var(--color-canvas);
     color: var(--color-text);
     font-family: var(--font-ui);
     min-height: 100vh;
@@ -412,13 +457,12 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Tabular figures everywhere a number is read in a column. Without this the
-     `1`s in a money column are narrow and the decimal points wander. */
+  /* Real code, file paths, identifiers. The platform mono — no download. */
   code,
   kbd,
   samp,
   pre {
-    font-family: var(--font-mono);
+    font-family: var(--font-code);
     font-variant-numeric: tabular-nums;
   }
 

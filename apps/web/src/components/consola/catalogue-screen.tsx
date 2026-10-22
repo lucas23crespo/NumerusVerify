@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { PageHeader } from '@/components/shell/page-header';
 import { KpiStrip } from '@/components/subvencion/pieces';
 import { Button } from '@/components/ui/button';
@@ -21,7 +22,14 @@ import { NormBadge } from './pieces';
  * disabled rather than leaving them live is the honest version — a filter that
  * silently does nothing is worse than one that says it is not ready.
  */
-export function CatalogueScreenView({ screen }: { screen: CatalogueScreen }) {
+export function CatalogueScreenView({
+  screen,
+  activeTab = 0,
+}: {
+  screen: CatalogueScreen;
+  /** Which of `screen.tabs` this route shows. */
+  activeTab?: number;
+}) {
   return (
     <>
       <PageHeader
@@ -35,20 +43,42 @@ export function CatalogueScreenView({ screen }: { screen: CatalogueScreen }) {
 
       {screen.tabs && (
         <nav aria-label="Catálogo" className="mb-4 flex flex-wrap gap-1 border-b border-border">
-          {screen.tabs.map((tab, index) => (
-            <span
-              key={tab}
-              aria-current={index === 0 ? 'page' : undefined}
-              className={
-                index === 0
-                  ? '-mb-px border-b-2 border-b-brand px-4 py-2.5 text-[13px] font-semibold text-text-strong'
-                  : '-mb-px cursor-not-allowed border-b-2 border-b-transparent px-4 py-2.5 text-[13px] font-semibold text-text-faint'
-              }
-              title={index === 0 ? undefined : 'Vista no diseñada todavía'}
-            >
-              {tab}
-            </span>
-          ))}
+          {screen.tabs.map((tab, index) => {
+            const current = index === activeTab;
+            const href = screen.tabHrefs?.[index];
+            const base = '-mb-px border-b-2 px-4 py-2.5 text-[14px] font-semibold';
+            if (current) {
+              return (
+                <span
+                  key={tab}
+                  aria-current="page"
+                  className={`${base} border-b-brand text-text-strong`}
+                >
+                  {tab}
+                </span>
+              );
+            }
+            if (href) {
+              return (
+                <Link
+                  key={tab}
+                  href={href}
+                  className={`${base} border-b-transparent text-text-muted transition-colors hover:text-text-strong`}
+                >
+                  {tab}
+                </Link>
+              );
+            }
+            return (
+              <span
+                key={tab}
+                title="Vista no diseñada todavía"
+                className={`${base} cursor-not-allowed border-b-transparent text-text-faint`}
+              >
+                {tab}
+              </span>
+            );
+          })}
         </nav>
       )}
 
@@ -69,7 +99,7 @@ export function CatalogueScreenView({ screen }: { screen: CatalogueScreen }) {
                 disabled
                 aria-label={filter}
                 title="Filtro no conectado en el prototipo"
-                className="cursor-not-allowed rounded-control border border-border bg-surface-sunk px-3 py-1.5 text-[12px] text-text-muted"
+                className="cursor-not-allowed rounded-control border border-border bg-surface-sunk px-3 py-1.5 text-[13px] text-text-muted"
               >
                 <option>{filter}</option>
               </select>
@@ -89,11 +119,11 @@ export function CatalogueScreenView({ screen }: { screen: CatalogueScreen }) {
             <tbody>
               {screen.rows.map((row) => (
                 <Tr key={row.code}>
-                  <Td className="font-mono whitespace-nowrap text-text-strong">{row.code}</Td>
+                  <Td className="font-data whitespace-nowrap text-text-strong">{row.code}</Td>
                   <Td>
                     <span className="block font-semibold text-text-strong">{row.name}</span>
                     {row.description && (
-                      <span className="mt-0.5 block text-[11px] text-text-muted">
+                      <span className="mt-0.5 block text-[12.5px] text-text-muted">
                         {row.description}
                       </span>
                     )}
@@ -116,7 +146,7 @@ export function CatalogueScreenView({ screen }: { screen: CatalogueScreen }) {
             </tbody>
           </Table>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 font-mono text-[11px] text-text-faint uppercase">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 font-data text-[12.5px] text-text-faint uppercase">
             <span>
               Mostrando 1 a {screen.rows.length} de {screen.totalRows}
             </span>
@@ -129,10 +159,8 @@ export function CatalogueScreenView({ screen }: { screen: CatalogueScreen }) {
           className="xl:sticky xl:top-24"
           tag={<NormBadge state={screen.drawer.state} />}
         >
-          <p className="font-mono text-[12px] text-brand-ink">{screen.drawer.code}</p>
-          <p className="mt-1 mb-3 font-mono text-[10.5px] text-text-faint">
-            {screen.drawer.version}
-          </p>
+          <p className="font-data text-[13px] text-brand-ink">{screen.drawer.code}</p>
+          <p className="mt-1 mb-3 font-data text-[12px] text-text-faint">{screen.drawer.version}</p>
 
           {/* Only the first drawer tab has content in the mockup. The rest are
               rendered so the shape is honest about what the real screen holds,
@@ -143,8 +171,8 @@ export function CatalogueScreenView({ screen }: { screen: CatalogueScreen }) {
                 key={tab}
                 className={
                   index === 0
-                    ? 'text-[11.5px] font-semibold text-text-strong'
-                    : 'cursor-not-allowed text-[11.5px] font-semibold text-text-faint'
+                    ? 'text-[13px] font-semibold text-text-strong'
+                    : 'cursor-not-allowed text-[13px] font-semibold text-text-faint'
                 }
                 title={index === 0 ? undefined : 'Vista no diseñada todavía'}
               >
@@ -155,7 +183,7 @@ export function CatalogueScreenView({ screen }: { screen: CatalogueScreen }) {
 
           {screen.drawer.values && (
             <>
-              <p className="mb-2 font-mono text-[10px] tracking-[0.05em] text-text-faint uppercase">
+              <p className="mb-2 font-data text-[12px] tracking-[0.05em] text-text-faint uppercase">
                 {screen.drawer.valuesLabel}
               </p>
               <div
@@ -168,7 +196,7 @@ export function CatalogueScreenView({ screen }: { screen: CatalogueScreen }) {
                     key={value.label}
                     className="rounded-control border border-border bg-surface-sunk p-2.5 text-center"
                   >
-                    <p className="font-mono text-[9px] text-text-faint uppercase">{value.label}</p>
+                    <p className="font-data text-[9px] text-text-faint uppercase">{value.label}</p>
                     <p className="mt-1 font-display text-[15px] font-semibold tabular-nums text-text-strong">
                       {value.value}
                     </p>
@@ -181,7 +209,7 @@ export function CatalogueScreenView({ screen }: { screen: CatalogueScreen }) {
           {screen.drawer.rows.map((row) => (
             <div
               key={row.label}
-              className="flex items-center justify-between gap-4 border-b border-border py-2 text-[12px] last:border-b-0"
+              className="flex items-center justify-between gap-4 border-b border-border py-2 text-[13px] last:border-b-0"
             >
               <span className="text-text-muted">{row.label}</span>
               <span className="text-right font-semibold text-text-strong">{row.value}</span>
@@ -201,8 +229,8 @@ export function CatalogueScreenView({ screen }: { screen: CatalogueScreen }) {
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
           {screen.quickActions.map((action) => (
             <Card key={action.label} className="bg-surface-sunk p-3.5">
-              <p className="text-[12px] font-semibold text-text-strong">{action.label}</p>
-              <p className="mt-1 text-[10.5px] leading-snug text-text-muted">{action.note}</p>
+              <p className="text-[13px] font-semibold text-text-strong">{action.label}</p>
+              <p className="mt-1 text-[12px] leading-snug text-text-muted">{action.note}</p>
             </Card>
           ))}
         </div>

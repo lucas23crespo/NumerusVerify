@@ -61,11 +61,11 @@ export default function IntegracionesPage() {
                 <h2 className="font-display text-base font-semibold text-text-strong">
                   {integration.name}
                 </h2>
-                <p className="flex-1 text-[12.5px] leading-relaxed text-text-muted">
+                <p className="flex-1 text-[14px] leading-relaxed text-text-muted">
                   {integration.description}
                 </p>
                 <p className="flex items-center justify-between gap-3 border-t border-border pt-3">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold text-state-ok-ink">
+                  <span className="inline-flex items-center gap-1.5 font-data text-[12px] font-semibold text-state-ok-ink">
                     <CheckIcon width="11" height="11" />
                     Conectado
                   </span>

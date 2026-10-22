@@ -21,7 +21,7 @@ export function SubvencionTabs({ current }: { current: string }) {
       {SUBVENCION_TABS.map((tab) => {
         const active = tab.label === current;
         const base =
-          'rounded-capsule border px-3.5 py-1.5 text-[12px] font-semibold whitespace-nowrap transition-colors';
+          'rounded-capsule border px-3.5 py-1.5 text-[13px] font-semibold whitespace-nowrap transition-colors';
 
         if (active) {
           return (
@@ -76,38 +76,39 @@ const STRIP_COLUMNS: Record<number, string> = {
 /**
  * The metric row at the top of a screen.
  *
- * The accent is carried by a 3px rule on the left edge rather than the icon
- * plate the mockups use. The plates were decorative — every one of them held
- * the same generic glyph — so they cost 40px of width per card and said
- * nothing. The rule keeps the colour coding and gives the numbers the room.
+ * The accent is a dot beside the label, as in the approved home's indicator
+ * strip. Coloured left rules were retired with the CEO review: the home drops
+ * them everywhere, and a rule by itself is colour alone.
  */
 export function KpiStrip({ entries }: { entries: readonly KpiStripEntry[] }) {
   return (
     <div
       className={cn(
-        'mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3',
+        'mb-[18px] grid gap-[18px] sm:grid-cols-2 lg:grid-cols-3',
         STRIP_COLUMNS[entries.length] ?? 'xl:grid-cols-5',
       )}
     >
       {entries.map((entry) => {
         const tone = KPI_TONE[entry.tone];
         return (
-          <Card key={entry.label} lift className="relative overflow-hidden py-4 pr-4 pl-5">
-            <span
-              aria-hidden="true"
-              className="absolute inset-y-3 left-0 w-[3px] rounded-r-full"
-              style={{ background: entry.accent }}
-            />
+          <Card key={entry.label} lift className="px-[22px] py-5">
+            <p className="flex items-center gap-2 text-[14px] text-text-muted">
+              <i
+                aria-hidden="true"
+                className="inline-block size-[7px] shrink-0 rounded-full"
+                style={{ background: entry.accent }}
+              />
+              {entry.label}
+            </p>
             <p
               className={cn(
-                'font-display text-[22px] leading-tight font-semibold tracking-[-0.02em] tabular-nums',
+                'mt-2 font-display text-[28px] leading-tight font-medium tracking-[-1px] tabular-nums',
                 tone.value,
               )}
             >
               {entry.value}
             </p>
-            <p className="mt-1 text-[12px] text-text-muted">{entry.label}</p>
-            <p className={cn('mt-1 font-mono text-[10px]', tone.note)}>{entry.note}</p>
+            <p className={cn('mt-1.5 text-[13px]', tone.note)}>{entry.note}</p>
           </Card>
         );
       })}
@@ -135,7 +136,7 @@ export function RuleNote({
   return (
     <p
       className={cn(
-        'mt-3 rounded-control border p-3 text-[11.5px] leading-relaxed',
+        'mt-3 rounded-control border p-3 text-[13px] leading-relaxed',
         tone === 'warning'
           ? 'border-state-warning/40 bg-state-warning-wash text-text'
           : 'border-border bg-surface-sunk text-text-muted',
@@ -156,10 +157,15 @@ export function RuleNote({
   );
 }
 
+/*
+ * Solid fills with white text. `warning` uses the critical orange too: the
+ * moderate light orange cannot carry white text at a readable contrast, and
+ * the cell's figure already says how large the gap is.
+ */
 const DIFF_TONE = {
-  ok: 'border-state-ok/40 bg-state-ok-wash text-state-ok-ink',
-  warning: 'border-state-warning/40 bg-state-warning-wash text-state-warning-ink',
-  error: 'border-state-error/40 bg-state-error-wash text-state-error-ink',
+  ok: 'border-transparent bg-[image:var(--fill-ok-soft)] text-white',
+  warning: 'border-transparent bg-[image:var(--fill-alert-soft)] text-white',
+  error: 'border-transparent bg-[image:var(--fill-alert-soft)] text-white',
 } as const;
 
 /**
@@ -185,7 +191,11 @@ export function CompareThree({
   labels?: readonly [string, string, string];
 }) {
   const cells = [
-    { label: labels[0], value: verify, className: 'border-brand bg-brand-wash text-brand-ink' },
+    {
+      label: labels[0],
+      value: verify,
+      className: 'border-transparent bg-[image:var(--fill-brand-soft)] text-white',
+    },
     {
       label: labels[1],
       value: mineduc,
@@ -199,12 +209,14 @@ export function CompareThree({
       {cells.map((cell) => (
         <div
           key={cell.label}
-          className={cn('rounded-control border p-3 text-center', cell.className)}
+          className={cn('rounded-[14px] border px-3 py-3.5 text-center', cell.className)}
         >
-          <p className="font-mono text-[9px] tracking-[0.06em] uppercase opacity-80">
+          <p className="text-[11.5px] font-semibold tracking-[1px] uppercase opacity-90">
             {cell.label}
           </p>
-          <p className="mt-1.5 font-display text-[18px] font-semibold tabular-nums">{cell.value}</p>
+          <p className="mt-1 font-display text-[22px] font-semibold tracking-[-0.4px] tabular-nums">
+            {cell.value}
+          </p>
         </div>
       ))}
     </div>
@@ -222,7 +234,7 @@ export function DrawerRow({
   tone?: 'ok' | undefined;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-border py-2 text-[12px] last:border-b-0">
+    <div className="flex items-center justify-between gap-4 border-b border-border py-2 text-[13px] last:border-b-0">
       <span className="text-text-muted">{label}</span>
       <span
         className={cn('font-semibold', tone === 'ok' ? 'text-state-ok-ink' : 'text-text-strong')}
@@ -247,7 +259,7 @@ export function CellBadge({ badge, tone }: { badge: string; tone: string }) {
   return (
     <span
       className={cn(
-        'inline-block rounded-micro px-2 py-0.5 font-mono text-[9.5px] font-semibold tracking-[0.03em]',
+        'inline-block rounded-micro px-2 py-0.5 font-data text-[11.5px] font-semibold tracking-[0.03em]',
         CELL_BADGE[tone] ?? CELL_BADGE['off'],
       )}
     >

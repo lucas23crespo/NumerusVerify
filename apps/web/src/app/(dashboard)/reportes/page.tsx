@@ -6,12 +6,14 @@ import { CardChoiceGroup, PillGroup, Toggle } from '@/components/ui/choice';
 import { Field, Select, TextInput } from '@/components/ui/form';
 import { ArrowRightIcon, CheckIcon, DocumentIcon, WarningIcon } from '@/components/ui/icons';
 import { Table, Td, Th, Tr } from '@/components/ui/table';
+import { colegiosOf, PORTAL_SOSTENEDOR_ID } from '@/lib/cartera';
 import {
   GENERATED_REPORTS,
   REPORT_TYPES,
   SCHEDULED_REPORTS,
   VOUCHER_PREVIEW,
 } from '@/lib/demo-data';
+import { colegioLabel } from '@/lib/tenant';
 
 export const metadata: Metadata = { title: 'Reportes avanzados — Numerus Verify' };
 
@@ -26,6 +28,9 @@ const SCHEDULE_TONE = {
   warning: 'bg-state-warning-wash text-state-warning',
   neutral: 'bg-surface-hover text-text-muted',
 } as const;
+
+/** The Portal's own colegios — the only ones a sostenedor can report on. */
+const PORTAL_COLEGIOS = colegiosOf(PORTAL_SOSTENEDOR_ID);
 
 export default function ReportesPage() {
   return (
@@ -65,12 +70,12 @@ export default function ReportesPage() {
                 <TextInput
                   aria-label="Fecha de inicio"
                   defaultValue="01-07-2026"
-                  className="font-mono text-xs"
+                  className="font-data text-xs"
                 />
                 <TextInput
                   aria-label="Fecha de término"
                   defaultValue="31-07-2026"
-                  className="font-mono text-xs"
+                  className="font-data text-xs"
                 />
               </div>
             </Field>
@@ -79,16 +84,19 @@ export default function ReportesPage() {
               <PillGroup
                 label="Subvenciones a incluir"
                 mode="multiple"
-                options={['SEP', 'PIE', 'FICOM', 'Regular']}
+                options={['Base', 'SEP', 'PIE', 'Gratuidad', 'FICOM']}
                 defaultSelected={['SEP', 'PIE']}
               />
             </Field>
 
             <Field label="Colegios" htmlFor="report-schools">
-              <Select id="report-schools" defaultValue="Todos los colegios (850)">
-                <option>Todos los colegios (850)</option>
-                <option>Por región</option>
-                <option>Selección manual...</option>
+              <Select id="report-schools" defaultValue="todos">
+                <option value="todos">Todos los colegios ({PORTAL_COLEGIOS.length})</option>
+                {PORTAL_COLEGIOS.map((col) => (
+                  <option key={col.rbd} value={col.rbd}>
+                    {colegioLabel(col)}
+                  </option>
+                ))}
               </Select>
             </Field>
 
@@ -121,11 +129,11 @@ export default function ReportesPage() {
                   <p className="font-display text-base font-semibold text-text-strong">
                     Numerus Verify
                   </p>
-                  <p className="mt-0.5 text-[11px] text-text-muted">
+                  <p className="mt-0.5 text-[12.5px] text-text-muted">
                     Propuesta de voucher contable
                   </p>
                 </div>
-                <p className="text-right font-mono text-[10px] leading-relaxed text-text-muted">
+                <p className="text-right font-data text-[12px] leading-relaxed text-text-muted">
                   N° PROPUESTA: {VOUCHER_PREVIEW.numero}
                   <br />
                   GENERADO: {VOUCHER_PREVIEW.generado}
@@ -134,7 +142,7 @@ export default function ReportesPage() {
                 </p>
               </div>
 
-              <dl className="text-[12px]">
+              <dl className="text-[13px]">
                 {[
                   { label: 'Glosa', value: VOUCHER_PREVIEW.glosa },
                   { label: 'Fecha del asiento', value: VOUCHER_PREVIEW.fecha },
@@ -162,7 +170,7 @@ export default function ReportesPage() {
                   <tbody>
                     {VOUCHER_PREVIEW.lines.map((line) => (
                       <Tr key={line.cuenta}>
-                        <Td className="font-mono text-[11.5px]">{line.cuenta}</Td>
+                        <Td className="font-data text-[13px]">{line.cuenta}</Td>
                         <Td numeric className={line.debe === '—' ? 'text-text-muted' : undefined}>
                           {line.debe}
                         </Td>
@@ -175,9 +183,9 @@ export default function ReportesPage() {
                 </Table>
               </div>
 
-              <p className="mt-3 flex items-center justify-between gap-4 text-[12px]">
+              <p className="mt-3 flex items-center justify-between gap-4 text-[13px]">
                 <span className="font-bold text-text">Total cuadrado</span>
-                <span className="flex items-center gap-1.5 font-mono tabular-nums text-state-ok-ink">
+                <span className="flex items-center gap-1.5 font-data tabular-nums text-state-ok-ink">
                   {VOUCHER_PREVIEW.total}
                   <CheckIcon width="13" height="13" />
                 </span>
@@ -193,8 +201,8 @@ export default function ReportesPage() {
                   <ArrowRightIcon width="14" height="14" className="text-white" />
                 </span>
                 <div>
-                  <p className="text-[12.5px] font-bold text-text-strong">Numerus Finanzas</p>
-                  <p className="mt-px flex items-center gap-1.5 font-mono text-[10.5px] text-state-ok-ink">
+                  <p className="text-[14px] font-bold text-text-strong">Numerus Finanzas</p>
+                  <p className="mt-px flex items-center gap-1.5 font-data text-[12px] text-state-ok-ink">
                     <CheckIcon width="10" height="10" />
                     Conectado
                   </p>
@@ -231,7 +239,7 @@ export default function ReportesPage() {
                     </Td>
                     <Td>
                       <span
-                        className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold"
+                        className="flex items-center gap-1.5 font-data text-[12px] font-semibold"
                         style={{ color: report.color }}
                       >
                         <span
@@ -272,10 +280,10 @@ export default function ReportesPage() {
                         <Icon width="16" height="16" />
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate text-[13px] font-semibold text-text-strong">
+                        <p className="truncate text-[14px] font-semibold text-text-strong">
                           {schedule.nombre}
                         </p>
-                        <p className="mt-0.5 font-mono text-[10px] tracking-[0.06em] text-text-muted">
+                        <p className="mt-0.5 font-data text-[12px] tracking-[0.06em] text-text-muted">
                           {schedule.frecuencia}
                         </p>
                       </div>

@@ -92,7 +92,7 @@ export function ProjectionChart({
           y="18"
           fontSize="10"
           fill="var(--color-text-muted)"
-          fontFamily="var(--font-mono)"
+          fontFamily="var(--font-data)"
         >
           PROYECCIÓN →
         </text>
@@ -154,7 +154,7 @@ export function ProjectionChart({
             y="240"
             fontSize="11"
             fill="var(--color-text-muted)"
-            fontFamily="var(--font-mono)"
+            fontFamily="var(--font-data)"
             textAnchor={index === 0 ? 'start' : index === labels.length - 1 ? 'end' : 'middle'}
           >
             {label}
@@ -194,7 +194,7 @@ function LegendItem({
         : `repeating-linear-gradient(90deg, ${color} 0 3px, transparent 3px 6px)`;
 
   return (
-    <li className="flex items-center gap-2 font-mono text-xs text-text-muted">
+    <li className="flex items-center gap-2 font-data text-xs text-text-muted">
       <span aria-hidden="true" className="h-0.5 w-5 rounded-full" style={{ background }} />
       {children}
     </li>
