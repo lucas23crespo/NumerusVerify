@@ -1,16 +1,16 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { DM_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { THEME_SCRIPT, ThemeProvider } from '@/components/shell/theme';
 import './globals.css';
 
-// ONE webfont for the entire product. Inter carries every text role AND every
-// datum — the datum role is separated by tabular figures, weight and tracking,
-// not by a second family. Self-hosted by next/font: no request to Google at
+// ONE webfont for the entire product. DM Sans, the face of the approved home,
+// carries every text role AND every datum — the datum role is separated by
+// tabular figures, weight and tracking, not by a second family. Self-hosted by next/font: no request to Google at
 // runtime, no layout shift. Real code (`code`, `pre`) uses the platform's own
 // monospace, which costs zero bytes. Do not add a second family here without
 // re-reading the typography contract in `globals.css`.
-const inter = Inter({
+const dmSans = DM_Sans({
   subsets: ['latin'],
   variable: '--font-ui-face',
   display: 'swap',
@@ -26,7 +26,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // `suppressHydrationWarning` is scoped to this one element on purpose: the
     // pre-paint script below mutates `data-theme` on it, so the server markup
     // and the hydrated DOM legitimately differ here and nowhere else.
-    <html lang="es" data-theme="dark" suppressHydrationWarning className={`${inter.variable}`}>
+    <html lang="es" data-theme="light" suppressHydrationWarning className={`${dmSans.variable}`}>
       <head>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a blocking
             inline script is the only way to set the theme before first paint;

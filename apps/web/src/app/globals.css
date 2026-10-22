@@ -48,17 +48,23 @@
    * — `--color-brand-lift` is used instead: same hue, the luminance the dark
    * canvas needs.
    */
-  --color-brand: #2563eb;
-  --color-brand-deep: #1d4ed8;
-  --color-brand-lift: #3b82f6;
-  --color-brand-soft: #60a5fa;
-  --color-brand-tint: #bfdbfe;
+  --color-brand: #2057ed;
+  --color-brand-deep: #1748ce;
+  --color-brand-lift: #4a7dff;
+  --color-brand-soft: #7d9fff;
+  --color-brand-tint: #c9d7ff;
 
   /* --- semantic state ----------------------------------------------- */
   /* Every state MUST also carry an icon and a label. Never colour alone. */
-  --color-state-ok: #22c55e;
-  --color-state-warning: #f59e0b;
-  --color-state-error: #ef4444;
+  /*
+   * NO RED. The approved home (CEO review, 2026-10-19) carries alerts in
+   * orange: `error` is the critical orange, `warning` the moderate light
+   * orange. The token names stay — they are roles, and every screen already
+   * reads them — only the paint changes.
+   */
+  --color-state-ok: #1f9d6b;
+  --color-state-warning: #f3bd86;
+  --color-state-error: #dd7426;
   --color-state-pending: #38bdf8;
   --color-state-neutral: #8b8b8b;
 
@@ -86,10 +92,11 @@
 
   /* --- radii -------------------------------------------------------- */
   /* Compact, developer-ergonomic. Pills are for badges only, never buttons. */
-  --radius-micro: 4px;
-  --radius-control: 8px;
-  --radius-card: 12px;
-  --radius-panel: 16px;
+  /* Soft and round, as in the approved home: 24px cards, capsule buttons. */
+  --radius-micro: 6px;
+  --radius-control: 12px;
+  --radius-card: 20px;
+  --radius-panel: 24px;
   --radius-capsule: 9999px;
 
   /* --- elevation ---------------------------------------------------- */
@@ -101,27 +108,19 @@
    */
   --shadow-raise: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px -12px rgb(0 0 0 / 0.18);
   --shadow-float: 0 12px 32px -8px rgb(0 0 0 / 0.28), 0 2px 8px -2px rgb(0 0 0 / 0.16);
-  --shadow-brand: 0 8px 24px -10px rgb(37 99 235 / 0.65);
+  --shadow-brand: 0 6px 16px rgb(32 87 237 / 0.19);
 
   /* --- typography --------------------------------------------------- */
   /*
-   * ONE webfont in the whole product: Inter. There is no second family, and
-   * adding one is a decision that has now been made and reverted twice.
+   * ONE webfont in the whole product: DM Sans, the face of the approved home.
+   * There is no second family, and adding one is a decision that has now been
+   * made and reverted twice.
    *
    * What used to be a monospace face is now a ROLE, not a family. A datum —
    * rbd, montos, fechas, porcentajes, ids — is marked as a datum by TABULAR
-   * FIGURES, weight and tracking, which is the only part of a mono that this
-   * product actually needed. Measured on the served font: proportional Inter
-   * renders `111111` at 97.62px and `000000` at 151.41px, so a money column
-   * does NOT align without `tnum`. With tabular figures both are 155.63px.
-   * That is why `--font-data` is a utility that carries the feature with it,
-   * and not just a family token — a family alone would silently lose the
-   * alignment that the mono was there to provide.
-   *
-   * NOTE: Google Fonts serves Inter with `zero`, `cv01` and `ss02` STRIPPED.
-   * A slashed zero is therefore not available, verified by rendering. Do not
-   * add `font-feature-settings: "zero"` here expecting a slashed zero — it is
-   * silently ignored. Getting one means self-hosting Inter from rsms.me.
+   * FIGURES, weight and tracking. Proportional figures do not align in a money
+   * column, which is why `--font-data` is a utility that carries `tnum` with
+   * it, and not just a family token.
    *
    * Display and UI share the family — the roles differ by weight, size and
    * tracking — but stay separate tokens so a display face could be swapped in
@@ -146,45 +145,45 @@
  * separating. Widening them makes every panel look like a button.
  */
 @theme {
-  --color-canvas: #08080f;
-  --color-canvas-sunk: #050509;
-  --color-surface: #0f0f18;
-  --color-surface-raised: #16161f;
-  --color-surface-hover: #1d1d28;
-  --color-surface-sunk: #0a0a12;
+  --color-canvas: #0c1220;
+  --color-canvas-sunk: #090e19;
+  --color-surface: #172236;
+  --color-surface-raised: #1b273c;
+  --color-surface-hover: #1e2b41;
+  --color-surface-sunk: #131c2d;
 
-  --color-border: #22222e;
-  --color-border-strong: #2e2e3d;
-  --color-border-focus: #3b82f6;
+  --color-border: #2a3950;
+  --color-border-strong: #364866;
+  --color-border-focus: #4a7dff;
 
   /* Chart chrome — gridlines and axis rules. A surface-family token, so it is
      one of the few things inside a chart that DOES flip with the theme: a grid
      is drawn on the page, not on the data. The series colours above never do. */
-  --color-grid: #1a1a24;
-  --color-grid-strong: #2a2a38;
+  --color-grid: #223047;
+  --color-grid-strong: #2f405c;
 
   --color-text-strong: #ffffff;
-  --color-text: #efefef;
-  --color-text-muted: #9a9aa8;
-  --color-text-faint: #6b6b7a;
+  --color-text: #f1f5ff;
+  --color-text-muted: #a0aec6;
+  --color-text-faint: #75839c;
   --color-text-on-brand: #ffffff;
 
   /* The fill behind a state chip — the state colour at low alpha, so one
      token per state covers chip, dot and left rule. */
-  --color-state-ok-wash: rgb(34 197 94 / 0.14);
-  --color-state-warning-wash: rgb(245 158 11 / 0.14);
-  --color-state-error-wash: rgb(239 68 68 / 0.14);
+  --color-state-ok-wash: rgb(31 157 107 / 0.18);
+  --color-state-warning-wash: #352d26;
+  --color-state-error-wash: #33281f;
   --color-state-pending-wash: rgb(56 189 248 / 0.14);
-  --color-brand-wash: rgb(59 130 246 / 0.16);
+  --color-brand-wash: #233859;
 
   /* Text sitting ON a wash. On dark the state hue is already bright enough to
      read; on light it has to be darkened, which is why this is a token and not
      just the state colour reused. */
-  --color-state-ok-ink: #4ade80;
-  --color-state-warning-ink: #fbbf24;
-  --color-state-error-ink: #f87171;
+  --color-state-ok-ink: #5fd3a2;
+  --color-state-warning-ink: #f2bd83;
+  --color-state-error-ink: #f5b27a;
   --color-state-pending-ink: #7dd3fc;
-  --color-brand-ink: #93c5fd;
+  --color-brand-ink: #7d9fff;
 }
 
 /*
@@ -196,47 +195,47 @@
  * surface or a text token.
  */
 [data-theme="light"] {
-  --color-canvas: #f4f4f7;
-  --color-canvas-sunk: #ebebf0;
+  --color-canvas: #f2f4f8;
+  --color-canvas-sunk: #e9edf3;
   --color-surface: #ffffff;
   --color-surface-raised: #ffffff;
-  --color-surface-hover: #f2f2f6;
-  --color-surface-sunk: #fafafb;
+  --color-surface-hover: #f6f7f9;
+  --color-surface-sunk: #f6f7f9;
 
-  --color-border: #e4e4ea;
-  --color-border-strong: #d3d3dc;
-  --color-border-focus: #2563eb;
+  --color-border: #e6e9f0;
+  --color-border-strong: #d2d8e4;
+  --color-border-focus: #2057ed;
 
-  --color-grid: #ececf1;
-  --color-grid-strong: #d8d8e0;
+  --color-grid: #edf0f5;
+  --color-grid-strong: #dde2eb;
 
-  --color-text-strong: #08080f;
-  --color-text: #22222c;
-  --color-text-muted: #62626f;
-  --color-text-faint: #8b8b8b;
+  --color-text-strong: #0e1420;
+  --color-text: #171b24;
+  --color-text-muted: #6c7383;
+  --color-text-faint: #8d93a1;
   --color-text-on-brand: #ffffff;
 
-  --color-state-ok-wash: rgb(34 197 94 / 0.12);
-  --color-state-warning-wash: rgb(245 158 11 / 0.16);
-  --color-state-error-wash: rgb(239 68 68 / 0.1);
+  --color-state-ok-wash: #e6f5ee;
+  --color-state-warning-wash: #fdf3e8;
+  --color-state-error-wash: #fdf1e6;
   --color-state-pending-wash: rgb(56 189 248 / 0.14);
-  --color-brand-wash: rgb(37 99 235 / 0.08);
+  --color-brand-wash: #edf2ff;
 
   /* Darkened so small text on a pale wash still clears AA. The dark theme's
      #4ade80 measures 1.9:1 on this fill — a fail — which is exactly why these
      are separate tokens rather than `--color-state-ok` reused. */
-  --color-state-ok-ink: #15803d;
-  --color-state-warning-ink: #a16207;
-  --color-state-error-ink: #b91c1c;
+  --color-state-ok-ink: #157a52;
+  --color-state-warning-ink: #a85f1f;
+  --color-state-error-ink: #a8561a;
   --color-state-pending-ink: #0369a1;
-  --color-brand-ink: #1d4ed8;
+  --color-brand-ink: #2057ed;
 
   /* A shadow tuned for black-on-white loses its shape on white-on-black and
      vice versa; the light theme takes a slightly deeper cast because there is
      no ambient darkness to help it. */
-  --shadow-raise: 0 1px 2px rgb(16 16 32 / 0.04), 0 8px 24px -14px rgb(16 16 32 / 0.16);
+  --shadow-raise: 0 4px 24px rgb(36 56 88 / 0.04);
   --shadow-float: 0 16px 40px -12px rgb(16 16 32 / 0.16), 0 2px 8px -2px rgb(16 16 32 / 0.08);
-  --shadow-brand: 0 8px 24px -10px rgb(37 99 235 / 0.35);
+  --shadow-brand: 0 6px 16px rgb(32 87 237 / 0.19);
 }
 
 /*
@@ -247,7 +246,25 @@
   /* The brand gradient from the palette sheet: black → deep → vivid →
      periwinkle. Used on the logo mark, the sign-in hero and nothing else.
      It is the same in both themes — it is a graphic, not a surface. */
-  --brand-gradient: linear-gradient(135deg, #1d4ed8 0%, #2563eb 48%, #60a5fa 100%);
+  --brand-gradient: linear-gradient(135deg, #1748ce 0%, #2057ed 48%, #7d9fff 100%);
+
+  /* The hero card of the approved home: deep navy → brand → violet, lit from
+     two corners. A graphic, identical in both themes. */
+  --hero-gradient:
+    radial-gradient(ellipse at 100% 105%, #8b7dff 0%, transparent 45%),
+    radial-gradient(ellipse at 82% -5%, #4f8dff 0%, transparent 50%),
+    linear-gradient(130deg, #0a2275 0%, #2057ed 52%, #4a3fe6 100%);
+
+  /* The dark panel behind the coverage gauge — dark in BOTH themes, like the
+     sidebar. Text on it is always light. */
+  --ink-panel: #0e192d;
+  --ink-panel-line: rgb(255 255 255 / 0.08);
+
+  /* The black sidebar, fixed across themes. */
+  --sidebar-bg: #171b24;
+  --sidebar-line: #303644;
+  --sidebar-text: #e9edf6;
+  --sidebar-muted: #9aa3b5;
   --brand-gradient-wide: linear-gradient(
     120deg,
     #000000 0%,
@@ -260,11 +277,11 @@
      than a flash, short enough not to feel like a page load. */
   --theme-swap: 180ms;
 
-  color-scheme: dark;
+  color-scheme: light;
 }
 
-[data-theme="light"] {
-  color-scheme: light;
+[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 /*
@@ -427,7 +444,10 @@
   }
 
   body {
-    background-color: var(--color-canvas);
+    /* The one soft blue glow from the approved home, top right. */
+    background:
+      radial-gradient(ellipse at 70% 0%, rgb(32 87 237 / 0.1), transparent 55%) no-repeat,
+      var(--color-canvas);
     color: var(--color-text);
     font-family: var(--font-ui);
     min-height: 100vh;
