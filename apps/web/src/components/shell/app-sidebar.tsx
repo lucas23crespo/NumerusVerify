@@ -196,15 +196,17 @@ const ROW_CURRENT = 'bg-brand text-white shadow-[inset_0_1px_0_#ffffff26,0_6px_1
 
 function AccordionTree({ tree, isActive, pathname }: TreeProps) {
   /**
-   * Which groups the user opened by hand, and on which route. The route's own
-   * group is always open on top of this; arriving somewhere new discards the
-   * hand-opened set, so the rail never hides the page you just navigated to.
+   * Groups the user opened or closed by hand, and on which route. By default
+   * only the route's own group is open; a click overrides that either way —
+   * including closing the active group, which used to be forced open and made
+   * its chevron do nothing. Arriving somewhere new discards the overrides, so
+   * the rail opens on the page you just navigated to.
    */
-  const [manual, setManual] = useState<{ path: string; open: readonly string[] }>({
+  const [manual, setManual] = useState<{ path: string; open: Readonly<Record<string, boolean>> }>({
     path: pathname,
-    open: [],
+    open: {},
   });
-  const opened = manual.path === pathname ? manual.open : [];
+  const overrides = manual.path === pathname ? manual.open : {};
 
   return (
     <ul className="flex flex-col gap-1">
@@ -228,7 +230,7 @@ function AccordionTree({ tree, isActive, pathname }: TreeProps) {
           );
         }
 
-        const open = active || opened.includes(group.label);
+        const open = overrides[group.label] ?? active;
         const panelId = `nav-${group.label.toLowerCase().replace(/[^a-z]+/g, '-')}`;
         const badge = groupBadge(group);
 
@@ -239,12 +241,7 @@ function AccordionTree({ tree, isActive, pathname }: TreeProps) {
               aria-expanded={open}
               aria-controls={panelId}
               onClick={() =>
-                setManual({
-                  path: pathname,
-                  open: opened.includes(group.label)
-                    ? opened.filter((label) => label !== group.label)
-                    : [...opened, group.label],
-                })
+                setManual({ path: pathname, open: { ...overrides, [group.label]: !open } })
               }
               className={cn(ROW, 'cursor-pointer', active ? 'text-white' : ROW_IDLE)}
             >
