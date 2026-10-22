@@ -37,9 +37,6 @@ const GUARANTEES = [
   { icon: ShieldIcon, label: 'Aprobación humana registrada' },
 ] as const;
 
-/** Decorative bar heights for the hero, in % — a shape, not data. */
-const BARS = [52, 58, 63, 67, 72, 80] as const;
-
 const INPUT =
   'min-h-12 w-full rounded-[12px] border border-border bg-surface px-3.5 text-[15px] text-text ' +
   'transition-colors placeholder:text-text-faint focus:border-brand focus:outline-none';
@@ -291,32 +288,9 @@ export function SignInPage({
                 ))}
               </ul>
 
-              {/* The stacked bars of the hero, as an ornament: no axis, no
-                  figures — a picture of the product, not a claim about data. */}
-              <div
-                aria-hidden="true"
-                className="mt-10 flex min-h-[160px] max-h-[320px] flex-1 items-end gap-4 px-1 pb-6"
-              >
-                {BARS.map((height, index) => (
-                  <span
-                    key={height}
-                    className={cn(
-                      'flex flex-1 flex-col overflow-hidden rounded-[8px]',
-                      index === BARS.length - 1 ? 'opacity-100' : 'opacity-60',
-                    )}
-                    style={{ height: `${height}%` }}
-                  >
-                    <span className="flex-[1.2] bg-[#9ff0c9]" />
-                    <span className="mt-0.5 flex-[1.4] bg-[#c7acff]" />
-                    <span className="mt-0.5 flex-[2.4] bg-[#8edcff]" />
-                    <span className="mt-0.5 flex-[5] bg-white" />
-                  </span>
-                ))}
-              </div>
-
               <div
                 style={{ animationDelay: '620ms' }}
-                className="animate-element rounded-[18px] border border-[#ffffff26] bg-[#0a1a55]/45 p-6 backdrop-blur-md"
+                className="animate-element mt-auto rounded-[18px] border border-[#ffffff26] bg-[#0a1a55]/45 p-6 backdrop-blur-md"
               >
                 <p className="flex items-center gap-2 text-[12px] font-semibold tracking-[1.4px] text-[#d3defc] uppercase">
                   <ShieldIcon width="15" height="15" aria-hidden="true" />
