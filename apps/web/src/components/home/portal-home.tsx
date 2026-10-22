@@ -58,11 +58,13 @@ import { ScopedTable } from './scoped-table';
 
 /** Series colours on the blue gradient, shared by both Homes. */
 export const HERO_COLORS = {
+  // One cool pastel family, so the stack reads as one product rather than a
+  // rainbow, and every tone clears 3:1 against the blue gradient behind it.
   base: '#ffffff',
-  sep: '#8edcff',
-  pie: '#c7acff',
-  gratuidad: '#9ff0c9',
-  ficom: '#ffd29a',
+  sep: '#a8e6ff',
+  pie: '#d4c6ff',
+  gratuidad: '#ffc9e6',
+  ficom: '#ffe2a8',
 } as const;
 
 /** The five components of the financing chart, for any set of colegios. */

@@ -38,6 +38,7 @@ export function HeroBars({
 }) {
   const [range, setRange] = useState<6 | 3>(6);
   const [focus, setFocus] = useState<{ month: number; key: string } | null>(null);
+  const [highlight, setHighlight] = useState<string | null>(null);
 
   const current = MONTHS.length - 1;
   const totals = MONTHS.map((_, m) => series.reduce((acc, s) => acc + (s.values[m] ?? 0), 0));
@@ -115,9 +116,14 @@ export function HeroBars({
             <li
               key={s.key}
               title={s.disabledReason}
+              onPointerEnter={() => !s.disabledReason && setHighlight(s.key)}
+              onPointerLeave={() => setHighlight(null)}
               className={cn(
-                'flex min-w-[92px] flex-col rounded-[14px] border border-[#ffffff1f] bg-[#ffffff12] px-3 py-[7px]',
+                'flex min-w-[92px] flex-col rounded-[14px] border px-3 py-[7px] transition-colors',
                 'max-md:min-w-0 max-md:flex-1',
+                highlight === s.key
+                  ? 'border-[#ffffff59] bg-[#ffffff26]'
+                  : 'border-[#ffffff1f] bg-[#ffffff12]',
                 s.disabledReason && 'opacity-55',
               )}
             >
@@ -152,11 +158,20 @@ export function HeroBars({
             {MONTHS[start]} — {MONTHS[current]} 2026
           </span>
         </div>
-        <Bars series={series} totals={totals} start={start} current={current} onFocus={setFocus} />
+        <Bars
+          series={series}
+          totals={totals}
+          start={start}
+          current={current}
+          highlight={highlight}
+          onFocus={setFocus}
+        />
         <div className="mt-auto flex flex-wrap justify-between gap-3.5 border-t border-[#ffffff1f] pt-2.5 text-[13px] text-[#c9d5f5]">
           <span>{note}</span>
           <span aria-live="polite" className="max-md:hidden">
-            {readout ?? 'Pasa el cursor sobre una barra para ver su monto'}
+            {/* The tooltip shows the figure; this line only announces it. */}
+            <span className="sr-only">{readout}</span>
+            Pasa el cursor sobre una barra para ver su monto
           </span>
         </div>
       </div>
@@ -164,36 +179,59 @@ export function HeroBars({
   );
 }
 
+/** Smallest height a non-zero segment is drawn at, in chart units. */
+const MIN_SEGMENT = 7;
+
+type Hover = { month: number; key: string; x: number; y: number };
+
 function Bars({
   series,
   totals,
   start,
   current,
+  highlight,
   onFocus,
 }: {
   series: readonly HeroSeries[];
   totals: readonly number[];
   start: number;
   current: number;
+  /** A series hovered in the legend: the others fade back. */
+  highlight: string | null;
   onFocus: (focus: { month: number; key: string } | null) => void;
 }) {
+  const [hover, setHover] = useState<Hover | null>(null);
   const W = 620;
-  const H = 200;
-  const top = 24;
-  const base = H - 30;
+  const H = 210;
+  const top = 26;
+  const base = H - 32;
   const left = 8;
   const right = W - 8;
   const months = MONTHS.slice(start);
   const max = Math.max(...totals.slice(start), 1);
   const scale = (base - top) / max;
   const band = (right - left) / months.length;
-  const barW = Math.min(64, band * 0.5);
+  const barW = Math.min(66, band * 0.52);
+  const gap = 2;
+
+  const hovered = hover ? series.find((s) => s.key === hover.key) : undefined;
+  const hoveredValue = hover && hovered ? (hovered.values[hover.month] ?? 0) : 0;
+  const hoveredTotal = hover ? (totals[hover.month] ?? 0) : 0;
+
+  function enter(event: React.PointerEvent, month: number, key: string) {
+    setHover({ month, key, x: event.clientX, y: event.clientY });
+    onFocus({ month, key });
+  }
+
+  function leave() {
+    setHover(null);
+    onFocus(null);
+  }
 
   return (
     <>
-      {/* The chart is a picture for sighted pointer users; the same figures are
-        in the table below for everyone else, which beats making forty
-        rectangles focusable. */}
+      {/* The chart is a picture for pointer users; the same figures are in this
+          table for keyboard and screen-reader users. */}
       <table className="sr-only">
         <caption>Monto mensual por componente, en UF</caption>
         <thead>
@@ -221,11 +259,12 @@ function Bars({
           ))}
         </tbody>
       </table>
+
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="h-auto w-full overflow-visible"
         aria-hidden="true"
-        onMouseLeave={() => onFocus(null)}
+        onPointerLeave={leave}
       >
         {[0.25, 0.5, 0.75].map((f) => (
           <line
@@ -234,7 +273,7 @@ function Bars({
             x2={right}
             y1={base - (base - top) * f}
             y2={base - (base - top) * f}
-            stroke="#ffffff22"
+            stroke="#ffffff26"
             strokeDasharray="2 5"
           />
         ))}
@@ -242,48 +281,82 @@ function Bars({
           const m = start + i;
           const x = left + i * band + band / 2 - barW / 2;
           const isCurrent = m === current;
+          const columnHovered = hover?.month === m;
+          const dimmed = hover !== null && !columnHovered;
+          const barH = (totals[m] ?? 0) * scale;
+
+          // Proportional heights, except that a non-zero segment is never drawn
+          // thinner than MIN_SEGMENT — otherwise FICOM neto (≈2 % of a month)
+          // renders as a hairline that reads as a glitch. The difference is
+          // taken from the tallest segment, so the bar keeps its true total
+          // height, and the exact figures are in the tooltip and the table.
+          const live = series.filter((s) => !s.disabledReason && (s.values[m] ?? 0) > 0);
+          const raw = live.map((s) => (s.values[m] ?? 0) * scale);
+          const lifted = raw.map((h) => Math.max(h, MIN_SEGMENT));
+          const excess = lifted.reduce((a, b) => a + b, 0) - barH;
+          const tallest = raw.indexOf(Math.max(...raw));
+          if (tallest >= 0 && excess > 0) lifted[tallest] = (lifted[tallest] ?? 0) - excess;
+
           let y = base;
-          const segments = series
-            .filter((s) => !s.disabledReason && (s.values[m] ?? 0) > 0)
-            .map((s) => {
-              const h = (s.values[m] ?? 0) * scale;
-              y -= h;
-              return { s, y, h };
-            });
-          const totalY = base - (totals[m] ?? 0) * scale;
+          const segments = live.map((s, k) => {
+            const h = lifted[k] ?? 0;
+            y -= h;
+            return { s, y, h };
+          });
+          const totalY = base - barH;
           const clipId = `hero-clip-${m}`;
+
           return (
-            <g key={label} className="group">
+            <g key={label}>
               <clipPath id={clipId}>
-                <rect x={x} y={totalY} width={barW} height={base - totalY} rx={7} />
+                <rect x={x} y={totalY} width={barW} height={barH} rx={8} />
               </clipPath>
+              {/* A soft column behind the hovered month, as in the mockup. */}
+              {columnHovered && (
+                <rect
+                  x={x - 10}
+                  y={top - 18}
+                  width={barW + 20}
+                  height={base - top + 18}
+                  rx={12}
+                  fill="#ffffff14"
+                />
+              )}
               <g
                 clipPath={`url(#${clipId})`}
-                className={cn(
-                  'transition-opacity',
-                  isCurrent ? 'opacity-100' : 'opacity-[0.62] group-hover:opacity-100',
-                )}
+                className="transition-opacity duration-150"
+                opacity={dimmed ? 0.55 : isCurrent || columnHovered ? 1 : 0.86}
               >
-                {segments.map(({ s, y: sy, h }) => (
-                  // biome-ignore lint/a11y/noStaticElementInteractions: a pointer-only readout inside an aria-hidden chart; the same figures are in the sr-only table above
-                  <rect
-                    key={s.key}
-                    x={x}
-                    y={sy}
-                    width={barW}
-                    height={Math.max(h - 2, 0.5)}
-                    fill={s.color}
-                    onMouseEnter={() => onFocus({ month: m, key: s.key })}
-                    className="cursor-pointer hover:opacity-60"
-                  />
-                ))}
+                {segments.map(({ s, y: sy, h }) => {
+                  const faded =
+                    (highlight !== null && highlight !== s.key) ||
+                    (columnHovered && hover?.key !== s.key);
+                  return (
+                    // biome-ignore lint/a11y/noStaticElementInteractions: a pointer-only readout inside an aria-hidden chart; the same figures are in the sr-only table above
+                    <rect
+                      key={s.key}
+                      x={x}
+                      y={sy}
+                      width={barW}
+                      height={Math.max(h - gap, 1)}
+                      fill={s.color}
+                      opacity={faded ? 0.45 : 1}
+                      onPointerEnter={(event) => enter(event, m, s.key)}
+                      onPointerMove={(event) => enter(event, m, s.key)}
+                      className="cursor-pointer transition-opacity duration-150"
+                    />
+                  );
+                })}
               </g>
               <text
                 x={x + barW / 2}
-                y={totalY - 7}
+                y={totalY - 8}
                 textAnchor="middle"
-                className={cn('font-data text-[14px]', isCurrent ? 'font-semibold' : 'font-medium')}
-                fill={isCurrent ? '#ffffff' : '#e6ecff'}
+                className={cn(
+                  'font-data text-[14px]',
+                  isCurrent || columnHovered ? 'font-semibold' : 'font-medium',
+                )}
+                fill={isCurrent || columnHovered ? '#ffffff' : '#e6ecff'}
               >
                 {formatMilUf(totals[m] ?? 0)}
               </text>
@@ -291,8 +364,8 @@ function Bars({
                 x={x + barW / 2}
                 y={H - 8}
                 textAnchor="middle"
-                className={cn('text-[14px]', isCurrent && 'font-semibold')}
-                fill={isCurrent ? '#ffffff' : '#c3d0ea'}
+                className={cn('text-[14px]', (isCurrent || columnHovered) && 'font-semibold')}
+                fill={isCurrent || columnHovered ? '#ffffff' : '#c3d0ea'}
               >
                 {label}
               </text>
@@ -300,6 +373,38 @@ function Bars({
           );
         })}
       </svg>
+
+      {/* The mockup's tooltip: dark card, follows the pointer, never under it. */}
+      {hover && hovered && (
+        <div
+          role="status"
+          className="pointer-events-none fixed z-40 min-w-[170px] rounded-[14px] border border-[#3d4350] bg-[#171b24] px-3.5 py-2.5 text-white shadow-[0_10px_26px_#0003]"
+          style={{
+            left: Math.min(
+              hover.x + 14,
+              (typeof window === 'undefined' ? 1200 : window.innerWidth) - 200,
+            ),
+            top: Math.max(hover.y - 84, 10),
+          }}
+        >
+          <small className="flex items-center gap-1.5 text-[12px] text-[#a9b6cc]">
+            <i
+              className="inline-block size-2 rounded-[3px]"
+              style={{ background: hovered.color }}
+            />
+            {MONTHS[hover.month]} 2026 · {hovered.label}
+          </small>
+          <strong className="mt-0.5 block font-data text-[17px] font-semibold">
+            {formatUf(hoveredValue)} UF
+          </strong>
+          <span className="block text-[12px] text-[#a9b6cc]">
+            {hoveredTotal
+              ? formatPermille(Math.round((hoveredValue * 1000) / hoveredTotal))
+              : '0,0'}
+            % del mes · total {formatUf(hoveredTotal)} UF
+          </span>
+        </div>
+      )}
     </>
   );
 }
