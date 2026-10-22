@@ -367,64 +367,6 @@
   }
 }
 
-/*
- * The drifting mesh behind the sign-in hero. Three blobs on periods that share
- * no small common multiple — 19s, 23s, 31s — so the composite never visibly
- * repeats and the eye cannot find the loop.
- *
- * Travel is a percentage of each blob's OWN box, so it only reads as movement
- * while the blob is smaller than the panel holding it: an oversized blob shows
- * you nothing but its middle, and its middle is a flat field.
- */
-@keyframes drift-a {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(26%, -16%, 0) scale(1.22);
-  }
-}
-
-@keyframes drift-b {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1.05);
-  }
-  50% {
-    transform: translate3d(-30%, 14%, 0) scale(1.3);
-  }
-}
-
-@keyframes drift-c {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(18%, 22%, 0) scale(1.18);
-  }
-}
-
-/* The hero card breathing on the sheet. Small on purpose: a card that visibly
-   bobs pulls the eye off the form, which is the thing to actually be read. */
-@keyframes hero-float {
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-/* A slow sweep of light across the glass, left to right. */
-@keyframes hero-sheen {
-  0% {
-    transform: translateX(-120%) skewX(-14deg);
-  }
-  60%,
-  100% {
-    transform: translateX(320%) skewX(-14deg);
-  }
-}
-
 @utility animate-element {
   opacity: 0;
   filter: blur(4px);
