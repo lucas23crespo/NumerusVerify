@@ -37,8 +37,12 @@ export const PREVIOUS_PERIOD_LABEL = 'junio';
  * The demo profile that turns a July fixture into six months, in thousandths.
  * Integer arithmetic, rounded per colegio and per component, so a month's
  * total is still exactly the sum of what each colegio shows for that month.
+ *
+ * Shaped like a school year rather than a straight line — a short February,
+ * the March start, a winter dip in May and June — so the months actually differ on a
+ * chart drawn from zero. Still a demo shape, not a model.
  */
-const MONTH_PROFILE = [912, 938, 955, 971, 986, 1000] as const;
+const MONTH_PROFILE = [640, 905, 958, 921, 947, 1000] as const;
 
 /**
  * Below this absolute difference (calculated − paid) a colegio is classified

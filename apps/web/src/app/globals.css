@@ -110,6 +110,20 @@
   --color-on-ink: #f1f5ff;
   --color-on-ink-muted: #a9b6cc;
 
+  /*
+   * --- the hero chart, on the blue gradient --------------------------------
+   *
+   * The approved home's own bar colours (white, ice blue, lilac) plus two
+   * light tones from the same brand family. All five are light enough to read
+   * against the gradient, and close enough to read as one product. Graphic
+   * colours, identical in both themes.
+   */
+  --color-hero-1: #ffffff;
+  --color-hero-2: #8edcff;
+  --color-hero-3: #c7acff;
+  --color-hero-4: #a9c4ff;
+  --color-hero-5: #a493ff;
+
   /* --- radii -------------------------------------------------------- */
   /* Compact, developer-ergonomic. Pills are for badges only, never buttons. */
   /* Soft and round, as in the approved home: 24px cards, capsule buttons. */
