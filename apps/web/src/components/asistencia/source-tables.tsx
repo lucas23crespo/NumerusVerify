@@ -356,7 +356,7 @@ function CursoDrawer({ row }: { row: Row }) {
 
       {/* The percentage is derived, never typed. Saying so on the surface is the
           point: every financing figure rests on it. */}
-      <div className="my-4 rounded-[14px] bg-brand p-3.5 text-center text-white shadow-[0_6px_16px_#2057ed30]">
+      <div className="my-4 rounded-[14px] bg-[image:var(--fill-brand-soft)] p-3.5 text-center text-white">
         <p className="text-[12px] font-semibold tracking-[1.2px] uppercase opacity-90">
           % Real calculado
         </p>
@@ -367,7 +367,7 @@ function CursoDrawer({ row }: { row: Row }) {
             : `${cur.real.toLocaleString('es-CL')} ÷ (${cur.matricula} × ${cur.dias}) — no editable manualmente`}
         </p>
       </div>
-      <p className="rounded-[14px] bg-state-error p-3 text-[13px] leading-relaxed text-white">
+      <p className="rounded-[14px] bg-[image:var(--fill-alert-soft)] p-3 text-[13px] leading-relaxed font-medium text-white">
         Corregir este dato deja rastro (quién y cuándo) y recalcula el promedio y el financiamiento
         asociados.
       </p>

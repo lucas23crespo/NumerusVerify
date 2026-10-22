@@ -312,6 +312,13 @@
     #60a5fa 100%
   );
 
+  /* Soft solid fills for cards that carry white text: they start at the full
+     brand / critical tone and lighten across, so the card reads as coloured
+     without shouting. Graphics, identical in both themes. */
+  --fill-brand-soft: linear-gradient(120deg, #2f63ef 0%, #5b8dff 100%);
+  --fill-alert-soft: linear-gradient(120deg, #db7a35 0%, #eb9e63 100%);
+  --fill-ok-soft: linear-gradient(120deg, #1f9d6b 0%, #45b98a 100%);
+
   /* How long a theme flip takes. Long enough to read as a transition rather
      than a flash, short enough not to feel like a page load. */
   --theme-swap: 180ms;

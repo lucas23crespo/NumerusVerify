@@ -163,9 +163,9 @@ export function RuleNote({
  * the cell's figure already says how large the gap is.
  */
 const DIFF_TONE = {
-  ok: 'border-state-ok bg-state-ok text-white',
-  warning: 'border-state-error bg-state-error text-white',
-  error: 'border-state-error bg-state-error text-white',
+  ok: 'border-transparent bg-[image:var(--fill-ok-soft)] text-white',
+  warning: 'border-transparent bg-[image:var(--fill-alert-soft)] text-white',
+  error: 'border-transparent bg-[image:var(--fill-alert-soft)] text-white',
 } as const;
 
 /**
@@ -194,7 +194,7 @@ export function CompareThree({
     {
       label: labels[0],
       value: verify,
-      className: 'border-brand bg-brand text-white shadow-[0_6px_16px_#2057ed30]',
+      className: 'border-transparent bg-[image:var(--fill-brand-soft)] text-white',
     },
     {
       label: labels[1],
