@@ -8,7 +8,7 @@ export default function Page() {
   return (
     <>
       <PageHeader
-        breadcrumb={['Consola', 'Auditoria', 'Seguridad']}
+        breadcrumb={['Consola', 'Administración', 'Seguridad']}
         title="Seguridad"
         subtitle="Registro de accesos, sesiones y políticas de seguridad de la consola."
       />

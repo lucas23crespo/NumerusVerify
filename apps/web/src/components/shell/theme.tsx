@@ -91,8 +91,8 @@ export function ThemeToggle({ className }: { className?: string }) {
       aria-label={label}
       aria-pressed={theme === 'light'}
       className={cn(
-        'grid size-9 shrink-0 cursor-pointer place-items-center rounded-control',
-        'text-text-muted transition-colors hover:bg-surface-hover hover:text-text-strong',
+        'grid size-[38px] shrink-0 cursor-pointer place-items-center rounded-capsule',
+        'border border-border bg-surface text-text transition-colors hover:bg-surface-hover',
         className,
       )}
     >

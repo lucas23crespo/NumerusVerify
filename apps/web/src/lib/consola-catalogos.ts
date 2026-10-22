@@ -37,6 +37,8 @@ export type CatalogueScreen = {
   readonly filters: readonly string[];
   /** Sub-tabs above the table, where a screen holds more than one catalogue. */
   readonly tabs?: readonly string[];
+  /** Routes for `tabs`, index for index, when each tab is its own page. */
+  readonly tabHrefs?: readonly string[];
   readonly headers: readonly string[];
   /** Indices into `headers` that should be right-aligned. */
   readonly numericColumns: readonly number[];
@@ -237,6 +239,7 @@ export const REGLAS_SCREEN: CatalogueScreen = {
   // The sidebar names these as two destinations; the mockup serves both from
   // this one screen with a tab between them. See `consola-navigation.ts`.
   tabs: ['Reglas de promedio (12)', 'Reglas de negocio (38)'],
+  tabHrefs: ['/consola/normativo/reglas', '/consola/normativo/reglas/negocio'],
   headers: ['Código', 'Nombre de la regla', 'Tipo enseñanza', 'Subvención', 'Motor', 'Estado'],
   numericColumns: [],
   rows: [

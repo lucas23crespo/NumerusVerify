@@ -8,7 +8,7 @@ export default function Page() {
   return (
     <>
       <PageHeader
-        breadcrumb={['Consola', 'Auditoria', 'Configuración']}
+        breadcrumb={['Consola', 'Administración', 'Configuración']}
         title="Configuración"
         subtitle="Ajustes globales de la plataforma."
       />

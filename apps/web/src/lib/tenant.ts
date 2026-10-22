@@ -1,70 +1,89 @@
 /**
- * The scopes the tenant switcher can select.
+ * The reading scope of a screen: which sostenedor, and which colegio inside it.
  *
- * A caveat that matters, and that the switcher is built around rather than
- * around-the-back-of: **the unit of tenancy is still an open decision**
- * (`docs/30-decisiones-pendientes.md` — establecimiento or sostenedor?).
+ * Both areas carry the same two levels (CEO review, 2026-10-19):
  *
- * So this models the thing both candidate answers agree on: you are either
- * looking at everything you have access to, or at one establecimiento. No
- * sostenedor tier appears here, because naming a sostenedor would mean
- * inventing a legal entity that no mockup and no fixture contains — and the
- * moment the UI groups schools under invented holdings, it has quietly
- * answered the ADR. When the decision lands, a `sostenedor` variant is added
- * to `TenantScope` and the switcher grows a second tier; nothing else moves.
+ *   · Portal Cliente — the sostenedor is FIXED (it is whose portal this is);
+ *     the colegio is "RBD - Nombre" or "Todos los colegios (n)".
+ *   · Consola — the sostenedor is chosen within the role's cartera, with
+ *     "Toda mi cartera" as the default; then the colegio, as above.
  *
- * The establecimientos are derived from existing fixtures for the same reason
- * the search index is: the roster is what the API will supply, not something
- * to make up here.
+ * A caveat that matters: **the unit of tenancy is still an open decision**
+ * (docs/30-decisiones-pendientes.md). The sostenedor tier here is a display
+ * filter over demo fixtures, not a tenancy model, and certainly not a security
+ * boundary — that is the JWT claim plus RLS (CLAUDE.md §2.7).
  */
 
-import { RECENT_AUDITS, SIGE_PAYMENT_ORDERS, VALIDATION_ROWS } from './demo-data';
+import {
+  type Colegio,
+  colegioByRbd,
+  colegiosOf,
+  PORTAL_SOSTENEDOR_ID,
+  sostenedorById,
+} from './cartera';
 
-export type TenantScope =
-  | { readonly kind: 'all' }
-  | { readonly kind: 'establecimiento'; readonly rbd: string; readonly colegio: string };
+export type AreaId = 'portal' | 'consola';
 
-export const ALL_SCOPE: TenantScope = { kind: 'all' };
-
-/** Total establecimientos under the signed-in account, as drawn in `home.html`. */
-export const TOTAL_ESTABLECIMIENTOS = 847;
-
-export type EstablecimientoOption = {
-  readonly rbd: string;
-  readonly colegio: string;
+export type TenantScope = {
+  /** `null` in the Consola means "Toda mi cartera". Never null in the Portal. */
+  readonly sostenedorId: string | null;
+  /** `null` means every colegio of the selected sostenedor (or cartera). */
+  readonly rbd: string | null;
 };
 
-/** Every establecimiento any fixture mentions, deduplicated by RBD. */
-export const ESTABLECIMIENTOS: readonly EstablecimientoOption[] = (() => {
-  const byRbd = new Map<string, EstablecimientoOption>();
-  for (const row of [...RECENT_AUDITS, ...VALIDATION_ROWS, ...SIGE_PAYMENT_ORDERS]) {
-    if (!byRbd.has(row.rbd)) byRbd.set(row.rbd, { rbd: row.rbd, colegio: row.colegio });
-  }
-  return [...byRbd.values()].sort((a, b) => a.colegio.localeCompare(b.colegio, 'es'));
-})();
-
-/** The label the switcher button shows for a scope. */
-export function scopeLabel(scope: TenantScope): string {
-  return scope.kind === 'all' ? 'Todos los colegios' : scope.colegio;
+export function defaultScope(area: AreaId): TenantScope {
+  return { sostenedorId: area === 'portal' ? PORTAL_SOSTENEDOR_ID : null, rbd: null };
 }
 
-/** The mono second line: an RBD, or the count it stands for. */
-export function scopeDetail(scope: TenantScope): string {
-  return scope.kind === 'all' ? `${TOTAL_ESTABLECIMIENTOS} RBD` : `RBD ${scope.rbd}`;
+/** The colegios a scope covers. */
+export function scopedColegios(scope: TenantScope): readonly Colegio[] {
+  const pool = colegiosOf(scope.sostenedorId);
+  return scope.rbd ? pool.filter((col) => col.rbd === scope.rbd) : pool;
 }
 
-/** True when `rbd` is inside the selected scope. */
-export function scopeIncludes(scope: TenantScope, rbd: string): boolean {
-  return scope.kind === 'all' || scope.rbd === rbd;
+/** "25393 - Liceo San Andrés", the format every screen uses. */
+export function colegioLabel(col: Pick<Colegio, 'rbd' | 'nombre'>): string {
+  return `${col.rbd} - ${col.nombre}`;
 }
 
-/** Serialised form used to persist the selection between sessions. */
+/** The label for the colegio level of a scope. */
+export function colegioScopeLabel(scope: TenantScope, area: AreaId): string {
+  const col = scope.rbd ? colegioByRbd(scope.rbd) : undefined;
+  if (col) return colegioLabel(col);
+  const n = colegiosOf(scope.sostenedorId).length;
+  return area === 'consola' && !scope.sostenedorId
+    ? `Toda mi cartera (${n})`
+    : `Todos los colegios (${n})`;
+}
+
+/** The label for the sostenedor level of a scope. */
+export function sostenedorScopeLabel(scope: TenantScope): string {
+  if (!scope.sostenedorId) return 'Toda mi cartera';
+  return sostenedorById(scope.sostenedorId)?.nombre ?? 'Sostenedor';
+}
+
 export function serialiseScope(scope: TenantScope): string {
-  return scope.kind === 'all' ? 'all' : scope.rbd;
+  return `${scope.sostenedorId ?? '*'}|${scope.rbd ?? '*'}`;
 }
 
-export function parseScope(value: string | null): TenantScope {
-  if (!value || value === 'all') return ALL_SCOPE;
-  const match = ESTABLECIMIENTOS.find((option) => option.rbd === value);
-  return match ? { kind: 'establecimiento', rbd: match.rbd, colegio: match.colegio } : ALL_SCOPE;
+/**
+ * Reads a stored scope back, rejecting anything that no longer matches the
+ * fixtures — and, in the Portal, anything outside its own sostenedor. A stale
+ * value must fall back to the default, never to someone else's colegio.
+ */
+export function parseScope(value: string | null, area: AreaId): TenantScope {
+  const fallback = defaultScope(area);
+  if (!value) return fallback;
+  const [rawSost, rawRbd] = value.split('|');
+  const sostenedorId =
+    area === 'portal'
+      ? PORTAL_SOSTENEDOR_ID
+      : rawSost && rawSost !== '*' && sostenedorById(rawSost)
+        ? rawSost
+        : null;
+  const rbd =
+    rawRbd && rawRbd !== '*' && colegiosOf(sostenedorId).some((col) => col.rbd === rawRbd)
+      ? rawRbd
+      : null;
+  return { sostenedorId, rbd };
 }

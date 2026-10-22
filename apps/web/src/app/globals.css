@@ -90,6 +90,26 @@
   --color-series-5: #a855f7; /* violet         — FICOM */
   --color-series-6: #10b981; /* emerald        — gratuidad / conforme */
 
+  /*
+   * --- the black rail and the ink panel --------------------------------
+   *
+   * The sidebar is black and the coverage gauge sits on a deep navy panel in
+   * BOTH themes, as in the approved home. They are graphics rather than page
+   * surfaces, which is why they live here with the invariants and not in the
+   * theme blocks — and why text on them uses these `rail-*` tokens, never the
+   * page's text tokens.
+   */
+  --color-rail: #171b24;
+  --color-rail-line: #303644;
+  --color-rail-raised: #202632;
+  --color-rail-raised-line: #343c4b;
+  --color-rail-hover: #262e3d;
+  --color-rail-text: #e9edf6;
+  --color-rail-muted: #b6c0d3;
+  --color-rail-faint: #8f9bb2;
+  --color-on-ink: #f1f5ff;
+  --color-on-ink-muted: #a9b6cc;
+
   /* --- radii -------------------------------------------------------- */
   /* Compact, developer-ergonomic. Pills are for badges only, never buttons. */
   /* Soft and round, as in the approved home: 24px cards, capsule buttons. */
@@ -162,6 +182,16 @@
   --color-grid: #223047;
   --color-grid-strong: #2f405c;
 
+  /* Surfaces of two home cards: the edge of "Requieren tu atención" and the
+     tinted "Estado de auditorías" panel. Surface family, so they flip. */
+  --color-attention-line: #5a4128;
+  /* The gauge's panel: deep navy on light, one step lifted on dark so it
+     still reads as a panel against the navy canvas. Text on it is always the
+     invariant `on-ink` pair. */
+  --color-ink-panel: #1f2f4f;
+  --color-breakdown: #202c44;
+  --color-breakdown-line: #33415d;
+
   --color-text-strong: #ffffff;
   --color-text: #f1f5ff;
   --color-text-muted: #a0aec6;
@@ -209,6 +239,11 @@
   --color-grid: #edf0f5;
   --color-grid-strong: #dde2eb;
 
+  --color-attention-line: #f5d9bf;
+  --color-ink-panel: #0e192d;
+  --color-breakdown: #dfe7f7;
+  --color-breakdown-line: #c9d6ee;
+
   --color-text-strong: #0e1420;
   --color-text: #171b24;
   --color-text-muted: #6c7383;
@@ -255,16 +290,6 @@
     radial-gradient(ellipse at 82% -5%, #4f8dff 0%, transparent 50%),
     linear-gradient(130deg, #0a2275 0%, #2057ed 52%, #4a3fe6 100%);
 
-  /* The dark panel behind the coverage gauge — dark in BOTH themes, like the
-     sidebar. Text on it is always light. */
-  --ink-panel: #0e192d;
-  --ink-panel-line: rgb(255 255 255 / 0.08);
-
-  /* The black sidebar, fixed across themes. */
-  --sidebar-bg: #171b24;
-  --sidebar-line: #303644;
-  --sidebar-text: #e9edf6;
-  --sidebar-muted: #9aa3b5;
   --brand-gradient-wide: linear-gradient(
     120deg,
     #000000 0%,
@@ -298,6 +323,18 @@
   to {
     opacity: 1;
     transform: translate(-50%, 0) scale(1);
+  }
+}
+
+/* The ring around the alert tile of "Requieren tu atención". */
+@keyframes attention-pulse {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
   }
 }
 

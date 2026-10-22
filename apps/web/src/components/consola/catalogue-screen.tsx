@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { PageHeader } from '@/components/shell/page-header';
 import { KpiStrip } from '@/components/subvencion/pieces';
 import { Button } from '@/components/ui/button';
@@ -21,7 +22,14 @@ import { NormBadge } from './pieces';
  * disabled rather than leaving them live is the honest version — a filter that
  * silently does nothing is worse than one that says it is not ready.
  */
-export function CatalogueScreenView({ screen }: { screen: CatalogueScreen }) {
+export function CatalogueScreenView({
+  screen,
+  activeTab = 0,
+}: {
+  screen: CatalogueScreen;
+  /** Which of `screen.tabs` this route shows. */
+  activeTab?: number;
+}) {
   return (
     <>
       <PageHeader
@@ -35,20 +43,42 @@ export function CatalogueScreenView({ screen }: { screen: CatalogueScreen }) {
 
       {screen.tabs && (
         <nav aria-label="Catálogo" className="mb-4 flex flex-wrap gap-1 border-b border-border">
-          {screen.tabs.map((tab, index) => (
-            <span
-              key={tab}
-              aria-current={index === 0 ? 'page' : undefined}
-              className={
-                index === 0
-                  ? '-mb-px border-b-2 border-b-brand px-4 py-2.5 text-[13px] font-semibold text-text-strong'
-                  : '-mb-px cursor-not-allowed border-b-2 border-b-transparent px-4 py-2.5 text-[13px] font-semibold text-text-faint'
-              }
-              title={index === 0 ? undefined : 'Vista no diseñada todavía'}
-            >
-              {tab}
-            </span>
-          ))}
+          {screen.tabs.map((tab, index) => {
+            const current = index === activeTab;
+            const href = screen.tabHrefs?.[index];
+            const base = '-mb-px border-b-2 px-4 py-2.5 text-[14px] font-semibold';
+            if (current) {
+              return (
+                <span
+                  key={tab}
+                  aria-current="page"
+                  className={`${base} border-b-brand text-text-strong`}
+                >
+                  {tab}
+                </span>
+              );
+            }
+            if (href) {
+              return (
+                <Link
+                  key={tab}
+                  href={href}
+                  className={`${base} border-b-transparent text-text-muted transition-colors hover:text-text-strong`}
+                >
+                  {tab}
+                </Link>
+              );
+            }
+            return (
+              <span
+                key={tab}
+                title="Vista no diseñada todavía"
+                className={`${base} cursor-not-allowed border-b-transparent text-text-faint`}
+              >
+                {tab}
+              </span>
+            );
+          })}
         </nav>
       )}
 

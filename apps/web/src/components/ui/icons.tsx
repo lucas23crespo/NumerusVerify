@@ -613,7 +613,7 @@ export function TrendDownIcon(props: IconProps) {
  * first's coordinate space, which on a differently-sized instance shows up as
  * a mark that is mysteriously flat.
  */
-export function BrandMark({ id = 'numerus-mark', ...props }: IconProps & { id?: string }) {
+export function BrandMark(props: IconProps) {
   return (
     <svg
       viewBox="0 0 32 32"
@@ -625,89 +625,135 @@ export function BrandMark({ id = 'numerus-mark', ...props }: IconProps & { id?: 
       {...props}
     >
       <title>Numerus Verify</title>
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#1D4ED8" />
-          <stop offset="50%" stopColor="#2563EB" />
-          <stop offset="100%" stopColor="#60A5FA" />
-        </linearGradient>
-      </defs>
-      <rect width="32" height="32" rx="9" fill={`url(#${id})`} />
+      <rect width="32" height="32" rx="10" fill="#2057ed" />
+      {/* The approved home's mark, drawn on a 32px tile: an N whose crossbar
+          reads as a check. */}
       <path
-        d="M10 22.5V9.5h3.1l6 8.2V9.5H22v13h-3l-6.1-8.4v8.4H10z"
-        fill="#fff"
-        fillOpacity="0.96"
+        d="M9 22.5V9.5h4.2l6.6 13h3.2v-13M9 16h14"
+        stroke="#fff"
+        strokeWidth="2.8"
+        strokeLinejoin="round"
       />
     </svg>
   );
 }
 
-/**
- * NUMIA's glyph: a large four-point spark with a small one trailing it.
- *
- * The twin-sparkle is the settled convention for "this is the AI thing" —
- * readable at 17px in a topbar without a label, which a robot or a chat bubble
- * is not. It is deliberately NOT `SparkleIcon`: that one is a single filled
- * star used decoratively on the sign-in hero, and an assistant people click
- * deserves a mark of its own rather than borrowing an ornament.
- */
-export function NumiaIcon(props: IconProps) {
+/** Financiamiento and Facturación: a banknote. */
+export function MoneyIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <path
-        d="M10 3.2c.5 3.8 2 5.3 5.8 5.8-3.8.5-5.3 2-5.8 5.8-.5-3.8-2-5.3-5.8-5.8 3.8-.5 5.3-2 5.8-5.8z"
-        fill="currentColor"
-      />
-      <path
-        d="M17.2 14.2c.26 1.9 1 2.65 2.9 2.9-1.9.26-2.64 1-2.9 2.9-.26-1.9-1-2.64-2.9-2.9 1.9-.26 2.64-1 2.9-2.9z"
-        fill="currentColor"
-        fillOpacity="0.7"
+        d="M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2zM12 15a3 3 0 100-6 3 3 0 000 6zM6.5 12h.01M17.5 12h.01"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </Icon>
   );
 }
 
-/**
- * NUMIA's product mark — the spark on its own gradient plate.
- *
- * Violet rather than the product blue, and that is on purpose: NUMIA is a
- * distinct assistant inside Numerus Verify, not a Verify feature, and the
- * mockups give it its own violet identity throughout. Using the brand blue
- * here would make it read as just another button.
- *
- * Same `id` rule as `BrandMark`: unique per instance, or a second copy on the
- * page paints with the first one's coordinate space.
- */
-export function NumiaMark({ id = 'numia-mark', ...props }: IconProps & { id?: string }) {
+/** Auditoría: a ledger of lines, for the immutable log. */
+export function LogIcon(props: IconProps) {
   return (
-    <svg
-      viewBox="0 0 32 32"
-      width="32"
-      height="32"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-      {...props}
-    >
-      <title>NUMIA</title>
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#7C3AED" />
-          <stop offset="55%" stopColor="#A855F7" />
-          <stop offset="100%" stopColor="#3B82F6" />
-        </linearGradient>
-      </defs>
-      <rect width="32" height="32" rx="9" fill={`url(#${id})`} />
+    <Icon {...props}>
       <path
-        d="M14 7.5c.55 4.2 2.2 5.85 6.4 6.4-4.2.55-5.85 2.2-6.4 6.4-.55-4.2-2.2-5.85-6.4-6.4 4.2-.55 5.85-2.2 6.4-6.4z"
-        fill="#fff"
-        fillOpacity="0.95"
+        d="M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2zM9 9h6M9 13h6M9 17h3"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
+    </Icon>
+  );
+}
+
+/** The calculation chain behind an amount (CLAUDE.md rule #5). */
+export function ChainIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
       <path
-        d="M21.5 19.4c.2 1.5.78 2.08 2.28 2.28-1.5.2-2.08.78-2.28 2.28-.2-1.5-.78-2.08-2.28-2.28 1.5-.2 2.08-.78 2.28-2.28z"
-        fill="#fff"
-        fillOpacity="0.75"
+        d="M10 14a4 4 0 005.66 0l3-3a4 4 0 00-5.66-5.66l-1 1M14 10a4 4 0 00-5.66 0l-3 3a4 4 0 005.66 5.66l1-1"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
-    </svg>
+    </Icon>
+  );
+}
+
+/** An outbound link: "Revisar", "Ver detalle". */
+export function ArrowUpRightIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path
+        d="M7 17L17 7M9 7h8v8"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Icon>
+  );
+}
+
+/** Export a file. */
+export function DownloadIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path
+        d="M12 3v12m-4-4l4 4 4-4M4 15v5h16v-5"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Icon>
+  );
+}
+
+/** Opens the navigation drawer on phones. */
+export function MenuIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path
+        d="M4 7h16M4 12h16M4 17h16"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Icon>
+  );
+}
+
+/** The alert tile of "Requieren tu atención". */
+export function AlertTriangleIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path
+        d="M12 3l10 17H2L12 3zM12 9v4m0 3v.1"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Icon>
+  );
+}
+
+/** A rising series, for indicators. */
+export function TrendIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path
+        d="M3 17l6-6 4 4 8-10m-6 0h6v6"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Icon>
   );
 }

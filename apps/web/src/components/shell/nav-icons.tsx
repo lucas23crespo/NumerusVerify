@@ -6,6 +6,8 @@ import {
   DocumentIcon,
   HomeIcon,
   LayersIcon,
+  LogIcon,
+  MoneyIcon,
   PlugIcon,
   SchoolIcon,
   SettingsIcon,
@@ -43,4 +45,6 @@ export const NAV_ICON: Record<NavIcon, typeof HomeIcon> = {
   shield: ShieldIcon,
   plug: PlugIcon,
   layers: LayersIcon,
+  money: MoneyIcon,
+  log: LogIcon,
 };
