@@ -157,10 +157,15 @@ export function RuleNote({
   );
 }
 
+/*
+ * Solid fills with white text. `warning` uses the critical orange too: the
+ * moderate light orange cannot carry white text at a readable contrast, and
+ * the cell's figure already says how large the gap is.
+ */
 const DIFF_TONE = {
-  ok: 'border-state-ok/40 bg-state-ok-wash text-state-ok-ink',
-  warning: 'border-state-warning/40 bg-state-warning-wash text-state-warning-ink',
-  error: 'border-state-error/40 bg-state-error-wash text-state-error-ink',
+  ok: 'border-state-ok bg-state-ok text-white',
+  warning: 'border-state-error bg-state-error text-white',
+  error: 'border-state-error bg-state-error text-white',
 } as const;
 
 /**
@@ -186,7 +191,11 @@ export function CompareThree({
   labels?: readonly [string, string, string];
 }) {
   const cells = [
-    { label: labels[0], value: verify, className: 'border-brand bg-brand-wash text-brand-ink' },
+    {
+      label: labels[0],
+      value: verify,
+      className: 'border-brand bg-brand text-white shadow-[0_6px_16px_#2057ed30]',
+    },
     {
       label: labels[1],
       value: mineduc,
@@ -200,12 +209,14 @@ export function CompareThree({
       {cells.map((cell) => (
         <div
           key={cell.label}
-          className={cn('rounded-control border p-3 text-center', cell.className)}
+          className={cn('rounded-[14px] border px-3 py-3.5 text-center', cell.className)}
         >
-          <p className="font-data text-[9px] tracking-[0.06em] uppercase opacity-80">
+          <p className="text-[11.5px] font-semibold tracking-[1px] uppercase opacity-90">
             {cell.label}
           </p>
-          <p className="mt-1.5 font-display text-[18px] font-semibold tabular-nums">{cell.value}</p>
+          <p className="mt-1 font-display text-[22px] font-semibold tracking-[-0.4px] tabular-nums">
+            {cell.value}
+          </p>
         </div>
       ))}
     </div>
