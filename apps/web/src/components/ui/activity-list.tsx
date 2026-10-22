@@ -43,11 +43,11 @@ export function ActivityList({ entries }: { entries: readonly ActivityEntry[] })
               <Icon width="15" height="15" />
             </span>
             <div>
-              <p className="text-[13px] text-text">
+              <p className="text-[14px] text-text">
                 <b className="font-bold text-text-strong">{entry.strong}</b>
                 {entry.rest}
               </p>
-              <p className="mt-1 font-data text-[10.5px] text-text-muted">{entry.time}</p>
+              <p className="mt-1 font-data text-[12px] text-text-muted">{entry.time}</p>
             </div>
           </li>
         );

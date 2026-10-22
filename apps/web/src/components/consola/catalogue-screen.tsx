@@ -99,7 +99,7 @@ export function CatalogueScreenView({
                 disabled
                 aria-label={filter}
                 title="Filtro no conectado en el prototipo"
-                className="cursor-not-allowed rounded-control border border-border bg-surface-sunk px-3 py-1.5 text-[12px] text-text-muted"
+                className="cursor-not-allowed rounded-control border border-border bg-surface-sunk px-3 py-1.5 text-[13px] text-text-muted"
               >
                 <option>{filter}</option>
               </select>
@@ -123,7 +123,7 @@ export function CatalogueScreenView({
                   <Td>
                     <span className="block font-semibold text-text-strong">{row.name}</span>
                     {row.description && (
-                      <span className="mt-0.5 block text-[11px] text-text-muted">
+                      <span className="mt-0.5 block text-[12.5px] text-text-muted">
                         {row.description}
                       </span>
                     )}
@@ -146,7 +146,7 @@ export function CatalogueScreenView({
             </tbody>
           </Table>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 font-data text-[11px] text-text-faint uppercase">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 font-data text-[12.5px] text-text-faint uppercase">
             <span>
               Mostrando 1 a {screen.rows.length} de {screen.totalRows}
             </span>
@@ -159,10 +159,8 @@ export function CatalogueScreenView({
           className="xl:sticky xl:top-24"
           tag={<NormBadge state={screen.drawer.state} />}
         >
-          <p className="font-data text-[12px] text-brand-ink">{screen.drawer.code}</p>
-          <p className="mt-1 mb-3 font-data text-[10.5px] text-text-faint">
-            {screen.drawer.version}
-          </p>
+          <p className="font-data text-[13px] text-brand-ink">{screen.drawer.code}</p>
+          <p className="mt-1 mb-3 font-data text-[12px] text-text-faint">{screen.drawer.version}</p>
 
           {/* Only the first drawer tab has content in the mockup. The rest are
               rendered so the shape is honest about what the real screen holds,
@@ -173,8 +171,8 @@ export function CatalogueScreenView({
                 key={tab}
                 className={
                   index === 0
-                    ? 'text-[11.5px] font-semibold text-text-strong'
-                    : 'cursor-not-allowed text-[11.5px] font-semibold text-text-faint'
+                    ? 'text-[13px] font-semibold text-text-strong'
+                    : 'cursor-not-allowed text-[13px] font-semibold text-text-faint'
                 }
                 title={index === 0 ? undefined : 'Vista no diseñada todavía'}
               >
@@ -185,7 +183,7 @@ export function CatalogueScreenView({
 
           {screen.drawer.values && (
             <>
-              <p className="mb-2 font-data text-[10px] tracking-[0.05em] text-text-faint uppercase">
+              <p className="mb-2 font-data text-[12px] tracking-[0.05em] text-text-faint uppercase">
                 {screen.drawer.valuesLabel}
               </p>
               <div
@@ -211,7 +209,7 @@ export function CatalogueScreenView({
           {screen.drawer.rows.map((row) => (
             <div
               key={row.label}
-              className="flex items-center justify-between gap-4 border-b border-border py-2 text-[12px] last:border-b-0"
+              className="flex items-center justify-between gap-4 border-b border-border py-2 text-[13px] last:border-b-0"
             >
               <span className="text-text-muted">{row.label}</span>
               <span className="text-right font-semibold text-text-strong">{row.value}</span>
@@ -231,8 +229,8 @@ export function CatalogueScreenView({
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
           {screen.quickActions.map((action) => (
             <Card key={action.label} className="bg-surface-sunk p-3.5">
-              <p className="text-[12px] font-semibold text-text-strong">{action.label}</p>
-              <p className="mt-1 text-[10.5px] leading-snug text-text-muted">{action.note}</p>
+              <p className="text-[13px] font-semibold text-text-strong">{action.label}</p>
+              <p className="mt-1 text-[12px] leading-snug text-text-muted">{action.note}</p>
             </Card>
           ))}
         </div>

@@ -38,13 +38,13 @@ export default function VersionadoPage() {
       <nav aria-label="Vista" className="mb-4 flex flex-wrap gap-1 border-b border-border">
         <span
           aria-current="page"
-          className="-mb-px border-b-2 border-b-brand px-4 py-2.5 text-[13px] font-semibold text-text-strong"
+          className="-mb-px border-b-2 border-b-brand px-4 py-2.5 text-[14px] font-semibold text-text-strong"
         >
           Historial de versiones
         </span>
         <span
           title="Vista no diseñada todavía"
-          className="-mb-px cursor-not-allowed border-b-2 border-b-transparent px-4 py-2.5 text-[13px] font-semibold text-text-faint"
+          className="-mb-px cursor-not-allowed border-b-2 border-b-transparent px-4 py-2.5 text-[14px] font-semibold text-text-faint"
         >
           Comparador de versiones
         </span>
@@ -91,8 +91,8 @@ export default function VersionadoPage() {
                   </Td>
                 ))}
                 <Td>
-                  <span className="block text-[12px] text-text-strong">{row.impacto}</span>
-                  <span className="block font-data text-[10.5px] text-text-muted">
+                  <span className="block text-[13px] text-text-strong">{row.impacto}</span>
+                  <span className="block font-data text-[12px] text-text-muted">
                     {row.colegios}
                   </span>
                 </Td>
@@ -108,8 +108,8 @@ export default function VersionadoPage() {
           <p className="font-display text-[22px] font-semibold tracking-[-0.02em] text-text-strong">
             {NORMATIVE_VERSION.code}
           </p>
-          <p className="mt-1 text-[12.5px] text-text-muted">{NORMATIVE_VERSION.name}</p>
-          <div className="mt-3 flex items-center justify-between gap-4 border-t border-border pt-3 text-[12px]">
+          <p className="mt-1 text-[14px] text-text-muted">{NORMATIVE_VERSION.name}</p>
+          <div className="mt-3 flex items-center justify-between gap-4 border-t border-border pt-3 text-[13px]">
             <span className="text-text-muted">Vigencia</span>
             <span className="font-semibold text-text-strong">01/01/2026 al 31/12/2026</span>
           </div>
@@ -122,7 +122,7 @@ export default function VersionadoPage() {
                 <p className="font-display text-[20px] font-semibold tabular-nums text-text-strong">
                   {component.value}
                 </p>
-                <p className="mt-1 text-[10.5px] leading-snug text-text-muted">{component.label}</p>
+                <p className="mt-1 text-[12px] leading-snug text-text-muted">{component.label}</p>
               </Card>
             ))}
           </div>

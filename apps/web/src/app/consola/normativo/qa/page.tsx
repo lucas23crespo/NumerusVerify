@@ -55,7 +55,7 @@ export default function QaPage() {
                     <Td className="font-data whitespace-nowrap text-text-strong">{row.id}</Td>
                     <Td>
                       <span className="block font-semibold text-text-strong">{row.name}</span>
-                      <span className="mt-0.5 block text-[11px] text-text-muted">
+                      <span className="mt-0.5 block text-[12.5px] text-text-muted">
                         {row.description}
                       </span>
                     </Td>
@@ -86,7 +86,7 @@ export default function QaPage() {
           tag={<NormBadge state={QA_SELECTED.state} />}
           className="xl:sticky xl:top-24"
         >
-          <p className="mb-3 font-data text-[12px] text-brand-ink">{QA_SELECTED.id}</p>
+          <p className="mb-3 font-data text-[13px] text-brand-ink">{QA_SELECTED.id}</p>
 
           <CompareThree
             verify={QA_SELECTED.verify}
@@ -100,7 +100,7 @@ export default function QaPage() {
             {QA_SELECTED.rows.map((row) => (
               <div
                 key={row.label}
-                className="flex items-center justify-between gap-4 border-b border-border py-2 text-[12px] last:border-b-0"
+                className="flex items-center justify-between gap-4 border-b border-border py-2 text-[13px] last:border-b-0"
               >
                 <span className="text-text-muted">{row.label}</span>
                 <span className="font-semibold text-text-strong">{row.value}</span>
@@ -120,7 +120,7 @@ export default function QaPage() {
             const complete = engine.passed === engine.total;
             return (
               <div key={engine.label} className="flex items-center gap-3 py-2">
-                <span className="w-[130px] shrink-0 text-[11.5px] text-text">{engine.label}</span>
+                <span className="w-[130px] shrink-0 text-[13px] text-text">{engine.label}</span>
                 {/* A real `<progress>`: it announces its value to assistive tech
                     and needs no `role`/`aria-valuenow` triplet to do it. */}
                 <progress
@@ -133,10 +133,10 @@ export default function QaPage() {
                       : '[&::-webkit-progress-value]:bg-[var(--color-state-warning)]'
                   }`}
                 />
-                <span className="w-[60px] shrink-0 text-right font-data text-[11px] text-text-muted">
+                <span className="w-[60px] shrink-0 text-right font-data text-[12.5px] text-text-muted">
                   {engine.passed}/{engine.total}
                 </span>
-                <span className="w-[38px] shrink-0 text-right font-data text-[11px] text-text-faint">
+                <span className="w-[38px] shrink-0 text-right font-data text-[12.5px] text-text-faint">
                   {pct}%
                 </span>
               </div>
@@ -145,23 +145,23 @@ export default function QaPage() {
         </Panel>
 
         <Panel title="Resumen de calidad">
-          <div className="flex items-center justify-between gap-4 border-b border-border py-2.5 text-[12.5px]">
+          <div className="flex items-center justify-between gap-4 border-b border-border py-2.5 text-[14px]">
             <span className="text-text-muted">Casos aprobados</span>
             <span className="font-data font-semibold text-state-ok-ink">118 / 126</span>
           </div>
-          <div className="flex items-center justify-between gap-4 border-b border-border py-2.5 text-[12.5px]">
+          <div className="flex items-center justify-between gap-4 border-b border-border py-2.5 text-[14px]">
             <span className="text-text-muted">En revisión</span>
             <span className="font-data font-semibold text-state-warning-ink">6</span>
           </div>
-          <div className="flex items-center justify-between gap-4 border-b border-border py-2.5 text-[12.5px]">
+          <div className="flex items-center justify-between gap-4 border-b border-border py-2.5 text-[14px]">
             <span className="text-text-muted">Reglas sin prueba asociada</span>
             <span className="font-data font-semibold text-state-warning-ink">1</span>
           </div>
-          <div className="flex items-center justify-between gap-4 py-2.5 text-[12.5px]">
+          <div className="flex items-center justify-between gap-4 py-2.5 text-[14px]">
             <span className="text-text-muted">Inconsistencias detectadas</span>
             <span className="font-data font-semibold text-state-ok-ink">0</span>
           </div>
-          <p className="mt-3 rounded-control border border-border bg-surface-sunk p-3 text-[11.5px] leading-relaxed text-text-muted">
+          <p className="mt-3 rounded-control border border-border bg-surface-sunk p-3 text-[13px] leading-relaxed text-text-muted">
             Una prueba en revisión no bloquea el cálculo, pero sí la publicación de una nueva
             versión normativa: ninguna versión se publica con casos abiertos sobre los motores que
             toca.

@@ -10,11 +10,11 @@ export default function DiscrepanciasPage() {
       <PageHeader
         breadcrumb={['Panel', 'Discrepancias']}
         title="Discrepancias"
-        subtitle="Casos clasificados fuera de tolerancia, pendientes de que un Auditor los revise y firme."
+        subtitle="Diferencias de pago fuera de tolerancia, con la evidencia para decidir si reclamar."
       />
       <NotDesignedYet
         title="Discrepancias"
-        what="Casos clasificados fuera de tolerancia, pendientes de que un Auditor los revise y firme."
+        what="Diferencias de pago fuera de tolerancia, con la evidencia para decidir si reclamar."
       />
     </>
   );

@@ -196,6 +196,19 @@ export function SignInPage({
           >
             Prototipo · sin autenticación — cualquier acceso entra a la demo
           </p>
+
+          {/* The two areas are separate products for separate people, so the
+              way into the Consola is here, before choosing — never a switch
+              inside the Portal's own menu (CEO review, 2026-10-19). */}
+          <p
+            style={{ animationDelay: '780ms' }}
+            className="animate-element mt-4 text-center text-[14px] text-text-muted"
+          >
+            ¿Equipo Numerus?{' '}
+            <a href="/consola" className="font-medium text-brand-ink hover:underline">
+              Entrar a la Consola
+            </a>
+          </p>
         </div>
       </section>
 

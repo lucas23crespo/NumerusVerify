@@ -27,12 +27,12 @@ export function Badge({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-capsule px-2.5 py-1',
-        'font-data text-[10.5px] font-semibold',
+        'inline-flex items-center gap-[5px] whitespace-nowrap rounded-[15px] py-1 pr-[9px] pl-[7px]',
+        'text-[13px] font-medium',
         className,
       )}
     >
-      <Icon width="11" height="11" />
+      <Icon width="13" height="13" />
       {children}
     </span>
   );
@@ -55,7 +55,7 @@ export function Delta({
   return (
     <span
       className={cn(
-        'shrink-0 rounded-capsule px-2.5 py-1 font-data text-[11px] font-semibold',
+        'shrink-0 rounded-[20px] px-[9px] py-1 text-[13px] font-medium whitespace-nowrap',
         TONE[tone].className,
       )}
     >

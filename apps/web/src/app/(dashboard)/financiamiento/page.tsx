@@ -33,14 +33,14 @@ export default function MiFinanciamientoPage() {
           rendered half of them as inert text because the screens did not exist
           yet, and all ten now do. */}
       <nav aria-label="Componentes de financiamiento" className="mb-5 flex flex-wrap gap-2">
-        <span className="rounded-capsule border border-brand bg-brand px-3.5 py-1.5 text-[12px] font-semibold whitespace-nowrap text-text-on-brand">
+        <span className="rounded-capsule border border-brand bg-brand px-3.5 py-1.5 text-[13px] font-semibold whitespace-nowrap text-text-on-brand">
           Todas
         </span>
         {SUBVENCION_TABS.map((tab) => (
           <Link
             key={tab.href}
             href={tab.href}
-            className="rounded-capsule border border-border bg-surface px-3.5 py-1.5 text-[12px] font-semibold whitespace-nowrap text-text-muted transition-colors hover:bg-surface-hover hover:text-text-strong"
+            className="rounded-capsule border border-border bg-surface px-3.5 py-1.5 text-[13px] font-semibold whitespace-nowrap text-text-muted transition-colors hover:bg-surface-hover hover:text-text-strong"
           >
             {tab.label}
           </Link>
@@ -92,13 +92,13 @@ export default function MiFinanciamientoPage() {
                   {row.href ? (
                     <Link
                       href={row.href}
-                      className="inline-flex items-center gap-1 text-[12px] font-medium text-brand-ink transition-colors hover:text-brand-lift"
+                      className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-ink transition-colors hover:text-brand-lift"
                     >
                       Ver detalle
                       <ArrowRightIcon width="12" height="12" aria-hidden="true" />
                     </Link>
                   ) : (
-                    <span className="text-[11.5px] text-text-faint">{row.hint}</span>
+                    <span className="text-[13px] text-text-faint">{row.hint}</span>
                   )}
                 </Td>
               </Tr>
@@ -109,11 +109,11 @@ export default function MiFinanciamientoPage() {
         {/* Regla inviolable #6: the system classifies and evidences, it never
             rules that the State paid wrong. "REVISAR" is an invitation to look,
             and the wording here has to keep saying so. */}
-        <p className="mt-4 rounded-card border border-border bg-surface-sunk px-3.5 py-3 text-[12px] leading-relaxed text-text-muted">
-          <span className="font-semibold text-text-strong">Clasificación, no veredicto: </span>
-          los componentes marcados <strong>REVISAR</strong> quedaron fuera de tolerancia y están
-          pendientes de aprobación. Verify no dictamina que el Estado haya pagado mal — expone la
-          diferencia y la cadena de reglas que la produjo para que una persona decida si reclamar.
+        <p className="mt-4 rounded-card border border-border bg-surface-sunk px-3.5 py-3 text-[13px] leading-relaxed text-text-muted">
+          <span className="font-semibold text-text-strong">Clasificación del sistema: </span>
+          los componentes marcados <strong>REVISAR</strong> quedaron fuera de tolerancia. Verify no
+          dictamina que el Estado haya pagado mal — expone la diferencia y la cadena de reglas que
+          la produjo para que tú decidas si reclamar.
         </p>
       </Panel>
     </>
@@ -134,7 +134,7 @@ function StateBadge({ state, label }: { state: 'ok' | 'review' | 'off'; label: s
     <span
       className={cn(
         'inline-flex items-center gap-1.5 rounded-micro px-2 py-0.5',
-        'font-data text-[9.5px] font-semibold tracking-[0.03em]',
+        'font-data text-[11.5px] font-semibold tracking-[0.03em]',
         style,
       )}
     >

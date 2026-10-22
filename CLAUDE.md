@@ -298,11 +298,16 @@ Revisa si ya existe algo parecido. Nada de duplicar. En particular:
 
 La app tiene **dos áreas separadas**, no una con secciones:
 
-- **Portal Cliente** (`app/(dashboard)`) — lo usa el sostenedor. Sidebar propio,
-  `TenantProvider`, ámbito de lectura de un solo sostenedor.
-- **Consola** (`app/consola`) — la usa el equipo Numerus. Shell propio
-  (`ConsolaShell`), navegación propia (`lib/consola-navigation.ts`), sin
-  `TenantProvider` porque lee toda la cartera por definición.
+- **Portal Cliente** (`app/(dashboard)`) — lo usa el sostenedor. Árbol propio
+  (`lib/navigation.ts`), `TenantProvider` con el sostenedor fijo y selector
+  "RBD - Nombre colegio". Sin lenguaje de Consola ("Auditor", "aprobación", "veredicto").
+- **Consola** (`app/consola`) — la usa el equipo Numerus. Su propio árbol
+  (`lib/consola-navigation.ts`) y su propio `TenantProvider`: lee la cartera del
+  rol ("Toda mi cartera" por defecto) y se puede acotar a un sostenedor y un colegio.
+
+Ambas usan el mismo shell (`components/shell/app-shell.tsx`: sidebar negro +
+barra superior), cada una con **su** árbol. El ámbito guardado de cada área es
+independiente; el del Portal nunca sale de su sostenedor.
 
 Los mockups las separan con badge distinto (`PORTAL CLIENTE` vs `CONSOLA
 NUMERUS VERIFY`), breadcrumb distinto y audiencia distinta. **No mezclar los

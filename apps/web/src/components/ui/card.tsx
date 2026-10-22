@@ -45,7 +45,7 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-card bg-surface',
+        'rounded-panel bg-surface shadow-raise',
         bordered && 'border border-border',
         lift && 'card-lift',
         className,
@@ -78,16 +78,16 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <Card lift className={cn('p-6', className)}>
+    <Card lift className={cn('p-[22px]', className)}>
       {(title || tag || action) && (
         <div className="mb-4 flex items-start justify-between gap-4">
           <div className="min-w-0">
             {title && (
-              <h2 className="font-display text-[17px] font-semibold tracking-[-0.01em] text-text-strong">
+              <h2 className="font-display text-[18px] font-medium tracking-[-0.2px] text-text-strong">
                 {title}
               </h2>
             )}
-            {subtitle && <p className="mt-1 text-[12.5px] text-text-muted">{subtitle}</p>}
+            {subtitle && <p className="mt-1 text-[14px] text-text-muted">{subtitle}</p>}
           </div>
           {tag}
           {action}
@@ -101,7 +101,7 @@ export function Panel({
 /** The small monospace pill in a panel header (`6 MESES`, `PERIODO: JUL 2026`). */
 export function PanelTag({ children }: { children: ReactNode }) {
   return (
-    <span className="shrink-0 rounded-capsule bg-brand-wash px-2.5 py-1 font-data text-[10px] font-semibold tracking-[0.04em] text-brand-ink uppercase">
+    <span className="shrink-0 rounded-[20px] bg-brand-wash px-[9px] py-1 text-[12px] font-medium whitespace-nowrap text-brand-ink">
       {children}
     </span>
   );

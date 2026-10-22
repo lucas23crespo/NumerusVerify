@@ -46,7 +46,7 @@ export default function CargaAsistenciaPage() {
               <Button variant="primary" className="mt-3">
                 Seleccionar archivo
               </Button>
-              <p className="mt-2 font-data text-[10px] uppercase tracking-[0.1em] text-text-faint">
+              <p className="mt-2 font-data text-[12px] uppercase tracking-[0.1em] text-text-faint">
                 Formatos aceptados: .xlsx · .csv · .xml (SIGE)
               </p>
             </div>
@@ -67,10 +67,10 @@ export default function CargaAsistenciaPage() {
                     <FileIcon width="18" height="18" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-semibold text-text-strong">
+                    <p className="truncate text-[14px] font-semibold text-text-strong">
                       {file.name}
                     </p>
-                    <p className="mt-0.5 font-data text-[10.5px] uppercase tracking-[0.06em] text-text-muted">
+                    <p className="mt-0.5 font-data text-[12px] uppercase tracking-[0.06em] text-text-muted">
                       {file.meta}
                     </p>
                     {file.progress !== undefined && (
@@ -108,7 +108,7 @@ export default function CargaAsistenciaPage() {
                 <h2 className="text-sm font-semibold text-state-error-ink">
                   No se puede iniciar el cálculo con errores pendientes
                 </h2>
-                <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-text-muted">
+                <p className="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-text-muted">
                   {errorCount === 1
                     ? 'Hay 1 fila con error de validación.'
                     : `Hay ${errorCount} filas con error de validación.`}{' '}
@@ -161,7 +161,7 @@ export default function CargaAsistenciaPage() {
                   key={row.label}
                   className="flex items-center justify-between border-b border-border py-2.5 last:border-b-0"
                 >
-                  <span className="text-[13px] text-text-muted">{row.label}</span>
+                  <span className="text-[14px] text-text-muted">{row.label}</span>
                   <span
                     className={`font-data text-[15px] font-semibold tabular-nums ${SUMMARY_TONE[row.tone]}`}
                   >
@@ -191,7 +191,7 @@ export default function CargaAsistenciaPage() {
                     )}
                   </span>
                   <span
-                    className={`text-[12.5px] leading-snug ${
+                    className={`text-[14px] leading-snug ${
                       step.state === 'pending' ? 'text-text-faint' : 'text-text'
                     }`}
                   >

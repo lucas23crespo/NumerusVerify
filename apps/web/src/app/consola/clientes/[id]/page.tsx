@@ -70,7 +70,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
         action={<NormBadge state={FICHA.state} />}
       />
 
-      <div className="mb-4 flex flex-wrap gap-x-5 gap-y-1.5 font-data text-[11px] text-text-muted">
+      <div className="mb-4 flex flex-wrap gap-x-5 gap-y-1.5 font-data text-[12.5px] text-text-muted">
         {FICHA.meta.map((entry) => (
           <span key={entry}>{entry}</span>
         ))}
@@ -80,7 +80,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
         {FICHA.chips.map((chip) => (
           <span
             key={chip.label}
-            className={`rounded-capsule border px-3 py-1 text-[11px] font-semibold ${
+            className={`rounded-capsule border px-3 py-1 text-[12.5px] font-semibold ${
               chip.on
                 ? 'border-state-ok/40 bg-state-ok-wash text-state-ok-ink'
                 : 'border-border text-text-muted'
@@ -99,8 +99,8 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
             title={index === 0 ? undefined : 'Vista no diseñada todavía'}
             className={
               index === 0
-                ? '-mb-px border-b-2 border-b-brand px-3.5 py-2.5 text-[13px] font-semibold text-text-strong'
-                : '-mb-px cursor-not-allowed border-b-2 border-b-transparent px-3.5 py-2.5 text-[13px] font-semibold text-text-faint'
+                ? '-mb-px border-b-2 border-b-brand px-3.5 py-2.5 text-[14px] font-semibold text-text-strong'
+                : '-mb-px cursor-not-allowed border-b-2 border-b-transparent px-3.5 py-2.5 text-[14px] font-semibold text-text-faint'
             }
           >
             {tab}
@@ -127,22 +127,22 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
               >
                 <span
                   aria-hidden="true"
-                  className="flex size-9 shrink-0 items-center justify-center rounded-control bg-brand-wash font-display text-[11px] font-bold text-brand-ink"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-control bg-brand-wash font-display text-[12.5px] font-bold text-brand-ink"
                 >
                   {school.initials}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="flex flex-wrap items-center gap-2 text-[12.5px] font-semibold text-text-strong">
+                  <p className="flex flex-wrap items-center gap-2 text-[14px] font-semibold text-text-strong">
                     {school.name}
                     <NormBadge state={school.state} />
                   </p>
-                  <p className="mt-0.5 font-data text-[10px] text-text-muted">{school.rbd}</p>
+                  <p className="mt-0.5 font-data text-[12px] text-text-muted">{school.rbd}</p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <p className="font-data text-[12px] font-semibold text-text-strong">
+                  <p className="font-data text-[13px] font-semibold text-text-strong">
                     {school.metric}
                   </p>
-                  <p className={`font-data text-[10px] ${DELTA_TONE[school.deltaTone]}`}>
+                  <p className={`font-data text-[12px] ${DELTA_TONE[school.deltaTone]}`}>
                     {school.delta}
                   </p>
                 </div>
@@ -159,19 +159,19 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
                 <p className="font-display text-[30px] leading-none font-semibold text-text-strong">
                   {FICHA_HEALTH.score}
                 </p>
-                <p className="font-data text-[10px] text-text-muted">/100</p>
+                <p className="font-data text-[12px] text-text-muted">/100</p>
               </div>
               <div className="min-w-0">
-                <p className="text-[13px] font-semibold text-state-ok-ink">
+                <p className="text-[14px] font-semibold text-state-ok-ink">
                   {FICHA_HEALTH.verdict}
                 </p>
-                <p className="mt-0.5 text-[11px] text-text-muted">{FICHA_HEALTH.note}</p>
+                <p className="mt-0.5 text-[12.5px] text-text-muted">{FICHA_HEALTH.note}</p>
               </div>
             </div>
 
             {FICHA_HEALTH.bars.map((bar) => (
               <div key={bar.label} className="mb-2.5">
-                <div className="mb-1 flex items-center justify-between text-[11.5px]">
+                <div className="mb-1 flex items-center justify-between text-[13px]">
                   <span className="text-text-muted">{bar.label}</span>
                   <span className="font-data font-semibold text-text-strong">{bar.value}%</span>
                 </div>
@@ -196,14 +196,14 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
             title="Ecosistema Numerus"
             subtitle={`${FICHA_ECOSYSTEM.activeCount} de ${FICHA_ECOSYSTEM.totalCount} soluciones activas`}
           >
-            <p className="mb-2 font-data text-[9.5px] tracking-[0.06em] text-text-faint uppercase">
+            <p className="mb-2 font-data text-[11.5px] tracking-[0.06em] text-text-faint uppercase">
               Activas
             </p>
             <ul className="mb-4">
               {FICHA_ECOSYSTEM.active.map((product) => (
                 <li
                   key={product}
-                  className="flex items-center gap-2 py-1.5 text-[12px] text-text-strong"
+                  className="flex items-center gap-2 py-1.5 text-[13px] text-text-strong"
                 >
                   <CheckIcon
                     width="13"
@@ -215,14 +215,14 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
                 </li>
               ))}
             </ul>
-            <p className="mb-2 font-data text-[9.5px] tracking-[0.06em] text-text-faint uppercase">
+            <p className="mb-2 font-data text-[11.5px] tracking-[0.06em] text-text-faint uppercase">
               Oportunidades
             </p>
             <ul>
               {FICHA_ECOSYSTEM.opportunities.map((product) => (
                 <li
                   key={product}
-                  className="flex items-center gap-2 py-1.5 text-[12px] text-text-muted"
+                  className="flex items-center gap-2 py-1.5 text-[13px] text-text-muted"
                 >
                   <span
                     aria-hidden="true"
@@ -240,7 +240,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
           <Panel
             title="Atención requerida"
             tag={
-              <span className="rounded-capsule bg-state-warning-wash px-2.5 py-1 font-data text-[10px] font-semibold text-state-warning-ink">
+              <span className="rounded-capsule bg-state-warning-wash px-2.5 py-1 font-data text-[12px] font-semibold text-state-warning-ink">
                 {FICHA_ATTENTION.length}
               </span>
             }
@@ -257,8 +257,8 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
                   className="mt-0.5 shrink-0 text-state-warning-ink"
                 />
                 <div className="min-w-0">
-                  <p className="text-[12px] font-semibold text-text-strong">{item.title}</p>
-                  <p className="mt-0.5 text-[10.5px] text-text-muted">{item.note}</p>
+                  <p className="text-[13px] font-semibold text-text-strong">{item.title}</p>
+                  <p className="mt-0.5 text-[12px] text-text-muted">{item.note}</p>
                 </div>
               </div>
             ))}
@@ -280,10 +280,10 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
               ))}
             </div>
 
-            <p className="mb-1.5 font-data text-[9.5px] tracking-[0.06em] text-text-faint uppercase">
+            <p className="mb-1.5 font-data text-[11.5px] tracking-[0.06em] text-text-faint uppercase">
               Próxima facturación
             </p>
-            <div className="flex items-center justify-between gap-3 rounded-control border border-border bg-surface-sunk p-3 text-[12px]">
+            <div className="flex items-center justify-between gap-3 rounded-control border border-border bg-surface-sunk p-3 text-[13px]">
               <span className="text-text-strong">{FICHA_FINANCE.nextDate}</span>
               <span className="font-data text-text-muted">{FICHA_FINANCE.nextAmount}</span>
             </div>

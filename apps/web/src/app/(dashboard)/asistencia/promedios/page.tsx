@@ -38,13 +38,13 @@ export default function PromediosPage() {
           {PROMEDIO_CHAIN.map((link, index) => (
             <li key={link.step} className="flex min-w-0 flex-1 items-center gap-2">
               <div className="min-w-0 flex-1 rounded-card border border-border bg-surface-sunk px-3 py-2.5">
-                <p className="font-data text-[9.5px] tracking-[0.08em] text-text-faint uppercase">
+                <p className="font-data text-[11.5px] tracking-[0.08em] text-text-faint uppercase">
                   {link.step} · {link.label}
                 </p>
                 <p className="mt-1 font-display text-[19px] font-semibold tracking-[-0.02em] text-text-strong">
                   {link.value}
                 </p>
-                <p className="mt-0.5 text-[11px] text-text-muted">{link.detail}</p>
+                <p className="mt-0.5 text-[12.5px] text-text-muted">{link.detail}</p>
               </div>
               {index < PROMEDIO_CHAIN.length - 1 && (
                 <ArrowRightIcon
@@ -58,7 +58,7 @@ export default function PromediosPage() {
           ))}
         </ol>
 
-        <p className="mt-4 rounded-card border border-border bg-surface-sunk px-3.5 py-3 text-[12px] leading-relaxed text-text-muted">
+        <p className="mt-4 rounded-card border border-border bg-surface-sunk px-3.5 py-3 text-[13px] leading-relaxed text-text-muted">
           Este monto se calcula con el promedio real de asistencia de los últimos 3 meses cerrados,
           según la metodología vigente para el año escolar 2026.{' '}
           <span className="font-semibold text-text-strong">No se digita manualmente.</span>
@@ -82,7 +82,7 @@ export default function PromediosPage() {
             {PAY_MONTHS.map((row) => (
               <Tr key={row.month}>
                 <Td className="font-semibold whitespace-nowrap text-text-strong">{row.month}</Td>
-                <Td className="text-[12px]">{row.baseMonths}</Td>
+                <Td className="text-[13px]">{row.baseMonths}</Td>
                 <Td
                   numeric
                   className={cn(
@@ -98,7 +98,7 @@ export default function PromediosPage() {
                 <Td>
                   <Link
                     href="/consola/normativo/trazabilidad"
-                    className="inline-flex items-center gap-1 text-[12px] font-medium text-brand-ink transition-colors hover:text-brand-lift"
+                    className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-ink transition-colors hover:text-brand-lift"
                   >
                     Ver detalle
                     <ArrowRightIcon width="12" height="12" aria-hidden="true" />
@@ -122,7 +122,7 @@ function StateBadge({ state, label }: { state: 'final' | 'pending'; label: strin
     <span
       className={cn(
         'inline-flex items-center gap-1.5 rounded-micro px-2 py-0.5',
-        'font-data text-[9.5px] font-semibold tracking-[0.03em]',
+        'font-data text-[11.5px] font-semibold tracking-[0.03em]',
         final
           ? 'bg-state-ok-wash text-state-ok-ink'
           : 'bg-state-warning-wash text-state-warning-ink',

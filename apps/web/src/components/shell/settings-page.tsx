@@ -43,8 +43,8 @@ export function SettingRow({
   return (
     <div className="flex items-center justify-between gap-6 border-b border-border py-4 last:border-b-0">
       <div className="min-w-0">
-        <p className="text-[13.5px] font-semibold text-text-strong">{label}</p>
-        <p className="mt-0.5 text-[12px] text-text-muted">{hint}</p>
+        <p className="text-[14.5px] font-semibold text-text-strong">{label}</p>
+        <p className="mt-0.5 text-[13px] text-text-muted">{hint}</p>
       </div>
       {control}
     </div>

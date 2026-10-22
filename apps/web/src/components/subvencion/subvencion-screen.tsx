@@ -30,7 +30,7 @@ export function SubvencionScreenView({ screen }: { screen: SubvencionScreen }) {
         subtitle={screen.subtitle}
         action={
           <div className="flex items-center gap-2">
-            <span className="rounded-capsule bg-brand-wash px-2.5 py-1 font-data text-[10px] font-semibold text-brand-ink">
+            <span className="rounded-capsule bg-brand-wash px-2.5 py-1 font-data text-[12px] font-semibold text-brand-ink">
               {screen.badge}
             </span>
           </div>
@@ -98,7 +98,7 @@ export function SubvencionScreenView({ screen }: { screen: SubvencionScreen }) {
                 derives the path from the series instead, so the drawing cannot
                 silently disagree with the numbers it claims to plot. */}
               <Sparkline values={screen.evolution} color={SERIES.verify} />
-              <ol className="mt-2 flex justify-between font-data text-[10px] text-text-faint">
+              <ol className="mt-2 flex justify-between font-data text-[12px] text-text-faint">
                 {EVOLUTION_MONTHS.map((month) => (
                   <li key={month}>{month}</li>
                 ))}
@@ -117,7 +117,7 @@ export function SubvencionScreenView({ screen }: { screen: SubvencionScreen }) {
               diffTone={screen.compare.diffTone}
             />
             <p
-              className={`mt-3 flex items-center gap-2 text-[12px] ${
+              className={`mt-3 flex items-center gap-2 text-[13px] ${
                 screen.compare.diffTone === 'ok' ? 'text-state-ok-ink' : 'text-state-error-ink'
               }`}
             >
@@ -131,13 +131,13 @@ export function SubvencionScreenView({ screen }: { screen: SubvencionScreen }) {
           </Panel>
 
           <Panel title={screen.originTitle ?? '¿De dónde sale este monto?'}>
-            <p className="text-[12.5px] leading-relaxed text-text">{screen.origin}</p>
+            <p className="text-[14px] leading-relaxed text-text">{screen.origin}</p>
             {/* Routes to the console's trazabilidad screen — the full chain from
                 asistencia to result. Not a dead button: this is the single most
                 asked question on the page. */}
             <Link
               href="/consola/normativo/trazabilidad"
-              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-control border border-border bg-surface px-4 py-2 text-[12px] font-medium text-text transition-colors hover:bg-surface-hover"
+              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-control border border-border bg-surface px-4 py-2 text-[13px] font-medium text-text transition-colors hover:bg-surface-hover"
             >
               Ver detalle técnico
               <ArrowRightIcon width="13" height="13" />
@@ -189,9 +189,7 @@ function CompositionPanel({ panel, code }: { panel: TablePanel; code: string }) 
                 </Td>
               ))}
               {row.note && (
-                <Td
-                  className={row.flagged ? 'text-[11.5px] text-state-warning-ink' : 'text-[11.5px]'}
-                >
+                <Td className={row.flagged ? 'text-[13px] text-state-warning-ink' : 'text-[13px]'}>
                   {row.note}
                 </Td>
               )}
@@ -240,9 +238,7 @@ function SecondaryTable({ panel }: { panel: TablePanel }) {
                 </Td>
               ))}
               {row.note && (
-                <Td
-                  className={row.flagged ? 'text-[11.5px] text-state-warning-ink' : 'text-[11.5px]'}
-                >
+                <Td className={row.flagged ? 'text-[13px] text-state-warning-ink' : 'text-[13px]'}>
                   {row.note}
                 </Td>
               )}

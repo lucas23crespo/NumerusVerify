@@ -21,7 +21,7 @@ export function NotDesignedYet({
 }) {
   return (
     <Card className="flex flex-col items-start gap-4 px-9 py-12">
-      <p className="rounded-capsule bg-state-pending-wash px-3 py-1 font-data text-[10.5px] font-semibold uppercase tracking-[0.1em] text-state-pending-ink">
+      <p className="rounded-capsule bg-state-pending-wash px-3 py-1 font-data text-[12px] font-semibold uppercase tracking-[0.1em] text-state-pending-ink">
         Pantalla sin diseñar
       </p>
       <h2 className="font-display text-2xl font-semibold text-text-strong">{title}</h2>
@@ -34,12 +34,12 @@ export function NotDesignedYet({
         Este destino existe en el menú de los mockups, pero ninguno de los HTML entregados hasta
         ahora la dibuja. La ruta está creada para que la navegación de la demo sea completa.
       </p>
-      <p className="font-data text-[11px] uppercase tracking-[0.1em] text-text-faint">
+      <p className="font-data text-[12.5px] uppercase tracking-[0.1em] text-text-faint">
         {reference}
       </p>
       <Link
         href="/dashboard"
-        className="mt-2 inline-flex items-center gap-2 rounded-control border border-border bg-surface px-4 py-2.5 text-[13px] font-medium text-text transition-colors hover:bg-surface-hover"
+        className="mt-2 inline-flex items-center gap-2 rounded-control border border-border bg-surface px-4 py-2.5 text-[14px] font-medium text-text transition-colors hover:bg-surface-hover"
       >
         Volver al panel
         <ArrowRightIcon width="14" height="14" />

@@ -8,11 +8,11 @@ export default function UsuariosPage() {
   return (
     <SettingsPage
       title="Usuarios y roles"
-      subtitle="Quién accede a qué. El rol Auditor es el único que puede aprobar una conciliación."
+      subtitle="Quién de tu equipo accede al portal y con qué permisos."
     >
       <NotDesignedYet
         title="Usuarios y roles"
-        what="Quién accede a qué. El rol Auditor es el único que puede aprobar una conciliación."
+        what="Quién de tu equipo accede al portal y con qué permisos."
       />
     </SettingsPage>
   );

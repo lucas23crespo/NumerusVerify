@@ -85,23 +85,25 @@ export function KpiCard({
   return (
     // `overflow-hidden` matters here — the sparkline runs the full width and
     // would otherwise square off the rounded corners.
-    <Card lift className="overflow-hidden px-5 pt-5 pb-4">
+    <Card lift className="overflow-hidden px-[22px] pt-5 pb-4">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="text-[12px] font-medium text-text-muted">{label}</h3>
+        <h3 className="text-[14px] text-text-muted">{label}</h3>
         {delta}
       </div>
       <p
         className={cn(
           // Tabular figures so a row of tiles keeps its numbers on the same
           // rhythm even when the values differ in digit count.
-          'mt-3 font-display text-[30px] leading-none font-semibold tracking-[-0.02em] tabular-nums text-text-strong',
+          'mt-3 font-display text-[31px] leading-none font-medium tracking-[-1.2px] tabular-nums text-text-strong',
           valueClassName,
         )}
       >
         {value}
-        {unit && <span className="text-[15px] font-semibold text-text-muted"> {unit}</span>}
+        {unit && (
+          <span className="text-[17px] font-normal tracking-[-0.2px] text-text-muted"> {unit}</span>
+        )}
       </p>
-      {foot && <p className="mt-2 text-[11.5px] text-text-muted">{foot}</p>}
+      {foot && <p className="mt-2 text-[13px] text-text-muted">{foot}</p>}
       {trend && trendColor && <Sparkline values={trend} color={trendColor} />}
     </Card>
   );

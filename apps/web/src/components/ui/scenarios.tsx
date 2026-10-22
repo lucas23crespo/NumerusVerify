@@ -26,7 +26,7 @@ export function Scenarios({
           key={scenario.label}
           className={cn(
             'flex cursor-pointer items-center gap-2.5 rounded-capsule border px-4 py-2',
-            'text-[12.5px] font-semibold transition-colors',
+            'text-[14px] font-semibold transition-colors',
             selected === scenario.label
               ? 'border-brand bg-brand-wash text-text-strong'
               : 'border-border bg-surface text-text-muted hover:bg-surface-hover hover:text-text',

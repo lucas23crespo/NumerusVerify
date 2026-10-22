@@ -27,7 +27,7 @@ export default function AsistenciaPage() {
         title="Asistencia"
         subtitle="Administra el dato de asistencia — base de todos los cálculos de financiamiento."
         action={
-          <span className="rounded-capsule bg-state-warning-wash px-3 py-1 font-data text-[10px] font-semibold tracking-[0.06em] text-state-warning-ink uppercase">
+          <span className="rounded-capsule bg-state-warning-wash px-3 py-1 font-data text-[12px] font-semibold tracking-[0.06em] text-state-warning-ink uppercase">
             Período incompleto
           </span>
         }
@@ -36,7 +36,7 @@ export default function AsistenciaPage() {
       <nav aria-label="Vista" className="mb-5 flex gap-1 border-b border-border">
         <span
           aria-current="page"
-          className="-mb-px border-b-2 border-b-brand px-4 py-2.5 text-[13px] font-semibold text-text-strong"
+          className="-mb-px border-b-2 border-b-brand px-4 py-2.5 text-[14px] font-semibold text-text-strong"
         >
           Resumen
         </span>
@@ -44,7 +44,7 @@ export default function AsistenciaPage() {
           <span
             key={label}
             title="Pantalla no diseñada todavía"
-            className="-mb-px cursor-not-allowed border-b-2 border-b-transparent px-4 py-2.5 text-[13px] font-semibold text-text-faint"
+            className="-mb-px cursor-not-allowed border-b-2 border-b-transparent px-4 py-2.5 text-[14px] font-semibold text-text-faint"
           >
             {label}
           </span>

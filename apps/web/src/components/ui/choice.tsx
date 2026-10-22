@@ -44,7 +44,7 @@ export function PillGroup({
           <label
             key={option}
             className={cn(
-              'cursor-pointer rounded-capsule border px-3.5 py-2 text-[12.5px] font-semibold transition-colors',
+              'cursor-pointer rounded-capsule border px-3.5 py-2 text-[14px] font-semibold transition-colors',
               isSelected
                 ? 'border-brand bg-brand-wash text-text-strong'
                 : 'border-border bg-surface text-text-muted hover:bg-surface-hover hover:text-text',
@@ -119,8 +119,8 @@ export function CardChoiceGroup({
             >
               <span className="size-2.5 rounded-full" style={{ background: option.color }} />
             </span>
-            <span className="block text-[13px] font-bold text-text-strong">{option.name}</span>
-            <span className="mt-0.5 block text-[11.5px] leading-snug text-text-muted">
+            <span className="block text-[14px] font-bold text-text-strong">{option.name}</span>
+            <span className="mt-0.5 block text-[13px] leading-snug text-text-muted">
               {option.description}
             </span>
           </label>
@@ -164,7 +164,7 @@ export function Toggle({
         <span
           aria-hidden="true"
           className={cn(
-            'w-[86px] font-data text-[10px] tracking-[0.08em]',
+            'w-[86px] font-data text-[12px] tracking-[0.08em]',
             on ? 'text-state-ok-ink' : 'text-text-muted',
           )}
         >

@@ -47,7 +47,7 @@ export default function CarteraPage() {
             key={metric.label}
             className="px-4 py-3.5 lg:border-r lg:border-border lg:last:border-r-0"
           >
-            <p className="text-[10.5px] text-text-muted">{metric.label}</p>
+            <p className="text-[12px] text-text-muted">{metric.label}</p>
             <p className="mt-1 font-display text-[19px] font-semibold tabular-nums text-text-strong">
               {metric.value}
             </p>
@@ -87,7 +87,7 @@ export default function CarteraPage() {
                   <span className="flex items-center gap-2.5">
                     <span
                       aria-hidden="true"
-                      className="flex size-8 shrink-0 items-center justify-center rounded-control bg-brand-wash font-display text-[11px] font-bold text-brand-ink"
+                      className="flex size-8 shrink-0 items-center justify-center rounded-control bg-brand-wash font-display text-[12.5px] font-bold text-brand-ink"
                     >
                       {row.initials}
                     </span>
@@ -98,20 +98,20 @@ export default function CarteraPage() {
                       >
                         {row.name}
                       </Link>
-                      <span className="block font-data text-[10px] text-text-muted">{row.rut}</span>
+                      <span className="block font-data text-[12px] text-text-muted">{row.rut}</span>
                     </span>
                   </span>
                 </Td>
                 <Td className="whitespace-nowrap">{row.tipo}</Td>
                 <Td numeric>
                   <span className="block text-text-strong">{row.colegios}</span>
-                  <span className="block font-data text-[10px] text-text-muted">
+                  <span className="block font-data text-[12px] text-text-muted">
                     {row.colegiosActivos}
                   </span>
                 </Td>
                 <Td>
                   <span className="block whitespace-nowrap text-text-strong">{row.plan}</span>
-                  <span className="block font-data text-[10px] whitespace-nowrap text-text-muted">
+                  <span className="block font-data text-[12px] whitespace-nowrap text-text-muted">
                     {row.tarifa}
                   </span>
                 </Td>
@@ -130,7 +130,7 @@ export default function CarteraPage() {
                 <Td>
                   <span className="block whitespace-nowrap text-text-strong">{row.renovacion}</span>
                   {row.renovacionDias && (
-                    <span className="block font-data text-[10px] text-text-muted">
+                    <span className="block font-data text-[12px] text-text-muted">
                       {row.renovacionDias}
                     </span>
                   )}
@@ -145,7 +145,7 @@ export default function CarteraPage() {
           </tbody>
         </Table>
 
-        <p className="mt-4 border-t border-border pt-3 font-data text-[11px] text-text-faint uppercase">
+        <p className="mt-4 border-t border-border pt-3 font-data text-[12.5px] text-text-faint uppercase">
           Mostrando {CLIENT_ROWS.length} de 94 sostenedores
         </p>
       </Panel>

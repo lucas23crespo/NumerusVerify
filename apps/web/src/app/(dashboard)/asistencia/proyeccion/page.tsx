@@ -107,9 +107,9 @@ export default function ProyeccionesPage() {
                 key={row.label}
                 className="flex items-center justify-between gap-4 border-b border-border py-3 last:border-b-0"
               >
-                <dt className="text-[12.5px] text-text-muted">{row.label}</dt>
+                <dt className="text-[14px] text-text-muted">{row.label}</dt>
                 <dd
-                  className={`font-data text-[13px] font-semibold tabular-nums ${
+                  className={`font-data text-[14px] font-semibold tabular-nums ${
                     'tone' in row && row.tone === 'pending'
                       ? 'text-state-pending'
                       : 'text-text-strong'

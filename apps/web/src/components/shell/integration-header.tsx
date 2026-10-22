@@ -45,7 +45,7 @@ export function IntegrationHeader({
             <p className="mt-0.5 text-xs text-text-muted">{description}</p>
           </div>
         </div>
-        <p className="inline-flex shrink-0 items-center gap-2 rounded-capsule bg-state-ok-wash px-3.5 py-1.5 font-data text-[11px] font-semibold text-state-ok-ink">
+        <p className="inline-flex shrink-0 items-center gap-2 rounded-capsule bg-state-ok-wash px-3.5 py-1.5 font-data text-[12.5px] font-semibold text-state-ok-ink">
           <CheckIcon width="12" height="12" />
           Conectado
         </p>

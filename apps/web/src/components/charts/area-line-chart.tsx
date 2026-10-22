@@ -241,7 +241,7 @@ export function AreaLineChart({
                   : 'translateX(14px)',
             }}
           >
-            <p className="font-data text-[10px] uppercase tracking-[0.12em] text-text-muted">
+            <p className="font-data text-[12px] uppercase tracking-[0.12em] text-text-muted">
               {activeLabel}
             </p>
             <ul className="mt-1.5 flex flex-col gap-1">
@@ -252,14 +252,14 @@ export function AreaLineChart({
                     className="size-2 shrink-0 rounded-full"
                     style={{ background: line.color }}
                   />
-                  <span className="flex-1 font-data text-[10.5px] text-text-muted">{line.key}</span>
-                  <span className="font-data text-[12px] font-semibold tabular-nums text-text-strong">
+                  <span className="flex-1 font-data text-[12px] text-text-muted">{line.key}</span>
+                  <span className="font-data text-[13px] font-semibold tabular-nums text-text-strong">
                     {NUMBER.format(line.values[active] ?? 0)}
                   </span>
                 </li>
               ))}
             </ul>
-            <p className="mt-1.5 border-t border-border pt-1.5 text-right font-data text-[9.5px] uppercase tracking-[0.1em] text-text-faint">
+            <p className="mt-1.5 border-t border-border pt-1.5 text-right font-data text-[11.5px] uppercase tracking-[0.1em] text-text-faint">
               {unit}
             </p>
           </div>
@@ -286,7 +286,7 @@ export function AreaLineChart({
             {line.key}
           </li>
         ))}
-        <li className="ml-auto font-data text-[10px] uppercase tracking-[0.1em] text-text-faint">
+        <li className="ml-auto font-data text-[12px] uppercase tracking-[0.1em] text-text-faint">
           ← → para recorrer
         </li>
       </ul>
