@@ -93,11 +93,31 @@ export type Colegio = {
   /** Days the difference has been open. */
   readonly diasAbierta: number;
   readonly review: Review;
-  /** Attendance, in tenths of a percent (912 = 91,2 %). Two sources, never merged. */
+  /** Where the Real reading comes from. SIGE is never a "source" — it is the counterpart. */
+  readonly fuente: AttendanceSource;
+  /** July's courses: the rows the Asistencia screen shows, and what the colegio figures sum. */
+  readonly cursos: readonly Curso[];
+  /**
+   * July attendance in tenths of a percent (912 = 91,2 %), DERIVED from
+   * `cursos` (Σ asistencias ÷ Σ matrícula × días) — never typed. Two sources,
+   * never merged into one column.
+   */
   readonly asistenciaReal: number;
   readonly asistenciaSige: number;
-  /** Projected attendance at year close, tenths of a percent. */
+  /** Projected Real attendance at year close, tenths of a percent. */
   readonly proyeccionCierre: number;
+};
+
+export type AttendanceSource = 'ELEV' | 'EXCEL' | 'MANUAL' | 'API';
+
+export type Curso = {
+  readonly curso: string;
+  readonly nivel: 'Básica' | 'Media';
+  readonly matricula: number;
+  readonly dias: number;
+  /** Total attendances recorded in July; null while the reading is missing. */
+  readonly real: number | null;
+  readonly sige: number | null;
 };
 
 export type Sostenedor = {
@@ -122,7 +142,11 @@ function c(
   diasAbierta: number,
   review: Review,
   asistencia: readonly [number, number, number],
+  fuente: AttendanceSource = 'ELEV',
+  /** Index of a course whose July reading is still missing, if any. */
+  pendiente: number | null = null,
 ): Colegio {
+  const cursos = buildCursos(rbd, nombre, asistencia[0], asistencia[1], pendiente);
   const [
     base,
     sepPrioritarios,
@@ -153,10 +177,158 @@ function c(
     diferenciaEn,
     diasAbierta,
     review,
-    asistenciaReal: asistencia[0],
-    asistenciaSige: asistencia[1],
+    fuente,
+    cursos,
+    asistenciaReal: cursoPermille(cursos, 'real'),
+    asistenciaSige: cursoPermille(cursos, 'sige'),
     proyeccionCierre: asistencia[2],
   };
+}
+
+/** School days in July 2026 for the demo. */
+export const DIAS_JULIO = 21;
+
+/** Per-course spread around the colegio's level, tenths of a point. Sums to zero. */
+const COURSE_SPREAD = [9, -6, 4, -11, 7, -3, 5, -5] as const;
+
+const COURSE_NAMES = {
+  liceo: [
+    '1° Medio A',
+    '1° Medio B',
+    '2° Medio A',
+    '2° Medio B',
+    '3° Medio A',
+    '3° Medio B',
+    '4° Medio A',
+    '4° Medio B',
+  ],
+  escuela: [
+    '1° Básico A',
+    '2° Básico A',
+    '3° Básico A',
+    '4° Básico A',
+    '5° Básico A',
+    '6° Básico A',
+    '7° Básico A',
+    '8° Básico A',
+  ],
+  colegio: [
+    '3° Básico A',
+    '5° Básico A',
+    '7° Básico A',
+    '8° Básico A',
+    '1° Medio A',
+    '2° Medio A',
+    '3° Medio A',
+    '4° Medio A',
+  ],
+} as const;
+
+/**
+ * Eight demo courses per colegio, by a fixed rule from its RBD — a way of
+ * producing believable rows, not a model of anything. Attendance totals are
+ * integers (asistencias), so every percentage on screen is derived from them.
+ */
+function buildCursos(
+  rbd: string,
+  nombre: string,
+  real: number,
+  sige: number,
+  pendiente: number | null,
+): Curso[] {
+  const kind = nombre.startsWith('Liceo')
+    ? 'liceo'
+    : nombre.startsWith('Escuela')
+      ? 'escuela'
+      : 'colegio';
+  const seed = Number(rbd);
+  return COURSE_NAMES[kind].map((curso, i) => {
+    const matricula = 30 + ((seed + i * 7) % 9);
+    const spread = COURSE_SPREAD[i] ?? 0;
+    const possible = matricula * DIAS_JULIO;
+    const missing = pendiente === i;
+    return {
+      curso,
+      nivel: curso.includes('Medio') ? 'Media' : 'Básica',
+      matricula,
+      dias: DIAS_JULIO,
+      real: missing ? null : Math.round((possible * (real + spread)) / 1000),
+      sige: missing ? null : Math.round((possible * (sige + spread)) / 1000),
+    };
+  });
+}
+
+/** Σ attendances ÷ Σ (matrícula × días), tenths of a percent, over courses with a reading. */
+export function cursoPermille(cursos: readonly Curso[], source: 'real' | 'sige'): number {
+  let num = 0;
+  let den = 0;
+  for (const cur of cursos) {
+    const value = cur[source];
+    if (value === null) continue;
+    num += value;
+    den += cur.matricula * cur.dias;
+  }
+  return den ? Math.round((num * 1000) / den) : 0;
+}
+
+/** Weighted attendance of a set of colegios — the same Σ/Σ, never a mean of means. */
+export function attendancePermille(colegios: readonly Colegio[], source: 'real' | 'sige'): number {
+  return cursoPermille(
+    colegios.flatMap((col) => col.cursos),
+    source,
+  );
+}
+
+export function matriculaOf(colegios: readonly Colegio[]): number {
+  return colegios.reduce(
+    (acc, col) => acc + col.cursos.reduce((a, cur) => a + cur.matricula, 0),
+    0,
+  );
+}
+
+/** Courses whose July reading is still missing — they keep the period open. */
+export function pendingCursos(colegios: readonly Colegio[]): { col: Colegio; cur: Curso }[] {
+  return colegios.flatMap((col) =>
+    col.cursos.filter((cur) => cur.real === null).map((cur) => ({ col, cur })),
+  );
+}
+
+/** School months of the attendance series (the year starts in March). */
+export const ATTENDANCE_MONTHS = ['Mar', 'Abr', 'May', 'Jun', 'Jul'] as const;
+
+/** Demo profile of the months before July, tenths of a point below July. */
+const ATTENDANCE_PROFILE = [-12, -8, -5, -2, 0] as const;
+
+/** Monthly Real attendance of a set of colegios, March–July, tenths of a percent. */
+export function attendanceSeries(colegios: readonly Colegio[]): number[] {
+  const july = attendancePermille(colegios, 'real');
+  return ATTENDANCE_PROFILE.map((offset) => july + offset);
+}
+
+/** Months after July up to December, for the attendance projection. */
+export const PROJECTION_MONTHS = ['Ago', 'Sep', 'Oct', 'Nov', 'Dic'] as const;
+
+/**
+ * Projected Real attendance, weighted by matrícula, from July towards each
+ * colegio's year-close fixture in equal steps. A straight line between two
+ * demo points — not a forecasting model (that is open decision D-09).
+ */
+export function projectionSeries(colegios: readonly Colegio[]): number[] {
+  const july = attendancePermille(colegios, 'real');
+  const close = weightedClose(colegios);
+  const steps = PROJECTION_MONTHS.length;
+  return PROJECTION_MONTHS.map((_, i) => Math.round(july + ((close - july) * (i + 1)) / steps));
+}
+
+export function weightedClose(colegios: readonly Colegio[]): number {
+  let num = 0;
+  let den = 0;
+  for (const col of colegios) {
+    const m = col.cursos.reduce((a, cur) => a + cur.matricula, 0);
+    num += col.proyeccionCierre * m;
+    den += m;
+  }
+  return den ? Math.round(num / den) : 0;
 }
 
 /*
@@ -205,6 +377,7 @@ export const COLEGIOS: readonly Colegio[] = [
     9,
     'pendiente',
     [931, 929, 934],
+    'EXCEL',
   ),
   c(
     '18412',
@@ -218,6 +391,8 @@ export const COLEGIOS: readonly Colegio[] = [
     0,
     'sin_auditar',
     [889, 891, 894],
+    'MANUAL',
+    3,
   ),
 
   // Corporación Educacional Santa María
@@ -324,6 +499,8 @@ export const COLEGIOS: readonly Colegio[] = [
     0,
     'sin_auditar',
     [872, 870, 876],
+    'MANUAL',
+    6,
   ),
 
   // Colegio San Ignacio Ltda.
@@ -339,6 +516,7 @@ export const COLEGIOS: readonly Colegio[] = [
     0,
     'aprobada',
     [944, 941, 946],
+    'API',
   ),
 
   // Fundación Cordillera
@@ -449,6 +627,7 @@ export const COLEGIOS: readonly Colegio[] = [
     0,
     'sin_auditar',
     [878, 876, 883],
+    'EXCEL',
   ),
   c(
     '19934',
@@ -662,12 +841,6 @@ export function netDifference(colegios: readonly Colegio[]): number {
     .reduce((acc, col) => acc + col.diferencia, 0);
 }
 
-/** Simple mean of a tenths-of-a-percent field, rounded. */
-export function meanPermille(colegios: readonly Colegio[], pick: (col: Colegio) => number): number {
-  if (colegios.length === 0) return 0;
-  return Math.round(colegios.reduce((acc, col) => acc + pick(col), 0) / colegios.length);
-}
-
 // --- formatting (the only place a dUF becomes text) ----------------------------
 
 const GROUP = /\B(?=(\d{3})+(?!\d))/g;
@@ -703,4 +876,45 @@ export function formatPermille(value: number): string {
 export function changePermille(previous: number, current: number): number {
   if (previous === 0) return 0;
   return Math.round(((current - previous) * 1000) / previous);
+}
+
+// --- by component (Mi Financiamiento and the per-subvención screens) -----------
+
+export type ComponentKey = Colegio['diferenciaEn'];
+
+/** July amount of one chart component for one colegio, dUF. FICOM is the net. */
+export function componentAmount(x: Components, key: ComponentKey): number {
+  switch (key) {
+    case 'Base':
+      return x.base;
+    case 'SEP':
+      return sepTotal(x);
+    case 'PIE':
+      return x.pie;
+    case 'Gratuidad':
+      return x.gratuidad;
+    case 'FICOM':
+      return ficomNeto(x);
+  }
+}
+
+/** Σ calculated − paid over audited colegios whose difference sits in `key`, dUF. */
+export function componentDifference(colegios: readonly Colegio[], key: ComponentKey): number {
+  return colegios
+    .filter((col) => col.diferenciaEn === key && auditState(col) !== 'sin_auditar')
+    .reduce((acc, col) => acc + col.diferencia, 0);
+}
+
+/** Colegios with an open discrepancy in `key`. */
+export function componentDiscrepancies(colegios: readonly Colegio[], key: ComponentKey): Colegio[] {
+  return colegios.filter((col) => col.diferenciaEn === key && auditState(col) === 'discrepancia');
+}
+
+/**
+ * The demo split of PIE between permanent and transitory NEE: two thirds
+ * permanent, by a fixed rule. A way of drawing the composition, not a PIE rule.
+ */
+export function pieSplit(pie: number): { permanentes: number; transitorias: number } {
+  const permanentes = Math.round((pie * 2) / 3);
+  return { permanentes, transitorias: pie - permanentes };
 }

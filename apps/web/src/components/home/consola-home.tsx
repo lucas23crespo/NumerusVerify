@@ -44,7 +44,7 @@ import {
 import { financingSeries, HomeFooter } from './portal-home';
 import { ScopedTable } from './scoped-table';
 
-function estadoConsola(col: Colegio): {
+export function estadoConsola(col: Colegio): {
   label: string;
   tone: 'ok' | 'brand' | 'crit' | 'mod';
   icon: ReactNode;

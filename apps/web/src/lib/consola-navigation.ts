@@ -30,8 +30,8 @@ export const CONSOLA_NAV: NavGroup[] = [
         // Same fixtures as the Home's "Requieren tu atención" card.
         badge: auditSummary(colegiosOf(null)).discrepancias,
       },
-      { label: 'Sostenedores', href: '/consola/clientes/sostenedores', hasMockup: false },
-      { label: 'Colegios', href: '/consola/clientes/colegios', hasMockup: false },
+      { label: 'Sostenedores', href: '/consola/clientes/sostenedores', hasMockup: true },
+      { label: 'Colegios', href: '/consola/clientes/colegios', hasMockup: true },
     ],
   },
   { label: 'Suscripciones', icon: 'card', href: '/consola/suscripciones', hasMockup: true },

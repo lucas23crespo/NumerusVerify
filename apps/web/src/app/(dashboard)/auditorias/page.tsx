@@ -1,21 +1,10 @@
-import type { Metadata } from 'next';
-import { PageHeader } from '@/components/shell/page-header';
-import { NotDesignedYet } from '@/components/ui/empty-state';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = { title: 'Auditorías — Numerus Verify' };
-
-export default function AuditoriasPage() {
-  return (
-    <>
-      <PageHeader
-        breadcrumb={['Panel', 'Auditorías']}
-        title="Auditorías"
-        subtitle="Listado de ejecuciones de cálculo por establecimiento y periodo, con su estado y resultado."
-      />
-      <NotDesignedYet
-        title="Auditorías"
-        what="Listado de ejecuciones de cálculo por establecimiento y periodo, con su estado y resultado."
-      />
-    </>
-  );
+/**
+ * A route from the previous IA. Its screen showed mockup fixtures that could
+ * not add up with the demo cartera, so it now lands on the screen that
+ * replaced it — a redirect rather than a 404, for links written before.
+ */
+export default function LegacyRedirect() {
+  redirect('/verify-mineduc');
 }

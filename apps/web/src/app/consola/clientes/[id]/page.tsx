@@ -1,23 +1,28 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { NormBadge, PanelLink, StatusRow } from '@/components/consola/pieces';
 import { PageHeader } from '@/components/shell/page-header';
 import { DrawerRow, KpiStrip } from '@/components/subvencion/pieces';
 import { Card, Panel } from '@/components/ui/card';
-import { NotDesignedYet } from '@/components/ui/empty-state';
 import { CheckIcon, WarningIcon } from '@/components/ui/icons';
-import { CLIENT_ROWS } from '@/lib/consola-clientes';
 import {
-  FICHA,
-  FICHA_ATTENTION,
-  FICHA_CLIENT_ID,
-  FICHA_ECOSYSTEM,
-  FICHA_FINANCE,
-  FICHA_HEALTH,
-  FICHA_KPIS,
-  FICHA_SCHOOLS,
-  FICHA_STATUS,
-  FICHA_SUBSCRIPTION,
-} from '@/lib/consola-ficha';
+  auditState,
+  auditSummary,
+  calculadoJulio,
+  coincidencePermille,
+  colegiosOf,
+  formatPermille,
+  formatUf,
+  largestDiscrepancy,
+  pendingCursos,
+  severityOf,
+  sumComponents,
+  totalOf,
+} from '@/lib/cartera';
+import { CLIENT_ROWS } from '@/lib/consola-clientes';
+import { FICHA_CLIENT_ID, FICHA_ECOSYSTEM, FICHA_FINANCE, FICHA_HEALTH } from '@/lib/consola-ficha';
+import { SERIES } from '@/lib/demo-data';
 
 export const metadata: Metadata = { title: 'Ficha de sostenedor — Consola Numerus Verify' };
 
@@ -26,268 +31,280 @@ export function generateStaticParams() {
   return CLIENT_ROWS.map((client) => ({ id: client.id }));
 }
 
-const DELTA_TONE = {
-  ok: 'text-state-ok-ink',
-  error: 'text-state-error-ink',
-  warning: 'text-state-warning-ink',
-  neutral: 'text-text-muted',
+const STATE_LABEL = {
+  aprobada: 'CONCILIADO',
+  pendiente_aprobacion: 'PENDIENTE',
+  en_revision: 'EN REVISIÓN',
+  discrepancia: 'DISCREPANCIA',
+  sin_auditar: 'SIN AUDITAR',
 } as const;
 
+/**
+ * The ficha of one sostenedor, for every row of the cartera.
+ *
+ * Its colegios, attendance and Verify-vs-MINEDUC figures come from the demo
+ * cartera — the same rows as Control general and Cartera Verify. The health
+ * score, the Numerus ecosystem and the YTD billing were drawn by the mockup for
+ * Los Andes only; inventing them for the other five would put numbers on screen
+ * that nothing backs, so they appear on that ficha alone.
+ */
 export default async function FichaPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const client = CLIENT_ROWS.find((row) => row.id === id);
+  if (!client) notFound();
 
-  // The mockup draws exactly one ficha. Inventing a health score and a payment
-  // history for the other five would be putting numbers on screen that nothing
-  // backs, so the rest say so instead.
-  if (id !== FICHA_CLIENT_ID) {
-    return (
-      <>
-        {/* Spread rather than `subtitle={cond ? x : undefined}`: with
-            `exactOptionalPropertyTypes` an explicit `undefined` is not the same
-            as an absent prop, and `PageHeader` declares `subtitle?: string`. */}
-        <PageHeader
-          breadcrumb={['Clientes', client?.name ?? 'Sostenedor']}
-          title={client?.name ?? 'Sostenedor'}
-          {...(client
-            ? { subtitle: `${client.colegios} establecimientos · Plan ${client.plan}` }
-            : {})}
-        />
-        <NotDesignedYet
-          title={client?.name ?? 'Ficha de sostenedor'}
-          what="La ficha detallada de este sostenedor no está dibujada en los mockups. Sólo Fundación Educacional Los Andes tiene una ficha diseñada."
-        />
-      </>
-    );
-  }
+  const colegios = colegiosOf(id);
+  const s = auditSummary(colegios);
+  const total = totalOf(sumComponents(colegios.map((col) => col.julio)));
+  const largest = largestDiscrepancy(colegios);
+  const pending = pendingCursos(colegios);
+  const designed = id === FICHA_CLIENT_ID;
+
+  const attention = [
+    ...colegios
+      .filter((col) => auditState(col) === 'discrepancia')
+      .map((col) => ({
+        title: `Discrepancia ${severityOf(col) === 'critica' ? 'crítica' : 'moderada'} · ${col.nombre}`,
+        note: `${col.diferenciaEn} · ${formatUf(col.diferencia, { sign: true })} UF · ${col.diasAbierta} días`,
+      })),
+    ...[...new Set(pending.map((p) => p.col.nombre))].map((nombre) => ({
+      title: `Asistencia incompleta · ${nombre}`,
+      note: 'Cursos sin lectura de julio',
+    })),
+    ...(client.pagoTone === 'error' ? [{ title: 'Pago en mora', note: client.pago }] : []),
+  ];
 
   return (
     <>
       <PageHeader
-        breadcrumb={['Clientes', FICHA.name]}
-        title={FICHA.name}
-        subtitle={FICHA.subtitle}
-        action={<NormBadge state={FICHA.state} />}
+        breadcrumb={['Clientes', client.name]}
+        title={client.name}
+        subtitle={`${colegios.length} establecimientos · Plan ${client.plan}`}
+        action={<NormBadge state={client.estado} />}
       />
 
-      <div className="mb-4 flex flex-wrap gap-x-5 gap-y-1.5 font-data text-[12.5px] text-text-muted">
-        {FICHA.meta.map((entry) => (
-          <span key={entry}>{entry}</span>
-        ))}
+      <div className="mb-5 flex flex-wrap gap-x-5 gap-y-1.5 text-[14px] text-text-muted">
+        <span>{client.rut}</span>
+        <span>{client.tipo}</span>
+        {client.renovacion !== '—' && (
+          <span>
+            Renovación: {client.renovacion}
+            {client.renovacionDias && ` (${client.renovacionDias})`}
+          </span>
+        )}
+        <span>Ejecutivo: {client.ejecutivo}</span>
       </div>
 
-      <div className="mb-5 flex flex-wrap gap-2">
-        {FICHA.chips.map((chip) => (
-          <span
-            key={chip.label}
-            className={`rounded-capsule border px-3 py-1 text-[12.5px] font-semibold ${
-              chip.on
-                ? 'border-state-ok/40 bg-state-ok-wash text-state-ok-ink'
-                : 'border-border text-text-muted'
-            }`}
+      <KpiStrip
+        entries={[
+          {
+            value: String(colegios.length),
+            label: 'Colegios vinculados',
+            note: `${s.auditados} auditados`,
+            tone: 'brand',
+            accent: SERIES.verify,
+          },
+          {
+            value: `${formatUf(total)} UF`,
+            label: 'Monto calculado',
+            note: 'Julio 2026',
+            tone: 'neutral',
+            accent: SERIES.mineduc,
+          },
+          {
+            value: `${formatPermille(coincidencePermille(colegios))}%`,
+            label: 'Coincidencia con el pago',
+            note: 'Calculado vs. pagado',
+            tone: 'neutral',
+            accent: SERIES.sep,
+          },
+          {
+            value: String(s.discrepancias),
+            label: 'Discrepancias abiertas',
+            note: `${s.criticas} críticas · ${s.moderadas} moderadas`,
+            tone: s.discrepancias ? 'error' : 'ok',
+            accent: SERIES.error,
+          },
+          {
+            value: client.mrr,
+            label: 'MRR',
+            note: client.pago,
+            tone: client.pagoTone === 'ok' ? 'ok' : 'error',
+            accent: SERIES.ok,
+          },
+        ]}
+      />
+
+      <div className="grid gap-[18px] xl:grid-cols-3">
+        <div className="flex min-w-0 flex-col gap-[18px] xl:col-span-2">
+          <Panel
+            title={`Establecimientos (${colegios.length})`}
+            subtitle="Julio 2026 · Asistencia Real y estado de la auditoría"
           >
-            {chip.label}
-          </span>
-        ))}
-      </div>
-
-      <nav aria-label="Sección" className="mb-5 flex flex-wrap gap-1 border-b border-border">
-        {FICHA.tabs.map((tab, index) => (
-          <span
-            key={tab}
-            aria-current={index === 0 ? 'page' : undefined}
-            title={index === 0 ? undefined : 'Vista no diseñada todavía'}
-            className={
-              index === 0
-                ? '-mb-px border-b-2 border-b-brand px-3.5 py-2.5 text-[14px] font-semibold text-text-strong'
-                : '-mb-px cursor-not-allowed border-b-2 border-b-transparent px-3.5 py-2.5 text-[14px] font-semibold text-text-faint'
-            }
-          >
-            {tab}
-          </span>
-        ))}
-      </nav>
-
-      <KpiStrip entries={FICHA_KPIS} />
-
-      <div className="grid gap-4 xl:grid-cols-3">
-        {/* ---- column 1: what state the account is in ---- */}
-        <div className="flex min-w-0 flex-col gap-4">
-          <Panel title="Estado del cliente">
-            {FICHA_STATUS.map((row) => (
-              <StatusRow key={row.label} label={row.label} value={row.value} tone={row.tone} />
-            ))}
-          </Panel>
-
-          <Panel title={`Establecimientos (${FICHA_SCHOOLS.length})`}>
-            {FICHA_SCHOOLS.map((school) => (
+            {colegios.map((col) => (
               <div
-                key={school.name}
+                key={col.rbd}
                 className="flex items-center gap-3 border-b border-border py-3 last:border-b-0"
               >
                 <span
                   aria-hidden="true"
-                  className="flex size-9 shrink-0 items-center justify-center rounded-control bg-brand-wash font-display text-[12.5px] font-bold text-brand-ink"
+                  className="grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-brand-wash text-[12px] font-semibold text-brand-ink"
                 >
-                  {school.initials}
+                  {col.nombre
+                    .split(' ')
+                    .filter((w) => w.length > 2)
+                    .slice(0, 2)
+                    .map((w) => w[0])
+                    .join('')}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="flex flex-wrap items-center gap-2 text-[14px] font-semibold text-text-strong">
-                    {school.name}
-                    <NormBadge state={school.state} />
+                  <p className="flex flex-wrap items-center gap-2 text-[15px] font-medium text-text-strong">
+                    {col.nombre}
+                    <NormBadge state={STATE_LABEL[auditState(col)]} />
                   </p>
-                  <p className="mt-0.5 font-data text-[12px] text-text-muted">{school.rbd}</p>
+                  <p className="mt-0.5 text-[13px] text-text-muted">
+                    RBD {col.rbd} · {col.comuna} · {col.regimen === 'ficom' ? 'FICOM' : 'Gratuidad'}
+                  </p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <p className="font-data text-[13px] font-semibold text-text-strong">
-                    {school.metric}
+                  <p className="font-data text-[14px] font-semibold text-text-strong">
+                    {formatUf(calculadoJulio(col))} UF
                   </p>
-                  <p className={`font-data text-[12px] ${DELTA_TONE[school.deltaTone]}`}>
-                    {school.delta}
+                  <p className="text-[13px] text-text-muted">
+                    Real {formatPermille(col.asistenciaReal)}% · SIGE{' '}
+                    {formatPermille(col.asistenciaSige)}%
                   </p>
                 </div>
               </div>
             ))}
           </Panel>
-        </div>
 
-        {/* ---- column 2: how healthy, on what plan, with what else ---- */}
-        <div className="flex min-w-0 flex-col gap-4">
-          <Panel title="Salud del cliente">
-            <div className="mb-4 flex items-center gap-4">
-              <div className="text-center">
-                <p className="font-display text-[30px] leading-none font-semibold text-text-strong">
-                  {FICHA_HEALTH.score}
-                </p>
-                <p className="font-data text-[12px] text-text-muted">/100</p>
-              </div>
-              <div className="min-w-0">
-                <p className="text-[14px] font-semibold text-state-ok-ink">
-                  {FICHA_HEALTH.verdict}
-                </p>
-                <p className="mt-0.5 text-[12.5px] text-text-muted">{FICHA_HEALTH.note}</p>
-              </div>
-            </div>
-
-            {FICHA_HEALTH.bars.map((bar) => (
-              <div key={bar.label} className="mb-2.5">
-                <div className="mb-1 flex items-center justify-between text-[13px]">
-                  <span className="text-text-muted">{bar.label}</span>
-                  <span className="font-data font-semibold text-text-strong">{bar.value}%</span>
-                </div>
-                <progress
-                  value={bar.value}
-                  max={100}
-                  aria-label={`${bar.label}: ${bar.value}%`}
-                  className="h-1.5 w-full overflow-hidden rounded-capsule [&::-webkit-progress-bar]:bg-surface-hover [&::-webkit-progress-value]:rounded-capsule [&::-webkit-progress-value]:bg-[var(--color-brand-lift)]"
-                />
-              </div>
-            ))}
-          </Panel>
-
-          <Panel title="Suscripción Verify">
-            {FICHA_SUBSCRIPTION.map((row) => (
-              <DrawerRow key={row.label} label={row.label} value={row.value} />
-            ))}
-            <PanelLink href="/consola/suscripciones">Ver detalle</PanelLink>
-          </Panel>
-
-          <Panel
-            title="Ecosistema Numerus"
-            subtitle={`${FICHA_ECOSYSTEM.activeCount} de ${FICHA_ECOSYSTEM.totalCount} soluciones activas`}
-          >
-            <p className="mb-2 font-data text-[11.5px] tracking-[0.06em] text-text-faint uppercase">
-              Activas
+          <Panel title="Verify vs MINEDUC">
+            <DrawerRow label="En evaluación" value={`${formatUf(s.montoEnEvaluacion)} UF`} />
+            <DrawerRow label="Pendientes de aprobación" value={String(s.pendientes)} />
+            <DrawerRow
+              label="Mayor diferencia"
+              value={
+                largest
+                  ? `${largest.nombre} · ${formatUf(largest.diferencia, { sign: true })} UF`
+                  : 'Sin diferencias fuera de tolerancia'
+              }
+            />
+            <p className="mt-3 text-[13px] text-text-muted">
+              Clasificación del sistema, no un veredicto · decide un Auditor.
             </p>
-            <ul className="mb-4">
-              {FICHA_ECOSYSTEM.active.map((product) => (
-                <li
-                  key={product}
-                  className="flex items-center gap-2 py-1.5 text-[13px] text-text-strong"
-                >
-                  <CheckIcon
-                    width="13"
-                    height="13"
-                    aria-hidden="true"
-                    className="shrink-0 text-state-ok-ink"
-                  />
-                  {product}
-                </li>
-              ))}
-            </ul>
-            <p className="mb-2 font-data text-[11.5px] tracking-[0.06em] text-text-faint uppercase">
-              Oportunidades
-            </p>
-            <ul>
-              {FICHA_ECOSYSTEM.opportunities.map((product) => (
-                <li
-                  key={product}
-                  className="flex items-center gap-2 py-1.5 text-[13px] text-text-muted"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="size-[13px] shrink-0 rounded-full border border-border"
-                  />
-                  {product}
-                </li>
-              ))}
-            </ul>
           </Panel>
         </div>
 
-        {/* ---- column 3: what needs doing, and the money ---- */}
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-[18px]">
           <Panel
             title="Atención requerida"
             tag={
-              <span className="rounded-capsule bg-state-warning-wash px-2.5 py-1 font-data text-[12px] font-semibold text-state-warning-ink">
-                {FICHA_ATTENTION.length}
+              <span className="rounded-[15px] bg-state-warning-wash px-2.5 py-1 text-[13px] font-medium text-state-warning-ink">
+                {attention.length}
               </span>
             }
           >
-            {FICHA_ATTENTION.map((item) => (
-              <div
-                key={item.title}
-                className="flex items-start gap-2.5 border-b border-border py-2.5 last:border-b-0"
-              >
-                <WarningIcon
-                  width="14"
-                  height="14"
-                  aria-hidden="true"
-                  className="mt-0.5 shrink-0 text-state-warning-ink"
-                />
-                <div className="min-w-0">
-                  <p className="text-[13px] font-semibold text-text-strong">{item.title}</p>
-                  <p className="mt-0.5 text-[12px] text-text-muted">{item.note}</p>
+            {attention.length === 0 ? (
+              <p className="flex items-center gap-2 text-[14px] text-state-ok-ink">
+                <CheckIcon width="13" height="13" aria-hidden="true" /> Nada pendiente
+              </p>
+            ) : (
+              attention.map((item) => (
+                <div
+                  key={item.title}
+                  className="flex items-start gap-2.5 border-b border-border py-2.5 last:border-b-0"
+                >
+                  <WarningIcon
+                    width="14"
+                    height="14"
+                    aria-hidden="true"
+                    className="mt-0.5 shrink-0 text-state-warning-ink"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-[14px] font-medium text-text-strong">{item.title}</p>
+                    <p className="mt-0.5 text-[13px] text-text-muted">{item.note}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))
+            )}
           </Panel>
 
-          <Panel title="Estado financiero (YTD)">
-            <div className="mb-4 grid grid-cols-3 gap-2">
-              {[
-                { label: 'Facturado', value: FICHA_FINANCE.facturado, tone: 'text-text-strong' },
-                { label: 'Pagado', value: FICHA_FINANCE.pagado, tone: 'text-state-ok-ink' },
-                { label: 'Pendiente', value: FICHA_FINANCE.pendiente, tone: 'text-state-ok-ink' },
-              ].map((cell) => (
-                <Card key={cell.label} className="bg-surface-sunk p-2.5 text-center">
-                  <p className="font-data text-[9px] text-text-faint uppercase">{cell.label}</p>
-                  <p className={`mt-1 font-display text-[15px] font-semibold ${cell.tone}`}>
-                    {cell.value}
+          <Panel title="Suscripción Verify">
+            <DrawerRow label="Plan" value={client.plan} />
+            <DrawerRow label="Tarifa" value={client.tarifa} />
+            <DrawerRow label="MRR" value={client.mrr} />
+            <DrawerRow label="Estado de pago" value={client.pago} />
+            <PanelLink href="/consola/suscripciones">Ver detalle</PanelLink>
+          </Panel>
+
+          {designed && (
+            <>
+              <Panel title="Salud del cliente">
+                <div className="mb-4 flex items-center gap-4">
+                  <p className="text-center">
+                    <span className="block text-[30px] leading-none font-medium text-text-strong">
+                      {FICHA_HEALTH.score}
+                    </span>
+                    <span className="text-[12px] text-text-muted">/100</span>
                   </p>
-                </Card>
-              ))}
-            </div>
+                  <div className="min-w-0">
+                    <p className="text-[14px] font-medium text-state-ok-ink">
+                      {FICHA_HEALTH.verdict}
+                    </p>
+                    <p className="mt-0.5 text-[13px] text-text-muted">{FICHA_HEALTH.note}</p>
+                  </div>
+                </div>
+                {FICHA_HEALTH.bars.map((bar) => (
+                  <StatusRow key={bar.label} label={bar.label} value={`${bar.value}%`} tone="ok" />
+                ))}
+              </Panel>
 
-            <p className="mb-1.5 font-data text-[11.5px] tracking-[0.06em] text-text-faint uppercase">
-              Próxima facturación
-            </p>
-            <div className="flex items-center justify-between gap-3 rounded-control border border-border bg-surface-sunk p-3 text-[13px]">
-              <span className="text-text-strong">{FICHA_FINANCE.nextDate}</span>
-              <span className="font-data text-text-muted">{FICHA_FINANCE.nextAmount}</span>
-            </div>
-          </Panel>
+              <Panel
+                title="Ecosistema Numerus"
+                subtitle={`${FICHA_ECOSYSTEM.activeCount} de ${FICHA_ECOSYSTEM.totalCount} soluciones activas`}
+              >
+                <ul>
+                  {FICHA_ECOSYSTEM.active.map((product) => (
+                    <li
+                      key={product}
+                      className="flex items-center gap-2 py-1.5 text-[14px] text-text-strong"
+                    >
+                      <CheckIcon
+                        width="13"
+                        height="13"
+                        aria-hidden="true"
+                        className="shrink-0 text-state-ok-ink"
+                      />
+                      {product}
+                    </li>
+                  ))}
+                </ul>
+              </Panel>
+
+              <Panel title="Estado financiero (YTD)">
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { label: 'Facturado', value: FICHA_FINANCE.facturado },
+                    { label: 'Pagado', value: FICHA_FINANCE.pagado },
+                    { label: 'Pendiente', value: FICHA_FINANCE.pendiente },
+                  ].map((cell) => (
+                    <Card key={cell.label} className="bg-surface-sunk p-2.5 text-center">
+                      <p className="text-[12px] text-text-muted">{cell.label}</p>
+                      <p className="mt-1 text-[16px] font-medium text-text-strong">{cell.value}</p>
+                    </Card>
+                  ))}
+                </div>
+              </Panel>
+            </>
+          )}
+
+          <Link
+            href="/consola/clientes"
+            className="text-[14px] font-medium text-brand-ink hover:underline"
+          >
+            ← Volver a Cartera Verify
+          </Link>
         </div>
       </div>
     </>

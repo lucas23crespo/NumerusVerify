@@ -6,12 +6,14 @@ import { CardChoiceGroup, PillGroup, Toggle } from '@/components/ui/choice';
 import { Field, Select, TextInput } from '@/components/ui/form';
 import { ArrowRightIcon, CheckIcon, DocumentIcon, WarningIcon } from '@/components/ui/icons';
 import { Table, Td, Th, Tr } from '@/components/ui/table';
+import { colegiosOf, PORTAL_SOSTENEDOR_ID } from '@/lib/cartera';
 import {
   GENERATED_REPORTS,
   REPORT_TYPES,
   SCHEDULED_REPORTS,
   VOUCHER_PREVIEW,
 } from '@/lib/demo-data';
+import { colegioLabel } from '@/lib/tenant';
 
 export const metadata: Metadata = { title: 'Reportes avanzados — Numerus Verify' };
 
@@ -26,6 +28,9 @@ const SCHEDULE_TONE = {
   warning: 'bg-state-warning-wash text-state-warning',
   neutral: 'bg-surface-hover text-text-muted',
 } as const;
+
+/** The Portal's own colegios — the only ones a sostenedor can report on. */
+const PORTAL_COLEGIOS = colegiosOf(PORTAL_SOSTENEDOR_ID);
 
 export default function ReportesPage() {
   return (
@@ -79,16 +84,19 @@ export default function ReportesPage() {
               <PillGroup
                 label="Subvenciones a incluir"
                 mode="multiple"
-                options={['SEP', 'PIE', 'FICOM', 'Regular']}
+                options={['Base', 'SEP', 'PIE', 'Gratuidad', 'FICOM']}
                 defaultSelected={['SEP', 'PIE']}
               />
             </Field>
 
             <Field label="Colegios" htmlFor="report-schools">
-              <Select id="report-schools" defaultValue="Todos los colegios (850)">
-                <option>Todos los colegios (850)</option>
-                <option>Por región</option>
-                <option>Selección manual...</option>
+              <Select id="report-schools" defaultValue="todos">
+                <option value="todos">Todos los colegios ({PORTAL_COLEGIOS.length})</option>
+                {PORTAL_COLEGIOS.map((col) => (
+                  <option key={col.rbd} value={col.rbd}>
+                    {colegioLabel(col)}
+                  </option>
+                ))}
               </Select>
             </Field>
 

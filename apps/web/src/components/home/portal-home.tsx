@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import {
   ATTENDANCE_GAP_ALERT,
   attendanceGap,
+  attendancePermille,
   auditState,
   auditSummary,
   type Colegio,
@@ -13,7 +14,6 @@ import {
   formatPermille,
   formatUf,
   largestDiscrepancy,
-  meanPermille,
   monthlySeries,
   netDifference,
   PERIOD_LABEL,
@@ -21,6 +21,7 @@ import {
   sostenedorById,
   sumComponents,
   totalOf,
+  weightedClose,
 } from '@/lib/cartera';
 import {
   APORTES_NO_PERMANENTES,
@@ -93,7 +94,7 @@ export function financingSeries(colegios: readonly Colegio[]): HeroSeries[] {
 }
 
 /** Portal wording for an audit state. No "Auditor", no "aprobación" (CEO review). */
-function estadoPortal(col: Colegio): {
+export function estadoPortal(col: Colegio): {
   label: string;
   tone: 'ok' | 'brand' | 'crit' | 'neutral';
   icon: ReactNode;
@@ -238,11 +239,11 @@ export function PortalHome() {
             label: 'Asistencia Real',
             value: (
               <>
-                {formatPermille(meanPermille(colegios, (col) => col.asistenciaReal))}
+                {formatPermille(attendancePermille(colegios, 'real'))}
                 <small>%</small>
               </>
             ),
-            badge: `SIGE ${formatPermille(meanPermille(colegios, (col) => col.asistenciaSige))}%`,
+            badge: `SIGE ${formatPermille(attendancePermille(colegios, 'sige'))}%`,
             note: 'Fuentes separadas · Real (Elev) y SIGE (MINEDUC)',
           },
           {
@@ -250,7 +251,7 @@ export function PortalHome() {
             label: 'Proyección al cierre',
             value: (
               <>
-                {formatPermille(meanPermille(colegios, (col) => col.proyeccionCierre))}
+                {formatPermille(weightedClose(colegios))}
                 <small>%</small>
               </>
             ),
@@ -417,7 +418,7 @@ function Line({
 }
 
 /** SNED, Mantenimiento, Pro Retención and the reliquidaciones — never in the monthly figure. */
-function AportesCard({ colegios }: { colegios: readonly Colegio[] }) {
+export function AportesCard({ colegios }: { colegios: readonly Colegio[] }) {
   const n = colegios.length;
   return (
     <HomeCard title="Aportes no permanentes y reliquidaciones" aside="Fuera del monto mensual">

@@ -25,7 +25,7 @@ export default function SeguridadPage() {
     >
       <Panel
         title="Autenticación"
-        subtitle="Protege el acceso a datos financieros de los 850 colegios"
+        subtitle="Protege el acceso a los datos financieros de tus colegios"
       >
         <div className="mt-2">
           <SettingRow

@@ -30,61 +30,6 @@ export type ClientRow = {
   readonly ejecutivo: string;
 };
 
-export const CARTERA_KPIS: readonly KpiStripEntry[] = [
-  {
-    value: '850',
-    label: 'Colegios vinculados',
-    note: 'Cartera total',
-    tone: 'brand',
-    accent: 'var(--color-series-1)',
-  },
-  {
-    value: '126',
-    label: 'Clientes Verify activos',
-    note: 'Con licencia vigente',
-    tone: 'ok',
-    accent: 'var(--color-series-6)',
-  },
-  {
-    value: '94',
-    label: 'Sostenedores únicos',
-    note: 'Entidades distintas',
-    tone: 'neutral',
-    accent: 'var(--color-series-2)',
-  },
-  {
-    value: '18',
-    label: 'Licencias en prueba',
-    note: 'En implementación',
-    tone: 'neutral',
-    accent: 'var(--color-series-5)',
-  },
-  {
-    value: '22',
-    label: 'Renovaciones próximas',
-    note: 'Siguientes 90 días',
-    tone: 'warning',
-    accent: 'var(--color-series-4)',
-  },
-  {
-    value: '11',
-    label: 'Clientes con deuda',
-    note: 'En mora',
-    tone: 'error',
-    accent: 'var(--color-state-error)',
-  },
-];
-
-/** The commercial strip under the KPIs. */
-export const CARTERA_METRICS = [
-  { label: 'MRR Verify', value: '6.284 UF' },
-  { label: 'ARR Verify', value: '75.408 UF' },
-  { label: 'Ingreso proyectado 12m', value: '78.350 UF' },
-  { label: 'Churn (12 meses)', value: '2,1%' },
-  { label: 'Nuevos clientes (mes)', value: '7' },
-  { label: 'Clientes perdidos (mes)', value: '2' },
-];
-
 export const CLIENT_ROWS: readonly ClientRow[] = [
   {
     id: 'los-andes',
@@ -204,51 +149,6 @@ export const CLIENT_ROWS: readonly ClientRow[] = [
 
 // --- Suscripciones ---------------------------------------------------------
 
-export const SUSCRIPCIONES_KPIS: readonly KpiStripEntry[] = [
-  {
-    value: '126',
-    label: 'Suscripciones activas',
-    note: 'Con licencia vigente',
-    tone: 'ok',
-    accent: 'var(--color-series-6)',
-  },
-  {
-    value: '18',
-    label: 'En implementación',
-    note: 'Onboarding en curso',
-    tone: 'neutral',
-    accent: 'var(--color-series-5)',
-  },
-  {
-    value: '22',
-    label: 'Renovaciones próximas',
-    note: 'Siguientes 90 días',
-    tone: 'warning',
-    accent: 'var(--color-series-4)',
-  },
-  {
-    value: '7',
-    label: 'Suspendidas',
-    note: 'Servicio detenido',
-    tone: 'error',
-    accent: 'var(--color-state-error)',
-  },
-  {
-    value: '4',
-    label: 'Canceladas',
-    note: 'Últimos 12 meses',
-    tone: 'neutral',
-    accent: 'var(--color-series-2)',
-  },
-  {
-    value: '75.408 UF',
-    label: 'ARR total',
-    note: 'Ingreso anual recurrente',
-    tone: 'brand',
-    accent: 'var(--color-series-1)',
-  },
-];
-
 export type SubscriptionRow = {
   readonly id: string;
   readonly name: string;
@@ -355,5 +255,55 @@ export const SUBSCRIPTION_ROWS: readonly SubscriptionRow[] = [
     renovacion: '—',
     renovacionDias: '',
     mrr: '0 UF',
+  },
+];
+
+/** "11,2 UF" → 112 tenths of UF. The commercial fixtures are typed as text. */
+function tenthsOfUf(text: string): number {
+  const [whole = '0', decimal = '0'] = text.replace(/[^\d,]/g, '').split(',');
+  return Number(whole) * 10 + Number(decimal.slice(0, 1) || '0');
+}
+
+const count = (estado: string) => SUBSCRIPTION_ROWS.filter((row) => row.estado === estado).length;
+const arr = SUBSCRIPTION_ROWS.reduce((acc, row) => acc + tenthsOfUf(row.mrr), 0) * 12;
+
+/** Derived from the rows above, so the strip and the table cannot disagree. */
+export const SUSCRIPCIONES_KPIS: readonly KpiStripEntry[] = [
+  {
+    value: String(count('ACTIVA')),
+    label: 'Suscripciones activas',
+    note: 'Con licencia vigente',
+    tone: 'ok',
+    accent: 'var(--color-series-6)',
+  },
+  {
+    value: String(count('EN IMPLEM.') + count('EN IMPLEMENTACIÓN')),
+    label: 'En implementación',
+    note: 'Licencias en prueba',
+    tone: 'neutral',
+    accent: 'var(--color-series-5)',
+  },
+  {
+    value: String(
+      SUBSCRIPTION_ROWS.filter((row) => Number.parseInt(row.renovacionDias, 10) <= 180).length,
+    ),
+    label: 'Renovaciones próximas',
+    note: 'Siguientes 180 días',
+    tone: 'warning',
+    accent: 'var(--color-series-4)',
+  },
+  {
+    value: String(count('SUSPENDIDA')),
+    label: 'Suspendidas',
+    note: 'Por mora',
+    tone: 'error',
+    accent: 'var(--color-state-error)',
+  },
+  {
+    value: `${Math.floor(arr / 10).toLocaleString('es-CL')},${arr % 10} UF`,
+    label: 'ARR total',
+    note: 'MRR × 12',
+    tone: 'brand',
+    accent: 'var(--color-series-1)',
   },
 ];

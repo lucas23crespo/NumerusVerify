@@ -35,6 +35,11 @@ const NORM_STATE: Record<string, string> = {
   SUSPENDIDA: 'bg-state-error-wash text-state-error-ink',
   CANCELADA: 'bg-surface-hover text-text-faint',
   'COINCIDENCIA MENOR': 'bg-state-warning-wash text-state-warning-ink',
+  // Audit states of a colegio (ficha de sostenedor).
+  CONCILIADO: 'bg-state-ok-wash text-state-ok-ink',
+  PENDIENTE: 'bg-brand-wash text-brand-ink',
+  DISCREPANCIA: 'bg-state-error-wash text-state-error-ink',
+  'SIN AUDITAR': 'bg-surface-hover text-text-faint',
 };
 
 export function NormBadge({ state }: { state: string }) {

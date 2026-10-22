@@ -1,18 +1,10 @@
-import type { Metadata } from 'next';
-import { PageHeader } from '@/components/shell/page-header';
-import { NotDesignedYet } from '@/components/ui/empty-state';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = { title: 'Colegios — Numerus Verify' };
-
-export default function ColegiosPage() {
-  return (
-    <>
-      <PageHeader
-        breadcrumb={['Sistema', 'Colegios']}
-        title="Colegios"
-        subtitle="Padrón de establecimientos por RBD y su sostenedor."
-      />
-      <NotDesignedYet title="Colegios" what="Padrón de establecimientos por RBD y su sostenedor." />
-    </>
-  );
+/**
+ * A route from the previous IA. Its screen showed mockup fixtures that could
+ * not add up with the demo cartera, so it now lands on the screen that
+ * replaced it — a redirect rather than a 404, for links written before.
+ */
+export default function LegacyRedirect() {
+  redirect('/resumen');
 }

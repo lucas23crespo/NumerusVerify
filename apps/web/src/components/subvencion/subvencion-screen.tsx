@@ -1,11 +1,11 @@
-import Link from 'next/link';
 import { PageHeader } from '@/components/shell/page-header';
 import { Panel } from '@/components/ui/card';
-import { ArrowRightIcon, CheckIcon, WarningIcon } from '@/components/ui/icons';
+import { ChainIcon, CheckIcon, WarningIcon } from '@/components/ui/icons';
 import { Sparkline } from '@/components/ui/kpi-card';
 import { Table, Td, Th, Tr } from '@/components/ui/table';
+import { MONTHS } from '@/lib/cartera';
 import { SERIES } from '@/lib/demo-data';
-import { EVOLUTION_MONTHS, type SubvencionScreen, type TablePanel } from '@/lib/subvenciones';
+import type { SubvencionScreen, TablePanel } from '@/lib/subvenciones';
 import { CellBadge, CompareThree, DrawerRow, KpiStrip, RuleNote, SubvencionTabs } from './pieces';
 
 /**
@@ -90,16 +90,13 @@ export function SubvencionScreenView({ screen }: { screen: SubvencionScreen }) {
           {screen.secondary && <SecondaryTable panel={screen.secondary} />}
 
           {screen.evolution && (
-            <Panel
-              title={`Evolución ${screen.code} (6 meses)`}
-              subtitle="Millones de pesos, marzo a agosto 2026"
-            >
+            <Panel title={`Evolución ${screen.code} (6 meses)`} subtitle="UF, febrero a julio 2026">
               {/* The mockup draws a hand-authored `d` attribute here. `Sparkline`
                 derives the path from the series instead, so the drawing cannot
                 silently disagree with the numbers it claims to plot. */}
               <Sparkline values={screen.evolution} color={SERIES.verify} />
               <ol className="mt-2 flex justify-between font-data text-[12px] text-text-faint">
-                {EVOLUTION_MONTHS.map((month) => (
+                {MONTHS.map((month) => (
                   <li key={month}>{month}</li>
                 ))}
               </ol>
@@ -132,16 +129,13 @@ export function SubvencionScreenView({ screen }: { screen: SubvencionScreen }) {
 
           <Panel title={screen.originTitle ?? '¿De dónde sale este monto?'}>
             <p className="text-[14px] leading-relaxed text-text">{screen.origin}</p>
-            {/* Routes to the console's trazabilidad screen — the full chain from
-                asistencia to result. Not a dead button: this is the single most
-                asked question on the page. */}
-            <Link
-              href="/consola/normativo/trazabilidad"
-              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-control border border-border bg-surface px-4 py-2 text-[13px] font-medium text-text transition-colors hover:bg-surface-hover"
-            >
-              Ver detalle técnico
-              <ArrowRightIcon width="13" height="13" />
-            </Link>
+            {/* The calculation chain lives in the engine, which does not exist
+                yet — and the Consola's trazabilidad screen is not a place to
+                send a sostenedor (CLAUDE.md §6.4b). Say so instead of linking. */}
+            <p className="mt-3 flex items-center gap-2 rounded-[14px] border border-border bg-surface-sunk px-3.5 py-2.5 text-[13px] text-text-muted">
+              <ChainIcon width="14" height="14" aria-hidden="true" className="shrink-0" />
+              La cadena de cálculo completa se abrirá aquí cuando el motor esté conectado.
+            </p>
           </Panel>
 
           <Panel title={screen.configTitle ?? `Configuración ${screen.code} del sostenedor`}>

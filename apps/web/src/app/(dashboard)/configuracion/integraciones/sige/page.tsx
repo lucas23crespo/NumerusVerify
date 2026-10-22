@@ -35,7 +35,7 @@ export default function IntegracionSigePage() {
           hint="Consulta programada diaria al servicio web"
           control={
             <span className="font-data text-[14px] text-text">
-              Hoy, 07:45 — 247 RBD consultados
+              Hoy, 07:45 — {SIGE_PAYMENT_ORDERS.length} RBD consultados
             </span>
           }
         />

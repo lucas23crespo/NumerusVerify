@@ -14,7 +14,17 @@
  * yet (CLAUDE.md §6.3, docs/30-decisiones-pendientes.md).
  */
 
-export const PERIOD = 'JULIO 2026';
+import {
+  auditState,
+  calculadoJulio,
+  colegiosOf,
+  formatPermille,
+  formatUf,
+  largestDiscrepancy,
+  PORTAL_SOSTENEDOR_ID,
+  pagadoJulio,
+  pendingCursos,
+} from './cartera';
 
 /**
  * Categorical series colours.
@@ -42,234 +52,9 @@ export const SERIES = {
 
 // --- home ------------------------------------------------------------------
 
-export const HOME_KPIS = [
-  {
-    label: 'Colegios auditados',
-    value: '847',
-    unit: '/ 850',
-    foot: '99.6% de cobertura activa',
-    trend: [26, 22, 24, 14, 16, 8, 10, 4].map((y) => 34 - y),
-    trendColor: SERIES.verify,
-  },
-  {
-    label: 'Monto conciliado',
-    value: '184.3K',
-    unit: 'UF',
-    delta: { direction: 'up' as const, tone: 'warning' as const, text: '4.2%' },
-    trend: [24, 26, 18, 20, 10, 14, 6, 2].map((y) => 34 - y),
-    trendColor: SERIES.mineduc,
-  },
-  {
-    label: 'Discrepancias abiertas',
-    value: '12',
-    foot: '3 críticas · 9 en revisión',
-    delta: { direction: 'down' as const, tone: 'error' as const, text: '12%' },
-    trend: [4, 10, 8, 16, 14, 22, 20, 28].map((y) => 34 - y),
-    trendColor: SERIES.error,
-    valueClassName: 'text-state-error-ink',
-  },
-  {
-    label: 'Tasa conciliación',
-    value: '99.4',
-    unit: '%',
-    foot: 'meta: 99.0%',
-    delta: { direction: 'up' as const, tone: 'neutral' as const, text: '0.6pp' },
-    trend: [20, 18, 22, 12, 16, 8, 10, 6].map((y) => 34 - y),
-    trendColor: SERIES.ok,
-  },
-];
-
-/** Monthly totals in thousands of UF, February–July, as drawn in `home.html`. */
-export const CONCILIATION_SERIES = {
-  months: ['Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul'],
-  lines: [
-    { key: 'SEP', color: SERIES.verify, values: [40, 60, 80, 95, 130, 170] },
-    { key: 'PIE', color: SERIES.mineduc, values: [20, 30, 40, 70, 90, 120] },
-    { key: 'FICOM', color: SERIES.ficom, values: [8, 12, 18, 30, 40, 62] },
-  ],
-} as const;
-
-export const DISCREPANCY_SPLIT = [
-  { label: 'Conciliados', percent: 78, color: SERIES.verify },
-  { label: 'En revisión', percent: 15, color: SERIES.warning },
-  { label: 'Discrepancia', percent: 7, color: SERIES.error },
-] as const;
-
-export const RECENT_AUDITS = [
-  { rbd: '25393', colegio: 'Liceo San Andrés', monto: '1.284,50', estado: 'ok' },
-  { rbd: '18204', colegio: 'Colegio Los Aromos', monto: '942,10', estado: 'warning' },
-  { rbd: '30112', colegio: 'Escuela Cordillera', monto: '2.011,75', estado: 'error' },
-  { rbd: '27650', colegio: 'Colegio Nueva Alianza', monto: '1.560,00', estado: 'ok' },
-  { rbd: '19887', colegio: 'Instituto del Valle', monto: '870,30', estado: 'ok' },
-] as const;
-
-export const AUDIT_STATE_LABEL = {
-  ok: 'Conciliado',
-  warning: 'Revisión',
-  error: 'Discrepancia',
-} as const;
-
-export const RECENT_ACTIVITY = [
-  {
-    tone: 'error' as const,
-    strong: 'Discrepancia detectada',
-    rest: ' en RBD 30112',
-    time: 'HACE 12 MIN',
-  },
-  {
-    tone: 'ok' as const,
-    strong: '27 colegios',
-    // The mockup says "conciliados automáticamente". CLAUDE.md rule #6 forbids
-    // that wording: the system classifies, a human Auditor approves. Reworded
-    // deliberately — this is one of the points where the mockup contradicts the
-    // product's own rules.
-    rest: ' clasificados dentro de tolerancia — pendientes de aprobación',
-    time: 'HACE 1 H',
-  },
-  {
-    tone: 'warning' as const,
-    strong: 'Revisión manual',
-    rest: ' asignada — RBD 18204',
-    time: 'HACE 3 H',
-  },
-  {
-    tone: 'neutral' as const,
-    strong: 'PIE julio',
-    rest: ' — informe mensual exportado',
-    time: 'AYER, 18:04',
-  },
-];
-
 // --- carga de asistencia ---------------------------------------------------
 
-export const UPLOAD_FILES = [
-  {
-    name: 'Asistencia_Julio2026_RBD25393.xlsx',
-    meta: '2.4 MB · COMPLETADO',
-    tone: 'ok' as const,
-    estado: 'Validado',
-  },
-  {
-    name: 'Asistencia_Julio2026_Lote2.xlsx',
-    meta: '18.1 MB · SUBIENDO — 64%',
-    tone: 'pending' as const,
-    estado: 'Procesando',
-    progress: 64,
-  },
-];
-
-export const VALIDATION_ROWS = [
-  {
-    rbd: '25393',
-    colegio: 'Liceo San Andrés',
-    dias: '21 / 21',
-    asistencia: '93.4%',
-    tone: 'ok' as const,
-    estado: 'Válido',
-  },
-  {
-    rbd: '18204',
-    colegio: 'Colegio Los Aromos',
-    dias: '19 / 21',
-    asistencia: '88.1%',
-    tone: 'warning' as const,
-    estado: 'Días faltantes',
-  },
-  {
-    rbd: '30112',
-    colegio: 'Escuela Cordillera',
-    dias: '21 / 21',
-    asistencia: '—',
-    tone: 'error' as const,
-    estado: 'RBD no coincide',
-  },
-  {
-    rbd: '27650',
-    colegio: 'Colegio Nueva Alianza',
-    dias: '21 / 21',
-    asistencia: '95.0%',
-    tone: 'ok' as const,
-    estado: 'Válido',
-  },
-  {
-    rbd: '19887',
-    colegio: 'Instituto del Valle',
-    dias: '21 / 21',
-    asistencia: '90.6%',
-    tone: 'ok' as const,
-    estado: 'Válido',
-  },
-];
-
-export const UPLOAD_SUMMARY = [
-  { label: 'Colegios procesados', value: '247', tone: 'plain' as const },
-  { label: 'Registros válidos', value: '241', tone: 'plain' as const },
-  { label: 'Con advertencias', value: '5', tone: 'warning' as const },
-  { label: 'Con errores', value: '1', tone: 'error' as const },
-];
-
-export const UPLOAD_STEPS = [
-  { label: 'Archivo recibido', state: 'done' as const },
-  { label: 'Formato verificado', state: 'done' as const },
-  { label: 'Validando RBD contra padrón MINEDUC', state: 'current' as const },
-  { label: 'Cálculo de factores SEP/PIE/FICOM', state: 'pending' as const },
-  { label: 'Conciliación con liquidación', state: 'pending' as const },
-];
-
 // --- proyecciones ----------------------------------------------------------
-
-export const PROJECTION_KPIS = [
-  {
-    label: 'Proyección Dic 2026',
-    value: '212.8K',
-    unit: 'UF',
-    delta: { direction: 'up' as const, tone: 'ok' as const, text: '15.4% vs. actual' },
-  },
-  {
-    label: 'Confianza del modelo',
-    value: '91',
-    unit: '%',
-    foot: 'Basado en 11 meses de datos',
-  },
-  {
-    label: 'Riesgo por asistencia',
-    value: '3',
-    foot: 'Colegios bajo el umbral SEP',
-    valueClassName: 'text-state-pending',
-  },
-];
-
-export const PROJECTION_SCENARIOS = [
-  { label: 'Escenario base', color: SERIES.verify },
-  { label: 'Asistencia -5%', color: SERIES.warning },
-  { label: 'Asistencia -10%', color: SERIES.error },
-];
-
-/** Historic months then projected months; `212.8K UF` is the December figure. */
-export const PROJECTION_CHART = {
-  historicLabels: ['Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul'],
-  projectedLabels: ['Ago', 'Sep', 'Oct', 'Nov'],
-  historic: [30, 45, 60, 70, 100, 120],
-  base: [120, 140, 158, 178, 195],
-  low: [120, 128, 138, 150, 160],
-  bandHigh: [135, 155, 175, 196, 210],
-  bandLow: [110, 118, 128, 140, 150],
-} as const;
-
-export const PROJECTION_BY_GRANT = [
-  { tipo: 'SEP', actual: '98.400', proyectado: '112.600', trend: '+14.4%', up: true },
-  { tipo: 'PIE', actual: '61.200', proyectado: '68.900', trend: '+12.6%', up: true },
-  { tipo: 'FICOM', actual: '24.700', proyectado: '26.100', trend: '+5.7%', up: true },
-  { tipo: 'Subv. regular', actual: '2.100', proyectado: '1.950', trend: '-7.1%', up: false },
-];
-
-export const PROJECTION_ASSUMPTIONS = [
-  { label: 'Asistencia promedio proyectada', value: '91.2%' },
-  { label: 'Reajuste USE estimado (dic)', value: '+3.1%' },
-  { label: 'Matrícula nueva estimada', value: '+420 alumnos' },
-  { label: 'Colegios con riesgo de baja SEP', value: '3 colegios', tone: 'pending' as const },
-  { label: 'Última actualización de factores', value: '18 jul 2026' },
-];
 
 // --- reportes avanzados ----------------------------------------------------
 
@@ -472,58 +257,58 @@ export const ACCESS_LOG = [
 
 // --- configuración · integraciones -----------------------------------------
 
-export const SIGE_PAYMENT_ORDERS = [
-  {
-    rbd: '25393',
-    colegio: 'Liceo San Andrés',
-    montoSige: '1.284,50',
-    montoCalculado: '1.284,50',
-    tone: 'ok' as const,
-    estado: 'Validado',
-    diff: false,
-  },
-  {
-    rbd: '18204',
-    colegio: 'Colegio Los Aromos',
-    montoSige: '942,10',
-    montoCalculado: '918,40',
-    tone: 'warning' as const,
-    estado: 'Diferencia 0,24 UF',
-    diff: true,
-  },
-  {
-    rbd: '30112',
-    colegio: 'Escuela Cordillera',
-    montoSige: '2.011,75',
-    montoCalculado: '1.786,20',
-    tone: 'error' as const,
-    estado: 'Matrícula no coincide',
-    diff: true,
-  },
-  {
-    rbd: '27650',
-    colegio: 'Colegio Nueva Alianza',
-    montoSige: '1.560,00',
-    montoCalculado: '1.560,00',
-    tone: 'ok' as const,
-    estado: 'Validado',
-    diff: false,
-  },
-];
+/*
+ * The Portal's SIGE and Elev integration screens, derived from the demo cartera
+ * and limited to the Portal's own sostenedor: a client's integration page must
+ * never list another sostenedor's colegios, and its figures must be the same
+ * ones as the Resumen and Verify vs MINEDUC.
+ */
+const PORTAL_COLEGIOS = colegiosOf(PORTAL_SOSTENEDOR_ID);
+
+export const SIGE_PAYMENT_ORDERS = PORTAL_COLEGIOS.map((col) => {
+  const state = auditState(col);
+  const unpaid = state === 'sin_auditar';
+  return {
+    rbd: col.rbd,
+    colegio: col.nombre,
+    montoSige: unpaid ? '—' : formatUf(pagadoJulio(col)),
+    montoCalculado: formatUf(calculadoJulio(col)),
+    tone:
+      state === 'discrepancia'
+        ? ('error' as const)
+        : unpaid
+          ? ('warning' as const)
+          : ('ok' as const),
+    estado:
+      state === 'discrepancia'
+        ? `Diferencia ${formatUf(col.diferencia, { sign: true })} UF`
+        : unpaid
+          ? 'Sin orden de pago'
+          : 'Dentro de tolerancia',
+    diff: state === 'discrepancia',
+  };
+});
+
+const SIGE_AUDITED = PORTAL_COLEGIOS.filter((col) => auditState(col) !== 'sin_auditar');
+const SIGE_LARGEST = largestDiscrepancy(PORTAL_COLEGIOS);
 
 export const SIGE_HISTORY = [
   {
     tone: 'ok' as const,
-    strong: '244 de 247 RBD validados',
-    rest: ' sin diferencias',
+    strong: `${SIGE_AUDITED.length} de ${PORTAL_COLEGIOS.length} RBD con orden de pago`,
+    rest: ' de julio',
     time: 'HOY, 07:45',
   },
-  {
-    tone: 'error' as const,
-    strong: 'RBD 30112',
-    rest: ' — matrícula SIGE no coincide con reporte cargado',
-    time: 'HOY, 07:44',
-  },
+  ...(SIGE_LARGEST
+    ? [
+        {
+          tone: 'error' as const,
+          strong: `RBD ${SIGE_LARGEST.rbd}`,
+          rest: ` — pago distinto al calculado en ${SIGE_LARGEST.diferenciaEn}`,
+          time: 'HOY, 07:44',
+        },
+      ]
+    : []),
   {
     tone: 'neutral' as const,
     strong: 'Certificado digital renovado',
@@ -532,54 +317,37 @@ export const SIGE_HISTORY = [
   },
 ];
 
-export const ELEV_AVERAGES = [
-  {
-    rbd: '25393',
-    colegio: 'Liceo San Andrés',
-    dias: '21 / 21',
-    promedio: '93.4%',
-    tone: 'ok' as const,
-    estado: 'Calculado',
-  },
-  {
-    rbd: '18204',
-    colegio: 'Colegio Los Aromos',
-    dias: '13 / 21',
-    promedio: '—',
-    tone: 'warning' as const,
-    estado: 'Bajo el umbral mínimo',
-  },
-  {
-    rbd: '30112',
-    colegio: 'Escuela Cordillera',
-    dias: '0 / 21',
-    promedio: '—',
-    tone: 'error' as const,
-    estado: 'Sin datos en Elev',
-  },
-  {
-    rbd: '27650',
-    colegio: 'Colegio Nueva Alianza',
-    dias: '21 / 21',
-    promedio: '95.0%',
-    tone: 'ok' as const,
-    estado: 'Calculado',
-  },
-];
+export const ELEV_AVERAGES = PORTAL_COLEGIOS.map((col) => {
+  const missing = col.cursos.filter((cur) => cur.real === null).length;
+  return {
+    rbd: col.rbd,
+    colegio: col.nombre,
+    dias: `${col.cursos.length - missing} / ${col.cursos.length} cursos`,
+    promedio: `${formatPermille(col.asistenciaReal)}%`,
+    tone: missing ? ('warning' as const) : ('ok' as const),
+    estado: missing ? `${missing} ${missing === 1 ? 'curso' : 'cursos'} sin lectura` : 'Calculado',
+  };
+});
+
+const ELEV_PENDING = pendingCursos(PORTAL_COLEGIOS);
 
 export const ELEV_HISTORY = [
   {
     tone: 'ok' as const,
-    strong: '846 colegios',
-    rest: ' con promedio recalculado',
+    strong: `${PORTAL_COLEGIOS.length} colegios`,
+    rest: ' con asistencia de julio sincronizada',
     time: 'HOY, 06:15',
   },
-  {
-    tone: 'error' as const,
-    strong: 'RBD 30112',
-    rest: ' sin registro de asistencia en Elev para julio',
-    time: 'HOY, 06:14',
-  },
+  ...(ELEV_PENDING[0]
+    ? [
+        {
+          tone: 'error' as const,
+          strong: `RBD ${ELEV_PENDING[0].col.rbd}`,
+          rest: ` — ${ELEV_PENDING[0].cur.curso} sin registro de asistencia para julio`,
+          time: 'HOY, 06:14',
+        },
+      ]
+    : []),
   {
     tone: 'neutral' as const,
     strong: 'Conexión establecida',

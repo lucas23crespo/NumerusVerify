@@ -1,12 +1,10 @@
 import { redirect } from 'next/navigation';
 
 /**
- * `/ficom` moved to `/financiamiento/ficom` when the Portal adopted the accordion IA.
- *
- * Left as a redirect rather than deleted: the old path is in bookmarks, in the
- * search index and in links written before the move, and a 404 teaches people
- * the app lost their page.
+ * A route from the previous IA. Its screen showed mockup fixtures that could
+ * not add up with the demo cartera, so it now lands on the screen that
+ * replaced it — a redirect rather than a 404, for links written before.
  */
-export default function FicomRedirectPage() {
+export default function LegacyRedirect() {
   redirect('/financiamiento/ficom');
 }

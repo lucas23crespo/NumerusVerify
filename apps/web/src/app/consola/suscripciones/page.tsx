@@ -124,7 +124,7 @@ export default function SuscripcionesPage() {
         </Table>
 
         <p className="mt-4 border-t border-border pt-3 font-data text-[12.5px] text-text-faint uppercase">
-          Mostrando {SUBSCRIPTION_ROWS.length} de 155 suscripciones
+          {SUBSCRIPTION_ROWS.length} suscripciones · datos de demostración
         </p>
       </Panel>
     </>

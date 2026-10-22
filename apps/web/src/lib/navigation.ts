@@ -12,11 +12,9 @@
  * routes still exist — a demo that dead-ends on a 404 is worse than one that
  * says plainly which screens are not designed yet.
  *
- * Four routes from the previous tree — `/auditorias`, `/discrepancias`,
- * `/colegios` and `/carga-asistencia` — have no home in this IA. They are
- * deliberately absent here and still served: reachable by URL and through
- * search, just not listed. Deleting work because the nav moved is not a
- * refactor.
+ * Routes from the previous tree (`/auditorias`, `/discrepancias`, `/colegios`,
+ * `/carga-asistencia`, `/sep`, `/pie`, `/ficom`, `/proyecciones`) redirect to
+ * the screens that replaced them, so old links still land somewhere current.
  */
 
 import { auditSummary, colegiosOf, PORTAL_SOSTENEDOR_ID } from './cartera';
@@ -106,7 +104,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         label: 'Verify vs MINEDUC',
         href: '/verify-mineduc',
-        hasMockup: false,
+        hasMockup: true,
         // Derived from the same fixtures the Home reads, so the badge and the
         // "Requieren tu atención" card can never disagree.
         badge: auditSummary(colegiosOf(PORTAL_SOSTENEDOR_ID)).discrepancias,

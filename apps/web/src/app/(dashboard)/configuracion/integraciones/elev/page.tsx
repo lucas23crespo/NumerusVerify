@@ -36,7 +36,7 @@ export default function IntegracionElevPage() {
           hint="Corre cada mañana antes del cálculo de promedios"
           control={
             <span className="font-data text-[14px] text-text">
-              Hoy, 06:15 — 850 colegios, 21 días de julio
+              Hoy, 06:15 — {ELEV_AVERAGES.length} colegios, 21 días de julio
             </span>
           }
         />

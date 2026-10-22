@@ -35,7 +35,7 @@ export default function IntegracionFinanzasPage() {
           hint="Ejecución programada del día"
           control={
             <span className="font-data text-[14px] text-text">
-              Hoy, 08:32 — 847 registros procesados
+              Hoy, 08:32 — conciliaciones de julio procesadas
             </span>
           }
         />
