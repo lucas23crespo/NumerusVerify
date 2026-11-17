@@ -11,6 +11,7 @@ import {
   attendanceSeries,
   DIAS_JULIO,
   formatPermille,
+  formatUf,
   matriculaOf,
 } from '@/lib/cartera';
 import { cn } from '@/lib/cn';
@@ -26,11 +27,14 @@ import { scopedColegios } from '@/lib/tenant';
 const WINDOW = 3;
 
 const FULL = { Mar: 'Marzo', Abr: 'Abril', May: 'Mayo', Jun: 'Junio', Jul: 'Julio' } as const;
-const PAY_MONTHS = ['Junio', 'Julio', 'Agosto'] as const;
+const PAY_MONTHS = ['Mayo', 'Junio', 'Julio', 'Agosto'] as const;
 
-/** Mean of the `WINDOW` months before `end` (exclusive), tenths of a percent. */
+/**
+ * Mean of up to `WINDOW` months before `end` (exclusive), tenths of a percent.
+ * Mayo has only March and April behind it, so its window is shorter.
+ */
 function windowMean(series: readonly number[], end: number): number {
-  const slice = series.slice(end - WINDOW, end);
+  const slice = series.slice(Math.max(0, end - WINDOW), end);
   return Math.round(slice.reduce((a, b) => a + b, 0) / slice.length);
 }
 
@@ -44,18 +48,21 @@ export function PromediosScreen() {
   const colegios = scopedColegios(scope);
   const series = attendanceSeries(colegios);
   const months = ATTENDANCE_MONTHS.map((m) => FULL[m]);
-  // Pay month i uses the WINDOW months ending just before it: Junio ← Mar–May, …
+  // Pay month i uses the months ending just before it: Mayo ← Mar–Abr, Junio ← Mar–May, …
   const rows = PAY_MONTHS.map((month, i) => {
-    const end = WINDOW + i;
+    const end = WINDOW - 1 + i;
     return {
       month: `${month} 2026`,
-      base: months.slice(end - WINDOW, end).join(', '),
+      base: months.slice(Math.max(0, end - WINDOW), end).join(', '),
       average: windowMean(series, end),
       // The June reliquidación is still open in the demo fixtures.
       pending: month === 'Junio' && RELIQUIDACIONES.some((r) => r.mes === 'Junio'),
     };
   });
   const applicable = rows[rows.length - 1]?.average ?? 0;
+  // What the open June reliquidación moves for the colegios in scope, in dUF.
+  const junio = RELIQUIDACIONES.find((r) => r.mes === 'Junio');
+  const impact = colegios.reduce((sum, col) => sum + (junio?.montos[col.rbd] ?? 0), 0);
 
   const chain = [
     {
@@ -144,10 +151,10 @@ export function PromediosScreen() {
             accent: SERIES.mineduc,
           },
           {
-            value: `${formatPermille(series[series.length - 1] ?? 0)}%`,
-            label: 'Asistencia Real de julio',
-            note: 'Último mes cerrado',
-            tone: 'neutral',
+            value: `${formatUf(impact, { sign: true })} UF`,
+            label: 'Impacto en financiamiento',
+            note: 'Reliquidación de junio',
+            tone: impact < 0 ? 'error' : 'ok',
             accent: SERIES.sep,
           },
         ]}

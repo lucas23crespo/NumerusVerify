@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { AsistenciaScreen } from '@/components/asistencia/source-tables';
+import { AsistenciaScreen } from '@/components/asistencia/asistencia-screen';
 import { PageHeader } from '@/components/shell/page-header';
 
 export const metadata: Metadata = { title: 'Asistencia — Numerus Verify' };
