@@ -16,7 +16,14 @@ import {
 import { ELEV_AVERAGES, SIGE_PAYMENT_ORDERS } from './demo-data';
 import { buildSubvencionScreen } from './subvencion-builder';
 
-const KEYS: readonly ComponentKey[] = ['Base', 'SEP', 'PIE', 'Gratuidad', 'FICOM'];
+const KEYS: readonly ComponentKey[] = [
+  'Base',
+  'SEP',
+  'PIE',
+  'Carrera Docente',
+  'Gratuidad',
+  'FICOM',
+];
 
 /** Every reading scope a screen can be in: the cartera, each sostenedor, each colegio. */
 const SCOPES = [
@@ -31,7 +38,7 @@ const SCOPES = [
  * make it disagree with the others.
  */
 describe('las pantallas concuerdan', () => {
-  it('Mi Financiamiento: the five components add up to the Resumen total', () => {
+  it('Mi Financiamiento: the six components add up to the Resumen total', () => {
     for (const colegios of SCOPES) {
       const j = sumComponents(colegios.map((col) => col.julio));
       expect(KEYS.reduce((acc, key) => acc + componentAmount(j, key), 0)).toBe(totalOf(j));
@@ -56,7 +63,15 @@ describe('las pantallas concuerdan', () => {
 
   it('subvención screens: the per-colegio table has one row per colegio in scope', () => {
     for (const colegios of SCOPES) {
-      for (const slug of ['base', 'sep', 'pie', 'gratuidad', 'ficom'] as const) {
+      for (const slug of [
+        'base',
+        'sep',
+        'pie',
+        'carrera-docente',
+        'gratuidad',
+        'ficom',
+        'otros',
+      ] as const) {
         expect(buildSubvencionScreen(slug, colegios).bySchool.rows).toHaveLength(colegios.length);
       }
     }

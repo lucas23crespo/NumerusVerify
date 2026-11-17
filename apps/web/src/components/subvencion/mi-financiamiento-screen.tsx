@@ -29,12 +29,13 @@ const ROWS: readonly { key: ComponentKey; label: string; href: string }[] = [
   { key: 'Base', label: 'Subvención Base', href: '/financiamiento/base' },
   { key: 'SEP', label: 'SEP', href: '/financiamiento/sep' },
   { key: 'PIE', label: 'PIE', href: '/financiamiento/pie' },
+  { key: 'Carrera Docente', label: 'Carrera Docente', href: '/financiamiento/carrera-docente' },
   { key: 'Gratuidad', label: 'Aporte por Gratuidad', href: '/financiamiento/gratuidad' },
   { key: 'FICOM', label: 'FICOM neto', href: '/financiamiento/ficom' },
 ];
 
 /**
- * The consolidado for the chosen scope: the same five components as the
+ * The consolidado for the chosen scope: the same six components as the
  * Resumen's chart, each against what MINEDUC paid. The total row is the
  * Resumen's July figure, by construction.
  */

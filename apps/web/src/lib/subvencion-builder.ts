@@ -11,6 +11,7 @@
  * "pendiente" instead of showing a plausible number.
  */
 
+import { dotacionFor, sumDotaciones, TRAMOS, tramoPredominante } from './carrera-docente';
 import {
   attendancePermille,
   auditState,
@@ -92,7 +93,9 @@ export type SubvencionSlug =
   | 'ficom'
   | 'sned'
   | 'mantenimiento'
-  | 'pro-retencion';
+  | 'pro-retencion'
+  | 'otros'
+  | 'carrera-docente';
 
 export function buildSubvencionScreen(
   slug: SubvencionSlug,
@@ -420,6 +423,24 @@ export function buildSubvencionScreen(
             text: 'Gratuidad y FICOM son excluyentes por colegio: un establecimiento tiene uno u otro, nunca ambos, y siempre se muestran por separado.',
           },
         },
+        secondary: {
+          title: '¿Cómo afecta a SEP Preferentes?',
+          headers: ['Colegio', 'Convenio SEP', 'Gratuidad', 'SEP Preferentes'],
+          rows: colegios.map((col) => ({
+            component: col.nombre,
+            cells: [
+              'Sí',
+              col.regimen === 'gratuidad' ? 'Sí' : 'No (FICOM)',
+              col.regimen === 'gratuidad' ? '✓ Elegible' : '✕ No elegible',
+            ],
+            flagged: col.regimen === 'ficom',
+          })),
+          note: {
+            tone: 'info',
+            lead: 'Condición:',
+            text: 'SEP Preferentes exige a la vez convenio SEP y régimen Gratuidad. Como Gratuidad y FICOM son excluyentes, un colegio en FICOM nunca accede a este componente, sin importar su convenio SEP.',
+          },
+        },
         evolution: evolution(colegios, (x) => x.gratuidad),
         compare,
         origin:
@@ -506,6 +527,189 @@ export function buildSubvencionScreen(
         origin:
           'El sostenedor cobra un copago a las familias y el Estado descuenta proporcionalmente de la subvención; Verify muestra el aporte, el descuento y el neto por separado.',
         config: [{ label: 'Colegios en FICOM', value: `${ficom.length} de ${n}` }],
+      };
+    }
+
+    case 'carrera-docente': {
+      const dotaciones = colegios.map((col) => dotacionFor(matriculaOf([col])));
+      const total = sumDotaciones(dotaciones);
+      const { kpi, compare } = compareFor(colegios, 'Carrera Docente', j.carreraDocente);
+      return {
+        slug,
+        code: 'Carrera Docente',
+        badge: `${TRAMOS.length} tramos`,
+        title: 'Carrera Docente',
+        subtitle:
+          'Asignaciones del Sistema de Desarrollo Profesional Docente, según tramo de cada profesional.',
+        kpis: [
+          {
+            value: uf(j.carreraDocente),
+            label: 'Total Carrera Docente',
+            note: changeNote(colegios, (x) => x.carreraDocente),
+            tone: 'brand',
+            accent: SERIES.verify,
+          },
+          {
+            value: total.docentes.toLocaleString('es-CL'),
+            label: 'Docentes en el sistema',
+            note: `${n} ${n === 1 ? 'colegio' : 'colegios'}`,
+            tone: 'neutral',
+            accent: SERIES.mineduc,
+          },
+          {
+            value: total.avanzados.toLocaleString('es-CL'),
+            label: 'Tramo Avanzado o superior',
+            note: `${share(total.avanzados, total.docentes)} de la dotación`,
+            tone: 'neutral',
+            accent: SERIES.ok,
+          },
+          {
+            value: total.enProceso.toLocaleString('es-CL'),
+            label: 'Docentes en proceso de tramificación',
+            note: 'No suman hasta confirmar su tramo',
+            tone: total.enProceso ? 'warning' : 'neutral',
+            accent: SERIES.warning,
+          },
+          kpi,
+        ],
+        composition: {
+          title: 'Dotación por tramo profesional',
+          headers: ['Tramo', 'Docentes', 'Asignación unitaria', 'Total'],
+          rows: [
+            ...TRAMOS.map((t) => ({
+              component: t.label,
+              cells: [
+                total.porTramo[t.key].toLocaleString('es-CL'),
+                uf(t.unitDuf),
+                uf(total.porTramo[t.key] * t.unitDuf),
+              ],
+            })),
+            {
+              component: 'En proceso de tramificación',
+              cells: [
+                total.enProceso.toLocaleString('es-CL'),
+                '—',
+                `${uf(total.estimadoProcesoDuf)} est.`,
+              ],
+              flagged: true,
+            },
+          ],
+          note: {
+            tone: 'info',
+            lead: 'Cómo se calcula:',
+            text: 'Cada docente aporta una asignación fija según su tramo. Los docentes en proceso se estiman al monto de Temprano y no suman al total hasta que se confirme su tramo. El factor adicional por establecimiento rural o de alta concentración de prioritarios pertenece al catálogo oficial y aún no se aplica (D-05).',
+          },
+        },
+        bySchool: {
+          title: 'Carrera Docente por colegio',
+          headers: ['Colegio', 'Docentes', 'Tramo predominante'],
+          rows: colegios.map((col, i) => {
+            const d = dotaciones[i] ?? dotacionFor(0);
+            return {
+              colegio: col.nombre,
+              cells: [d.docentes.toLocaleString('es-CL'), tramoPredominante(d)],
+              total: uf(d.totalDuf),
+            };
+          }),
+        },
+        compare,
+        origin:
+          'Cada docente aporta una asignación fija según su tramo vigente en el Registro Público Docente del CPEIP. En el prototipo la dotación se deriva de la matrícula de cada colegio, porque el registro aún no está conectado.',
+        configTitle: 'Configuración Carrera Docente',
+        config: [
+          { label: 'Docentes en el sistema', value: total.docentes.toLocaleString('es-CL') },
+          { label: 'Fuente de los tramos', value: 'Demostración (CPEIP pendiente)' },
+        ],
+      };
+    }
+
+    case 'otros': {
+      // The demo cartera carries no "Otros" component, so the total is a true
+      // zero: it adds nothing to the Resumen. The mockup's per-colegio zone /
+      // ruralidad / internado flags are not in the cartera and are not invented
+      // here — the table lists what the cartera does know (comuna).
+      const COMPONENTES = [
+        ['Asignación de Internado', 'Requiere internado habilitado'],
+        ['Asignación Zona Extrema', 'Requiere ubicación en zona extrema'],
+        ['Bonificación de Ruralidad', 'Requiere matrícula mayoritariamente rural'],
+        [
+          'Ajustes y reliquidaciones puntuales',
+          'Correcciones excepcionales de períodos anteriores',
+        ],
+      ] as const;
+      return {
+        slug,
+        code: 'Otros',
+        badge: 'Componentes menores',
+        title: 'Otros',
+        subtitle:
+          'Aportes complementarios de menor cuantía — Internado, Zona Extrema, Ruralidad y ajustes puntuales.',
+        kpis: [
+          {
+            value: uf(0),
+            label: 'Total Otros',
+            note: 'Sin componentes activos',
+            tone: 'neutral',
+            accent: SERIES.verify,
+          },
+          {
+            value: '0',
+            label: 'Componentes activos este período',
+            note: 'Ninguno aplica hoy',
+            tone: 'neutral',
+            accent: SERIES.sep,
+          },
+          {
+            value: String(COMPONENTES.length),
+            label: 'Componentes disponibles',
+            note: 'No aplican hoy',
+            tone: 'neutral',
+            accent: SERIES.gratuidad,
+          },
+          {
+            value: ufSigned(0),
+            label: 'Diferencia vs MINEDUC',
+            note: 'Sin discrepancia',
+            tone: 'ok',
+            accent: SERIES.ok,
+          },
+        ],
+        composition: {
+          title: 'Componentes agrupados en "Otros"',
+          headers: ['Componente', 'Condición de aplicación', 'Monto este período', 'Estado'],
+          rows: COMPONENTES.map(([component, condition]) => ({
+            component,
+            cells: [condition, uf(0), 'No aplica'],
+          })),
+          note: {
+            tone: 'info',
+            text: '"Otros" agrupa asignaciones de baja frecuencia o baja cuantía. Ninguno de los colegios del alcance cumple hoy las condiciones para activarlas; se muestran para saber qué existe y bajo qué condición se activaría.',
+          },
+        },
+        bySchool: {
+          title: 'Condiciones por colegio',
+          headers: ['Colegio', 'Comuna', 'Componentes activos', 'Monto'],
+          rows: colegios.map((col) => ({
+            colegio: col.nombre,
+            cells: [col.comuna, `0 de ${COMPONENTES.length}`],
+            total: uf(0),
+          })),
+        },
+        compare: {
+          verify: uf(0),
+          mineduc: uf(0),
+          diff: ufSigned(0),
+          diffTone: 'ok',
+          conclusion: 'Sin diferencias: ningún componente de Otros está activo',
+        },
+        originTitle: '¿Cuándo se activaría?',
+        origin:
+          'Estos componentes se activan si un colegio cambia de condición geográfica, abre un internado, o si MINEDUC aplica una reliquidación excepcional. No requieren configuración manual del sostenedor.',
+        configTitle: 'Configuración',
+        config: [
+          { label: 'Componentes monitoreados', value: String(COMPONENTES.length) },
+          { label: 'Activos este período', value: '0' },
+        ],
       };
     }
 

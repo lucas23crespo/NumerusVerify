@@ -62,11 +62,12 @@ export const HERO_COLORS = {
   base: 'var(--color-hero-1)',
   sep: 'var(--color-hero-2)',
   pie: 'var(--color-hero-3)',
+  carreraDocente: 'var(--color-hero-6)',
   gratuidad: 'var(--color-hero-4)',
   ficom: 'var(--color-hero-5)',
 } as const;
 
-/** The five components of the financing chart, for any set of colegios. */
+/** The six components of the financing chart, for any set of colegios. */
 export function financingSeries(colegios: readonly Colegio[]): HeroSeries[] {
   const months = monthlySeries(colegios);
   const hasGratuidad = colegios.some((col) => col.regimen === 'gratuidad');
@@ -75,6 +76,12 @@ export function financingSeries(colegios: readonly Colegio[]): HeroSeries[] {
     { key: 'base', label: 'Base', color: HERO_COLORS.base, values: months.map((m) => m.base) },
     { key: 'sep', label: 'SEP', color: HERO_COLORS.sep, values: months.map(sepTotal) },
     { key: 'pie', label: 'PIE', color: HERO_COLORS.pie, values: months.map((m) => m.pie) },
+    {
+      key: 'carreraDocente',
+      label: 'Carrera Docente',
+      color: HERO_COLORS.carreraDocente,
+      values: months.map((m) => m.carreraDocente),
+    },
     {
       key: 'gratuidad',
       label: 'Gratuidad',
@@ -158,6 +165,7 @@ export function PortalHome() {
     ['Base', formatUf(julio.base)],
     ['SEP', formatUf(sepTotal(julio))],
     ['PIE', formatUf(julio.pie)],
+    ['Carrera Docente', formatUf(julio.carreraDocente)],
     ['Gratuidad', formatUf(julio.gratuidad)],
     ['FICOM neto', formatUf(julio.ficomAporte - julio.ficomDescuento)],
     ['Total', formatUf(totalOf(julio))],
@@ -365,6 +373,7 @@ function Composition({ colegios }: { colegios: readonly Colegio[] }) {
         />
         <Line label="Concentración" value={formatUf(j.sepConcentracion)} sub />
         <Line label="PIE" value={formatUf(j.pie)} />
+        <Line label="Carrera Docente" value={formatUf(j.carreraDocente)} />
         <Line
           label="Gratuidad"
           value={noGratuidad ? 'No aplica' : formatUf(j.gratuidad)}

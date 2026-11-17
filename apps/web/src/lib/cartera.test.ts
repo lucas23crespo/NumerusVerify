@@ -44,6 +44,7 @@ describe('cartera demo — cuadratura', () => {
           month.base +
             sepTotal(month) +
             month.pie +
+            month.carreraDocente +
             month.gratuidad +
             (month.ficomAporte - month.ficomDescuento),
         );

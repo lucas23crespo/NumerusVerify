@@ -24,6 +24,7 @@
  * (docs/30-decisiones-pendientes.md).
  */
 
+import { carreraDocenteDuf } from './carrera-docente';
 import { CLIENT_ROWS } from './consola-clientes';
 
 // --- period -----------------------------------------------------------------
@@ -78,6 +79,8 @@ export type Components = {
   readonly sepConcentracion: number;
   readonly pie: number;
   readonly gratuidad: number;
+  /** Derived from the colegio's matrícula (`carrera-docente.ts`), never typed. */
+  readonly carreraDocente: number;
   readonly ficomAporte: number;
   readonly ficomDescuento: number;
 };
@@ -93,7 +96,7 @@ export type Colegio = {
   /** Calculated − paid for July, in dUF. Positive: the State paid less than calculated. */
   readonly diferencia: number;
   /** Which component the difference sits in, for the "mayor diferencia" card. */
-  readonly diferenciaEn: 'SEP' | 'PIE' | 'Base' | 'Gratuidad' | 'FICOM';
+  readonly diferenciaEn: 'SEP' | 'PIE' | 'Base' | 'Gratuidad' | 'FICOM' | 'Carrera Docente';
   /** Days the difference has been open. */
   readonly diasAbierta: number;
   readonly review: Review;
@@ -174,6 +177,7 @@ function c(
       sepConcentracion,
       pie,
       gratuidad,
+      carreraDocente: carreraDocenteDuf(cursos.reduce((sum, cur) => sum + cur.matricula, 0)),
       ficomAporte,
       ficomDescuento,
     },
@@ -680,9 +684,9 @@ export function ficomNeto(x: Components): number {
   return x.ficomAporte - x.ficomDescuento;
 }
 
-/** Base + SEP + PIE + Gratuidad + FICOM neto. */
+/** Base + SEP + PIE + Carrera Docente + Gratuidad + FICOM neto. */
 export function totalOf(x: Components): number {
-  return x.base + sepTotal(x) + x.pie + x.gratuidad + ficomNeto(x);
+  return x.base + sepTotal(x) + x.pie + x.carreraDocente + x.gratuidad + ficomNeto(x);
 }
 
 /** One colegio's components for a month, scaled from the July fixture. */
@@ -697,6 +701,7 @@ export function componentsFor(col: Colegio, month: number): Components {
     sepConcentracion: s(j.sepConcentracion),
     pie: s(j.pie),
     gratuidad: s(j.gratuidad),
+    carreraDocente: s(j.carreraDocente),
     ficomAporte: s(j.ficomAporte),
     ficomDescuento: s(j.ficomDescuento),
   };
@@ -709,6 +714,7 @@ const ZERO: Components = {
   sepConcentracion: 0,
   pie: 0,
   gratuidad: 0,
+  carreraDocente: 0,
   ficomAporte: 0,
   ficomDescuento: 0,
 };
@@ -722,6 +728,7 @@ export function sumComponents(list: readonly Components[]): Components {
       sepConcentracion: acc.sepConcentracion + x.sepConcentracion,
       pie: acc.pie + x.pie,
       gratuidad: acc.gratuidad + x.gratuidad,
+      carreraDocente: acc.carreraDocente + x.carreraDocente,
       ficomAporte: acc.ficomAporte + x.ficomAporte,
       ficomDescuento: acc.ficomDescuento + x.ficomDescuento,
     }),
@@ -729,7 +736,7 @@ export function sumComponents(list: readonly Components[]): Components {
   );
 }
 
-/** The five chart components for each month, summed over `colegios`. */
+/** The six chart components for each month, summed over `colegios`. */
 export function monthlySeries(colegios: readonly Colegio[]): Components[] {
   return MONTHS.map((_, m) => sumComponents(colegios.map((col) => componentsFor(col, m))));
 }
@@ -895,6 +902,8 @@ export function componentAmount(x: Components, key: ComponentKey): number {
       return sepTotal(x);
     case 'PIE':
       return x.pie;
+    case 'Carrera Docente':
+      return x.carreraDocente;
     case 'Gratuidad':
       return x.gratuidad;
     case 'FICOM':
