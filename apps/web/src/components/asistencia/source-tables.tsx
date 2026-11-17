@@ -3,11 +3,13 @@
 import { useId, useState } from 'react';
 import { useTenantScope } from '@/components/shell/tenant-context';
 import { CompareThree, DrawerRow, KpiStrip } from '@/components/subvencion/pieces';
+import { Button } from '@/components/ui/button';
 import { Panel } from '@/components/ui/card';
 import { TextInput } from '@/components/ui/form';
 import { WarningIcon } from '@/components/ui/icons';
 import { Table, Td, Th, Tr } from '@/components/ui/table';
 import {
+  ATTENDANCE_GAP_ALERT,
   type AttendanceSource,
   attendancePermille,
   type Colegio,
@@ -55,7 +57,7 @@ function StateChip({ ok }: { ok: boolean }) {
   );
 }
 
-type Row = { col: Colegio; cur: Curso };
+export type Row = { col: Colegio; cur: Curso };
 
 /** Tenths of a percent for one course, or null while the reading is missing. */
 function pct(cur: Curso, source: 'real' | 'sige'): number | null {
@@ -70,7 +72,7 @@ const show = (value: number | null) => (value === null ? 'Pendiente' : `${format
  * course tables. Everything is derived from the courses of the demo cartera,
  * so the Home's "Asistencia Real 91,0 %" and this screen's are the same Σ/Σ.
  */
-export function AsistenciaScreen() {
+export function ResumenPanels({ onOpenData }: { onOpenData: () => void }) {
   const { scope } = useTenantScope();
   const colegios = scopedColegios(scope);
   const rows: Row[] = colegios.flatMap((col) => col.cursos.map((cur) => ({ col, cur })));
@@ -126,19 +128,65 @@ export function AsistenciaScreen() {
         title="Asistencia Real vs. SIGE"
         subtitle="Verify calcula con Asistencia Real y compara contra SIGE para detectar diferencias."
         className="mb-[18px]"
+        action={
+          <Button onClick={onOpenData} className="px-3 py-1.5 text-[13px]">
+            Ver conciliación completa
+          </Button>
+        }
       >
         <CompareThree
           verify={`${formatPermille(real)}%`}
           mineduc={`${formatPermille(sige)}%`}
           diff={`${gap >= 0 ? '+' : '−'}${formatPermille(Math.abs(gap))} pp`}
-          diffTone={Math.abs(gap) >= 15 ? 'warning' : 'ok'}
+          diffTone={Math.abs(gap) >= ATTENDANCE_GAP_ALERT ? 'warning' : 'ok'}
           labels={['Asistencia Real (usada por Verify)', 'Asistencia SIGE', 'Diferencia']}
         />
       </Panel>
 
-      <SourceTables rows={rows} pending={pending} />
+      <Panel title="Estado del período por colegio">
+        <ul className="flex flex-col">
+          {colegios.map((col) => {
+            const open = pending.filter((p) => p.col.rbd === col.rbd);
+            const colReal = attendancePermille([col], 'real');
+            const colGap = colReal - attendancePermille([col], 'sige');
+            const alert = open.length > 0 || Math.abs(colGap) >= ATTENDANCE_GAP_ALERT;
+            return (
+              <li
+                key={col.rbd}
+                className="flex items-start gap-3 border-b border-border py-3 last:border-b-0"
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'mt-1.5 size-2 shrink-0 rounded-full',
+                    alert ? 'bg-state-warning' : 'bg-state-ok',
+                  )}
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[15px] font-semibold text-text-strong">{col.nombre}</p>
+                  <p className="mt-0.5 text-[13px] text-text-muted">
+                    {open.length > 0
+                      ? `${open.length} ${open.length === 1 ? 'curso sin lectura' : 'cursos sin lectura'} — bloquea el cierre`
+                      : Math.abs(colGap) >= ATTENDANCE_GAP_ALERT
+                        ? `Diferencia Real vs SIGE de ${gapLabel(colGap)}`
+                        : `${formatPermille(colReal)}% asistencia · Datos completos`}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        <Button onClick={onOpenData} className="mt-3 w-full justify-center">
+          Ir a Datos de asistencia →
+        </Button>
+      </Panel>
     </>
   );
+}
+
+/** A signed gap in percentage points: "+0,6 pp". */
+function gapLabel(gap: number): string {
+  return `${gap >= 0 ? '+' : '−'}${formatPermille(Math.abs(gap))} pp`;
 }
 
 /**
@@ -146,7 +194,7 @@ export function AsistenciaScreen() {
  * these are mutually exclusive views of the same courses. Real and SIGE are
  * never merged into one column (CEO review).
  */
-function SourceTables({ rows, pending }: { rows: Row[]; pending: Row[] }) {
+export function SourceTables({ rows, pending }: { rows: Row[]; pending: Row[] }) {
   const name = useId();
   const [source, setSource] = useState<'real' | 'sige'>('real');
   const [query, setQuery] = useState('');
@@ -327,7 +375,7 @@ function SourceTables({ rows, pending }: { rows: Row[]; pending: Row[] }) {
           )}
         </Panel>
 
-        {selected && <CursoDrawer row={selected} />}
+        {selected && <CursoDrawer key={keyOf(selected)} row={selected} />}
       </div>
     </>
   );
@@ -336,6 +384,9 @@ function SourceTables({ rows, pending }: { rows: Row[]; pending: Row[] }) {
 function CursoDrawer({ row }: { row: Row }) {
   const { col, cur } = row;
   const p = pct(cur, 'real');
+  const noteId = useId();
+  const [note, setNote] = useState('');
+  const channel = col.fuente === 'MANUAL' ? 'Carga manual' : `Sincronización ${col.fuente}`;
   return (
     <Panel
       title={`${col.nombre} — ${cur.curso}`}
@@ -367,9 +418,39 @@ function CursoDrawer({ row }: { row: Row }) {
             : `${cur.real.toLocaleString('es-CL')} ÷ (${cur.matricula} × ${cur.dias}) — no editable manualmente`}
         </p>
       </div>
-      <p className="rounded-[14px] bg-[image:var(--fill-alert-soft)] p-3 text-[13px] leading-relaxed font-medium text-white">
-        Corregir este dato deja rastro (quién y cuándo) y recalcula el promedio y el financiamiento
-        asociados.
+      <label htmlFor={noteId} className="mb-1.5 block text-[13px] font-medium text-text-muted">
+        Observación
+      </label>
+      <textarea
+        id={noteId}
+        value={note}
+        onChange={(event) => setNote(event.target.value)}
+        placeholder="Agregar nota u observación…"
+        className="min-h-[64px] w-full resize-y rounded-[14px] border border-border bg-surface-sunk p-3 text-[14px] text-text placeholder:text-text-faint"
+      />
+
+      <h3 className="mt-4 mb-2 text-[12px] font-semibold tracking-[1.2px] text-text-muted uppercase">
+        Historial de cambios
+      </h3>
+      <p className="text-[14px] text-text">
+        <span className="font-semibold text-text-strong">{channel}</span>
+        {cur.real === null
+          ? ' — sin lectura registrada'
+          : ` — ${cur.real.toLocaleString('es-CL')} asistencias cargadas`}
+        <span className="mt-0.5 block text-[13px] text-text-muted">
+          Julio 2026 · Sin correcciones
+        </span>
+      </p>
+
+      <p className="mt-4 rounded-[14px] bg-[image:var(--fill-alert-soft)] p-3 text-[13px] leading-relaxed font-medium text-white">
+        Corregir este dato afecta cálculos posteriores: deja rastro (quién y cuándo) y recalcula el
+        promedio de asistencia y el financiamiento asociados.
+      </p>
+      <Button variant="primary" disabled className="mt-3 w-full justify-center">
+        Guardar y recalcular
+      </Button>
+      <p className="mt-2 text-[12.5px] text-text-muted">
+        La corrección manual se habilita cuando el registro de cambios esté conectado.
       </p>
     </Panel>
   );
