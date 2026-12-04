@@ -177,6 +177,10 @@ En código, identificadores y nombres de tabla se usan tal cual, en minúscula:
 
 ## 5. Stack
 
+> **Este repositorio contiene solo `apps/web`**, el prototipo de interfaz con datos de
+> demostración. `apps/api`, `apps/engine`, `packages/` e `infra/` se retiraron: eran
+> esqueletos que el frontend no usaba. Lo que sigue describe el producto objetivo.
+
 Monorepo **pnpm + Turborepo**.
 
 ```
@@ -290,7 +294,7 @@ Un valor plausible enterrado en el código es más caro que un error que no comp
 
 Revisa si ya existe algo parecido. Nada de duplicar. En particular:
 
-- Los schemas Zod viven **una sola vez** en `packages/shared` y se importan.
+- Los schemas Zod vivirán **una sola vez**, compartidos entre web y api, y se importan.
 - Los tipos de dominio no se redeclaran por app.
 - La superficie del sistema de diseño existe una vez, en la variante base de `Card`.
 
@@ -379,18 +383,10 @@ docs: registrar decisión sobre unidad de tenant
 
 ```bash
 pnpm install          # instalar dependencias del monorepo
-pnpm dev              # levantar web + api en desarrollo
+pnpm dev              # levantar la web en desarrollo
 pnpm build            # compilar todo
 pnpm check            # Biome: lint + formato
 pnpm check:fix        # Biome con autofix
-pnpm typecheck        # TypeScript en todos los paquetes
-pnpm test             # Vitest + pytest
-```
-
-El motor Python se maneja aparte, desde `apps/engine/`:
-
-```bash
-make -C apps/engine venv   # crear entorno e instalar
-make -C apps/engine lint   # ruff
-make -C apps/engine test   # pytest
+pnpm typecheck        # TypeScript
+pnpm test             # Vitest
 ```

@@ -1,6 +1,6 @@
 # Guion — CSS del dashboard (BEM + SCSS)
 
-Acompaña a `docs/PRESENTACION-CSS.html` (14 láminas).
+Acompaña a `docs/presentaciones/PRESENTACION-CSS.html` (14 láminas).
 Duración objetivo: **10–12 minutos** + preguntas.
 
 > **Qué es esta presentación.** La convención de CSS con la que vamos a escribir el

@@ -12,10 +12,8 @@
       "!**/.next",
       "!**/dist",
       "!**/node_modules",
-      "!**/.turbo",
       "!docs/mockups",
-      "!docs/PRESENTACION-*.html",
-      "!packages/contracts/generated",
+      "!docs/presentaciones",
       "!**/next-env.d.ts"
     ]
   },

@@ -31,7 +31,7 @@ export default function SignInRoute() {
   // The dashboard is the only place this screen goes. Fetching it up front
   // means the exit animation covers the load instead of running before it.
   useEffect(() => {
-    router.prefetch('/dashboard');
+    router.prefetch('/resumen');
   }, [router]);
 
   useEffect(() => {
@@ -43,10 +43,10 @@ export default function SignInRoute() {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (reduced) {
-      router.push('/dashboard');
+      router.push('/resumen');
       return;
     }
-    const timer = window.setTimeout(() => router.push('/dashboard'), EXIT_MS);
+    const timer = window.setTimeout(() => router.push('/resumen'), EXIT_MS);
     return () => window.clearTimeout(timer);
   }, [leaving, router]);
 

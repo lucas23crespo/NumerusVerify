@@ -1,6 +1,6 @@
 # Guion de presentación — Planos de Numerus Verify
 
-Acompaña a `docs/PRESENTACION-ARQUITECTURA.html`.
+Acompaña a `docs/presentaciones/PRESENTACION-ARQUITECTURA.html`.
 Duración objetivo: **20–25 minutos** + preguntas.
 
 > **Cómo usar este guion.** No lo leas. Cada lámina tiene una *idea única* —

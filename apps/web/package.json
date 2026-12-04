@@ -2,17 +2,16 @@
   "name": "@numerusnexos/web",
   "version": "0.0.0",
   "private": true,
-  "description": "Frontend de NumerusNexos — Next.js 16 App Router",
+  "description": "Frontend de Numerus Verify — Next.js 16 App Router",
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build",
     "start": "next start --port 3000",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "clean": "rm -rf .next dist .turbo"
+    "clean": "rm -rf .next"
   },
   "dependencies": {
-    "@numerusnexos/shared": "workspace:*",
     "next": "^16.2.12",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

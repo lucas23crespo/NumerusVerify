@@ -332,7 +332,6 @@ function Bars({
                     (highlight !== null && highlight !== s.key) ||
                     (columnHovered && hover?.key !== s.key);
                   return (
-                    // biome-ignore lint/a11y/noStaticElementInteractions: a pointer-only readout inside an aria-hidden chart; the same figures are in the sr-only table above
                     <rect
                       key={s.key}
                       x={x}

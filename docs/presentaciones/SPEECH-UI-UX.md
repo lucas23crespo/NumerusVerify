@@ -1,6 +1,6 @@
 # Guion — Planos de UI/UX de Numerus Verify
 
-Acompaña a `docs/PRESENTACION-UI-UX.html` (21 láminas).
+Acompaña a `docs/presentaciones/PRESENTACION-UI-UX.html` (21 láminas).
 Duración objetivo: **15–20 minutos** + preguntas.
 
 > **Qué es esta presentación.** No es un diagnóstico de lo que falta: es **el sistema con

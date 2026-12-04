@@ -1,70 +1,96 @@
-# Numerus Verify
+# Numerus Verify — prototipo de interfaz
 
-Plataforma multi-tenant de auditoría y conciliación de subvenciones escolares chilenas,
-para Grupo Numerus.
+Diseño navegable de Numerus Verify. **Es solo frontend**: no tiene backend, base de datos,
+autenticación ni variables de entorno. Todos los datos son de demostración.
 
-> **Lee `CLAUDE.md` antes de escribir código.** Contiene las ocho reglas inviolables del
-> producto, el glosario de dominio y las convenciones. No es documentación opcional: es
-> el contrato del proyecto.
+> Lo que vale aquí es el diseño. Las cifras son ficticias y **no hay fórmulas legales
+> implementadas** (ver `docs/30-decisiones-pendientes.md`).
 
-## Estado
+## Empezar
 
-**Sesión 1 — fundaciones.** Hay esqueleto, documentación y modelo de datos propuesto.
-**No hay lógica de negocio, ni pantallas, ni migraciones.**
+Requiere Node 20.9 o superior.
 
-El bloqueante duro es el **catálogo oficial de fórmulas legales** (USE Art. 9 y Art. 7,
-SEP por tramo, PIE, FICOM, subvención regular). Sin él no hay motor. Ver
-`docs/30-decisiones-pendientes.md` D-05.
+```bash
+corepack enable      # activa la versión de pnpm del proyecto
+pnpm install
+pnpm dev             # http://localhost:3000
+```
+
+| Comando | Qué hace |
+|---|---|
+| `pnpm build` | Compila para producción |
+| `pnpm start` | Sirve lo compilado |
+| `pnpm typecheck` | Revisa los tipos |
+| `pnpm test` | Pruebas de coherencia de los datos de demostración |
+| `pnpm check` | Lint y formato (Biome) |
+
+## Stack
+
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4.
+Los gráficos y componentes son propios, sin librería de UI.
 
 ## Estructura
 
 ```
-apps/
-  web/        Next.js 16 (App Router) + Tailwind 4
-  api/        NestJS 11 — GrantCoreService
-  engine/     Python 3.12 + Polars — DatasetBuildingEngine + GrantEngine
-packages/
-  shared/     Tipos y schemas Zod compartidos web ↔ api
-  contracts/  OpenAPI generado
-infra/        Terraform (vacío)
-docs/         Análisis, tokens, inventario funcional, modelo de datos, decisiones
+apps/web/src/
+  app/
+    page.tsx          Inicio de sesión (solo visual, no valida nada)
+    globals.css       Tokens de diseño: colores, tipografía, temas claro y oscuro
+    (dashboard)/      Portal Cliente — lo usa el sostenedor
+    consola/          Consola — la usa el equipo Numerus
+  components/
+    ui/               Piezas base: botón, tarjeta, tabla, badge, formularios, íconos
+    shell/            Marco: menú lateral, barra superior, buscador, selector de colegio
+    charts/           Gráfico de proyección
+    home/             Inicio de ambas áreas y Verify vs MINEDUC
+    asistencia/       Asistencia, promedios y proyección
+    subvencion/       Financiamiento y cada subvención
+    consola/          Clientes y gobierno normativo
+  lib/                Navegación, formato y datos de demostración
+docs/                 Alcance, modelo de datos, decisiones pendientes y mockups
 ```
 
-## Empezar
+## Pantallas
 
-```bash
-pnpm install
-pnpm build      # compila los 5 paquetes
-pnpm typecheck  # TypeScript estricto
-pnpm check      # Biome (lint + formato)
-pnpm dev        # web en :3000, api en :3001
-```
+| Área | Entrada | Menú |
+|---|---|---|
+| Portal Cliente | `/resumen` | `lib/navigation.ts` |
+| Consola | `/consola` | `lib/consola-navigation.ts` |
 
-El motor Python va aparte:
+Las dos áreas están separadas a propósito y no comparten menú. Las entradas con
+`hasMockup: false` aún no tienen mockup; varias muestran "Pantalla sin diseñar".
 
-```bash
-make -C apps/engine venv
-make -C apps/engine test
-```
+## Al conectar el backend
 
-> `make venv` requiere **Python 3.12**, que hoy no está instalado en la máquina de
-> desarrollo. Ver `apps/engine/README.md`.
+Los datos salen de módulos en `lib/`. Se reemplazan por llamadas a la API:
+
+| Archivo | Contenido |
+|---|---|
+| `cartera.ts` | Sostenedores, colegios, cursos y montos: la fuente principal |
+| `subvencion-builder.ts`, `subvenciones.ts` | Pantallas de cada subvención |
+| `carrera-docente.ts`, `proyeccion.ts` | Carrera docente y proyección |
+| `home-fixtures.ts`, `demo-data.ts` | Inicio, reportes, configuración e integraciones |
+| `consola-*.ts` (menos `consola-navigation.ts`) | Pantallas de la Consola |
+| `session.ts` | Usuario de ejemplo |
+| `tenant.ts` | Ámbito: sostenedor y colegio seleccionado |
+
+Los cálculos de esos archivos son **de demostración**. No copiarlos al motor real.
+Las reglas del producto y el glosario están en `CLAUDE.md`.
+
+## Deploy en Vercel
+
+Directorio raíz: `apps/web`. Framework: Next.js. Sin variables de entorno.
 
 ## Documentación
 
-| Archivo | Qué contiene |
+| Archivo | Contenido |
 |---|---|
-| `CLAUDE.md` | **Contrato del proyecto**: reglas inviolables, glosario, convenciones |
-| `docs/00-analisis-alcance.md` | Presupuesto vs. mockups, y la brecha entre ambos |
-| `docs/01-stack-y-presupuesto.md` | Justificación de cada herramienta; estimación de esfuerzo |
-| `docs/10-tokens-de-diseno.md` | Tokens de diseño extraídos de los mockups |
+| `docs/00-analisis-alcance.md` | Alcance y brecha con los mockups |
+| `docs/01-stack-y-presupuesto.md` | Stack propuesto para el producto completo |
+| `docs/10-tokens-de-diseno.md` | Tokens de diseño |
 | `docs/11-inventario-funcional.md` | Qué hace cada pantalla y qué falta |
-| `docs/20-modelo-de-datos.md` | Modelo entidad-relación (propuesta, con diagramas) |
-| `docs/30-decisiones-pendientes.md` | **Consultar antes de asumir nada** |
-| `docs/mockups/` | Los 9 HTML del CEO — referencia visual, no código a portar |
-| `docs/PRESENTACION-ARQUITECTURA.html` | **Presentación navegable** de arquitectura y UI/UX — abrir en el navegador (← → · M) |
-| `docs/SPEECH-PRESENTACION.md` | Guion para presentarla: idea por lámina, tiempos y preguntas previstas |
-| `docs/PRESENTACION-UI-UX.html` | **Planos de UI/UX**: proceso, sistema visual, composición, componentes resueltos y estados |
-| `docs/SPEECH-UI-UX.md` | Guion de esa presentación |
-| `docs/PRESENTACION-CSS.html` | **CSS del dashboard**: BEM + SCSS + design tokens en Angular |
-| `docs/SPEECH-CSS.md` | Guion de esa presentación |
+| `docs/20-modelo-de-datos.md` | Modelo de datos propuesto |
+| `docs/30-decisiones-pendientes.md` | Decisiones abiertas |
+| `docs/40-infraestructura-gcp.md` | Infraestructura propuesta |
+| `docs/mockups/` | HTML originales de referencia |
+| `docs/presentaciones/` | Presentaciones y guiones |

@@ -30,9 +30,7 @@ import { CLIENT_ROWS } from './consola-clientes';
 // --- period -----------------------------------------------------------------
 
 export const MONTHS = ['Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul'] as const;
-export const CURRENT_MONTH = MONTHS.length - 1;
 export const PERIOD_LABEL = 'julio 2026';
-export const PREVIOUS_PERIOD_LABEL = 'junio';
 
 /**
  * The demo profile that turns a July fixture into six months, in thousandths.
@@ -315,18 +313,6 @@ export function attendanceSeries(colegios: readonly Colegio[]): number[] {
 
 /** Months after July up to December, for the attendance projection. */
 export const PROJECTION_MONTHS = ['Ago', 'Sep', 'Oct', 'Nov', 'Dic'] as const;
-
-/**
- * Projected Real attendance, weighted by matrícula, from July towards each
- * colegio's year-close fixture in equal steps. A straight line between two
- * demo points — not a forecasting model (that is open decision D-09).
- */
-export function projectionSeries(colegios: readonly Colegio[]): number[] {
-  const july = attendancePermille(colegios, 'real');
-  const close = weightedClose(colegios);
-  const steps = PROJECTION_MONTHS.length;
-  return PROJECTION_MONTHS.map((_, i) => Math.round(july + ((close - july) * (i + 1)) / steps));
-}
 
 export function weightedClose(colegios: readonly Colegio[]): number {
   let num = 0;
