@@ -3,6 +3,8 @@
 Diseño navegable de Numerus Verify. **Es solo frontend**: no tiene backend, base de datos,
 autenticación ni variables de entorno. Todos los datos son de demostración.
 
+**Ver en línea:** https://numerus-verify-web7.vercel.app
+
 > Lo que vale aquí es el diseño. Las cifras son ficticias y **no hay fórmulas legales
 > implementadas** (ver `docs/30-decisiones-pendientes.md`).
 
