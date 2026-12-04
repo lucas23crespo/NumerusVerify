@@ -23,7 +23,6 @@ import {
   ficomNeto,
   formatPermille,
   formatUf,
-  MONTHS,
   matriculaOf,
   monthlySeries,
   pieSplit,
@@ -787,6 +786,3 @@ export function buildSubvencionScreen(
     }
   }
 }
-
-/** The months under the sparkline, aligned with `MONTHS`. */
-export const EVOLUTION_LABELS = MONTHS;

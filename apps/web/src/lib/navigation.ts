@@ -5,7 +5,7 @@
  * destination and navigate straight from the header (Resumen, Simulación,
  * Reportes, Configuración); the other three open to reveal their children.
  * That shape comes from the mockups, which build it out of `div`s with
- * `cursor: pointer` and no `href` at all — see `sidebar-rail.tsx` for why this
+ * `cursor: pointer` and no `href` at all — see `app-sidebar.tsx` for why this
  * module carries real routes instead.
  *
  * `hasMockup: false` marks a destination the CEO's mockups never drew. Those
@@ -14,7 +14,7 @@
  *
  * Routes from the previous tree (`/auditorias`, `/discrepancias`, `/colegios`,
  * `/carga-asistencia`, `/sep`, `/pie`, `/ficom`, `/proyecciones`) redirect to
- * the screens that replaced them, so old links still land somewhere current.
+ * the screens that replaced them; the table is in `next.config.ts`.
  */
 
 import { auditSummary, colegiosOf, PORTAL_SOSTENEDOR_ID } from './cartera';

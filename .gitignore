@@ -53,3 +53,7 @@ coverage/
 playwright-report/
 test-results/
 .gstack/
+
+# generado por Next
+next-env.d.ts
+.vercel/

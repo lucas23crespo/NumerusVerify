@@ -38,7 +38,7 @@ export function NotDesignedYet({
         {reference}
       </p>
       <Link
-        href="/dashboard"
+        href="/resumen"
         className="mt-2 inline-flex items-center gap-2 rounded-control border border-border bg-surface px-4 py-2.5 text-[14px] font-medium text-text transition-colors hover:bg-surface-hover"
       >
         Volver al panel
